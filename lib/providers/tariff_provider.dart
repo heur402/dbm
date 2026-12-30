@@ -1,5 +1,6 @@
 import 'package:flutter/foundation.dart';
 import 'package:uuid/uuid.dart';
+
 import '../models/tariff.dart';
 import '../repositories/tariff_repository.dart';
 
@@ -50,7 +51,8 @@ class TariffProvider extends ChangeNotifier {
     }
   }
 
-  List<Product> getProducts(String versionId) => _productsByVersion[versionId] ?? [];
+  List<Product> getProducts(String versionId) =>
+      _productsByVersion[versionId] ?? [];
 
   Future<TariffVersion> createNewVersion({String? notes}) async {
     final nextNum = await _repo.getNextVersionNumber();
@@ -66,13 +68,15 @@ class TariffProvider extends ChangeNotifier {
       createdAt: DateTime.now(),
     );
     final copiedProducts = previousProducts
-        .map((product) => Product(
-              id: _uuid.v4(),
-              tariffVersionId: version.id,
-              name: product.name,
-              unit: product.unit,
-              pricePerUnit: product.pricePerUnit,
-            ))
+        .map(
+          (product) => Product(
+            id: _uuid.v4(),
+            tariffVersionId: version.id,
+            name: product.name,
+            unit: product.unit,
+            pricePerUnit: product.pricePerUnit,
+          ),
+        )
         .toList();
     await _repo.insertVersionWithProducts(version, copiedProducts);
     await loadAll();
@@ -99,7 +103,8 @@ class TariffProvider extends ChangeNotifier {
 
   Future<void> updateProduct(Product product) async {
     await _repo.updateProduct(product);
-    _productsByVersion[product.tariffVersionId] = await _repo.getProductsByVersion(product.tariffVersionId);
+    _productsByVersion[product.tariffVersionId] = await _repo
+        .getProductsByVersion(product.tariffVersionId);
     notifyListeners();
   }
 

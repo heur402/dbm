@@ -6,6 +6,7 @@ import 'package:path_provider/path_provider.dart';
 import 'package:provider/provider.dart';
 import 'package:share_plus/share_plus.dart';
 import 'package:sqflite/sqflite.dart';
+
 import 'dart:io';
 
 import '../../constants/app_colors.dart';
@@ -29,113 +30,125 @@ class MoreScreen extends StatelessWidget {
       body: ListView(
         padding: const EdgeInsets.all(16),
         children: [
-          _SettingsSection(title: 'Business', children: [
-            _SettingsTile(
-              icon: Icons.store_outlined,
-              title: 'Business name',
-              value: settings.businessName,
-              onTap: () => _editBusinessName(context, settings),
-            ),
-            _SettingsTile(
-              icon: Icons.payments_outlined,
-              title: 'Currency',
-              value: 'RWF',
-              onTap: () => _showInfo(
-                context,
-                'Currency',
-                'DBM currently records and displays all amounts in Rwandan francs (RWF).',
+          _SettingsSection(
+            title: 'Business',
+            children: [
+              _SettingsTile(
+                icon: Icons.store_outlined,
+                title: 'Business name',
+                value: settings.businessName,
+                onTap: () => _editBusinessName(context, settings),
               ),
-            ),
-            _SettingsTile(
-              icon: Icons.language_outlined,
-              title: 'Language',
-              value: 'English',
-              onTap: () => _showInfo(
-                context,
-                'Language',
-                'English is the language currently available in DBM.',
+              _SettingsTile(
+                icon: Icons.payments_outlined,
+                title: 'Currency',
+                value: 'RWF',
+                onTap: () => _showInfo(
+                  context,
+                  'Currency',
+                  'DBM currently records and displays all amounts in Rwandan francs (RWF).',
+                ),
               ),
-            ),
-          ]),
-          _SettingsSection(title: 'Preferences', children: [
-            _SettingsTile(
-              icon: Icons.calendar_today_outlined,
-              title: 'Date format',
-              value: _dateFormatLabel(settings.dateFormat),
-              onTap: () => _selectDateFormat(context, settings),
-            ),
-            _SettingsTile(
-              icon: Icons.schedule_outlined,
-              title: 'Timezone',
-              value: 'Device time (Kigali)',
-              onTap: () => _showInfo(
-                context,
-                'Timezone',
-                'Dates use your device local time. Set your device timezone to Africa/Kigali for Kigali business time.',
+              _SettingsTile(
+                icon: Icons.language_outlined,
+                title: 'Language',
+                value: 'English',
+                onTap: () => _showInfo(
+                  context,
+                  'Language',
+                  'English is the language currently available in DBM.',
+                ),
               ),
-            ),
-          ]),
-          _SettingsSection(title: 'Data management', children: [
-            _SettingsTile(
-              icon: Icons.backup_outlined,
-              title: 'Backup',
-              value: 'Create local backup',
-              onTap: () => _backup(context),
-            ),
-            _SettingsTile(
-              icon: Icons.restore_outlined,
-              title: 'Restore',
-              value: 'Restore backup',
-              onTap: () => _restore(context),
-            ),
-            _SettingsTile(
-              icon: Icons.archive_outlined,
-              title: 'Archive',
-              value: 'Manage archived records',
-              onTap: () => context.push(AppRoutes.archivedRecords),
-            ),
-          ]),
-          _SettingsSection(title: 'Support', children: [
-            _SettingsTile(
-              icon: Icons.help_outline,
-              title: 'Help and instructions',
-              value: 'How to use DBM',
-              onTap: () => context.push(AppRoutes.support),
-            ),
-            _SettingsTile(
-              icon: Icons.info_outline,
-              title: 'About DBM',
-              value: 'Version 1.0.0',
-              onTap: () => _showInfo(
-                context,
-                'About DBM',
-                'DBM is an offline-first debt management system. Version 1.0.0',
+            ],
+          ),
+          _SettingsSection(
+            title: 'Preferences',
+            children: [
+              _SettingsTile(
+                icon: Icons.calendar_today_outlined,
+                title: 'Date format',
+                value: _dateFormatLabel(settings.dateFormat),
+                onTap: () => _selectDateFormat(context, settings),
               ),
-            ),
-          ]),
+              _SettingsTile(
+                icon: Icons.schedule_outlined,
+                title: 'Timezone',
+                value: 'Device time (Kigali)',
+                onTap: () => _showInfo(
+                  context,
+                  'Timezone',
+                  'Dates use your device local time. Set your device timezone to Africa/Kigali for Kigali business time.',
+                ),
+              ),
+            ],
+          ),
+          _SettingsSection(
+            title: 'Data management',
+            children: [
+              _SettingsTile(
+                icon: Icons.backup_outlined,
+                title: 'Backup',
+                value: 'Create local backup',
+                onTap: () => _backup(context),
+              ),
+              _SettingsTile(
+                icon: Icons.restore_outlined,
+                title: 'Restore',
+                value: 'Restore backup',
+                onTap: () => _restore(context),
+              ),
+              _SettingsTile(
+                icon: Icons.archive_outlined,
+                title: 'Archive',
+                value: 'Manage archived records',
+                onTap: () => context.push(AppRoutes.archivedRecords),
+              ),
+            ],
+          ),
+          _SettingsSection(
+            title: 'Support',
+            children: [
+              _SettingsTile(
+                icon: Icons.help_outline,
+                title: 'Help and instructions',
+                value: 'How to use DBM',
+                onTap: () => context.push(AppRoutes.support),
+              ),
+              _SettingsTile(
+                icon: Icons.info_outline,
+                title: 'About DBM',
+                value: 'Version 1.0.0',
+                onTap: () => _showInfo(
+                  context,
+                  'About DBM',
+                  'DBM is an offline-first debt management system. Version 1.0.0',
+                ),
+              ),
+            ],
+          ),
         ],
       ),
     );
   }
 
   Future<void> _editBusinessName(
-      BuildContext context, SettingsProvider settings) async {
+    BuildContext context,
+    SettingsProvider settings,
+  ) async {
     final controller = TextEditingController(text: settings.businessName);
     final result = await showDialog<String>(
       context: context,
       builder: (dialogContext) => AlertDialog(
         title: const Text('Business name'),
-        content: DbTextField(
-          label: 'Business name',
-          controller: controller,
-        ),
+        content: DbTextField(label: 'Business name', controller: controller),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(dialogContext),
             child: const Text('Cancel'),
           ),
           TextButton(
-            onPressed: () => Navigator.pop(dialogContext, controller.text.trim()),
+            onPressed: () =>
+                Navigator.pop(dialogContext, controller.text.trim()),
             child: const Text('Save'),
           ),
         ],
@@ -184,11 +197,7 @@ class MoreScreen extends StatelessWidget {
     if (selected != null) await settings.setDateFormat(selected);
   }
 
-  Future<void> _showInfo(
-    BuildContext context,
-    String title,
-    String message,
-  ) =>
+  Future<void> _showInfo(BuildContext context, String title, String message) =>
       showDialog<void>(
         context: context,
         builder: (dialogContext) => AlertDialog(
@@ -217,16 +226,12 @@ class MoreScreen extends StatelessWidget {
       await File(dbPath).copy(backupPath);
       if (!context.mounted) return;
       await SharePlus.instance.share(
-        ShareParams(
-          files: [XFile(backupPath)],
-          text: 'DBM database backup',
-        ),
+        ShareParams(files: [XFile(backupPath)], text: 'DBM database backup'),
       );
     } catch (error) {
       if (!context.mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Backup failed: $error')),
-      );
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text('Backup failed: $error')));
     } finally {
       await AppDatabase.instance.database;
     }
@@ -237,9 +242,7 @@ class MoreScreen extends StatelessWidget {
       context: context,
       builder: (dialogContext) => AlertDialog(
         title: const Text('Restore backup'),
-        content: const Text(
-          'Restoring replaces all current local DBM data.',
-        ),
+        content: const Text('Restoring replaces all current local DBM data.'),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(dialogContext, false),
@@ -255,9 +258,7 @@ class MoreScreen extends StatelessWidget {
     if (confirmed != true) return;
 
     try {
-      final result = await FilePicker.pickFiles(
-        type: FileType.any,
-      );
+      final result = await FilePicker.pickFiles(type: FileType.any);
       if (result.isEmpty || result.single.path == null) return;
       await AppDatabase.instance.close();
       final dbPath = p.join(await getDatabasesPath(), 'dbm.db');
@@ -278,12 +279,10 @@ class MoreScreen extends StatelessWidget {
       );
     } catch (error) {
       if (!context.mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Restore failed: $error')),
-      );
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text('Restore failed: $error')));
     }
   }
-
 }
 
 class _SettingsSection extends StatelessWidget {
@@ -299,19 +298,21 @@ class _SettingsSection extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(title,
-              style:
-                  const TextStyle(fontSize: 16, fontWeight: FontWeight.w600)),
+          Text(
+            title,
+            style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
+          ),
           const SizedBox(height: 8),
           Card(
             margin: EdgeInsets.zero,
             child: Column(
               children: children
-                  .expand((child) => [
-                        child,
-                        if (child != children.last)
-                          const Divider(height: 1),
-                      ])
+                  .expand(
+                    (child) => [
+                      child,
+                      if (child != children.last) const Divider(height: 1),
+                    ],
+                  )
                   .toList(),
             ),
           ),
@@ -340,9 +341,10 @@ class _SettingsTile extends StatelessWidget {
       onTap: onTap,
       leading: Icon(icon, color: AppColors.primary),
       title: Text(title),
-      subtitle: Text(value,
-          style: const TextStyle(
-              color: AppColors.textSecondary, fontSize: 12)),
+      subtitle: Text(
+        value,
+        style: const TextStyle(color: AppColors.textSecondary, fontSize: 12),
+      ),
       trailing: onTap == null ? null : const Icon(Icons.chevron_right),
     );
   }

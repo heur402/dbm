@@ -1,4 +1,5 @@
 import 'package:sqflite/sqflite.dart';
+
 import '../database/app_database.dart';
 import '../models/tariff.dart';
 
@@ -7,19 +8,30 @@ class TariffRepository {
 
   Future<List<TariffVersion>> getAllVersions() async {
     final db = await _db;
-    final rows = await db.query('tariff_versions', orderBy: 'version_number DESC');
+    final rows = await db.query(
+      'tariff_versions',
+      orderBy: 'version_number DESC',
+    );
     return rows.map(TariffVersion.fromMap).toList();
   }
 
   Future<TariffVersion?> getActiveVersion() async {
     final db = await _db;
-    final rows = await db.query('tariff_versions', where: 'is_active = 1', limit: 1);
+    final rows = await db.query(
+      'tariff_versions',
+      where: 'is_active = 1',
+      limit: 1,
+    );
     return rows.isEmpty ? null : TariffVersion.fromMap(rows.first);
   }
 
   Future<TariffVersion?> getVersionById(String id) async {
     final db = await _db;
-    final rows = await db.query('tariff_versions', where: 'id = ?', whereArgs: [id]);
+    final rows = await db.query(
+      'tariff_versions',
+      where: 'id = ?',
+      whereArgs: [id],
+    );
     return rows.isEmpty ? null : TariffVersion.fromMap(rows.first);
   }
 
@@ -58,12 +70,21 @@ class TariffRepository {
 
   Future<void> insertProduct(Product product) async {
     final db = await _db;
-    await db.insert('products', product.toMap(), conflictAlgorithm: ConflictAlgorithm.replace);
+    await db.insert(
+      'products',
+      product.toMap(),
+      conflictAlgorithm: ConflictAlgorithm.replace,
+    );
   }
 
   Future<void> updateProduct(Product product) async {
     final db = await _db;
-    await db.update('products', product.toMap(), where: 'id = ?', whereArgs: [product.id]);
+    await db.update(
+      'products',
+      product.toMap(),
+      where: 'id = ?',
+      whereArgs: [product.id],
+    );
   }
 
   Future<void> deleteProduct(String id) async {
@@ -73,7 +94,9 @@ class TariffRepository {
 
   Future<int> getNextVersionNumber() async {
     final db = await _db;
-    final result = await db.rawQuery('SELECT MAX(version_number) as max_v FROM tariff_versions');
+    final result = await db.rawQuery(
+      'SELECT MAX(version_number) as max_v FROM tariff_versions',
+    );
     final max = result.first['max_v'];
     return max == null ? 1 : (max as int) + 1;
   }
