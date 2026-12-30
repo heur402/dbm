@@ -1,0 +1,186 @@
+import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
+
+import '../../constants/app_colors.dart';
+import '../../providers/customer_provider.dart';
+import '../../providers/settings_provider.dart';
+import '../../providers/transaction_provider.dart';
+import '../../services/report_service.dart';
+
+class ReportsScreen extends StatefulWidget {
+  const ReportsScreen({super.key});
+
+  @override
+  State<ReportsScreen> createState() => _ReportsScreenState();
+}
+
+class _ReportsScreenState extends State<ReportsScreen> {
+  DateTime _dailyDate = DateTime.now();
+  DateTime _from = DateTime.now().subtract(const Duration(days: 30));
+  DateTime _to = DateTime.now();
+  String? _selectedCustomerId;
+  final _reportService = ReportService();
+
+  @override
+  Widget build(BuildContext context) {
+    final customers = context.watch<CustomerProvider>();
+    return Scaffold(
+      backgroundColor: AppColors.background,
+      appBar: AppBar(title: const Text('Reports')),
+      body: ListView(
+        padding: const EdgeInsets.all(16),
+        children: [
+          _ReportCard(
+            icon: Icons.today_outlined,
+            title: 'Daily Business Report',
+            subtitle: 'Today\'s closing summary',
+            onTap: _dailyReport,
+            trailing: OutlinedButton(
+              onPressed: _pickDailyDate,
+              child: const Text('Select date'),
+            ),
+          ),
+          const SizedBox(height: 12),
+          _ReportCard(
+            icon: Icons.person_outline,
+            title: 'Customer Statement',
+            subtitle: 'Pick a customer and date range',
+            onTap: customers.activeCustomers.isEmpty ? null : _customerStatement,
+            trailing: DropdownButton<String>(
+              value: _selectedCustomerId,
+              hint: const Text('Customer'),
+              items: customers.activeCustomers
+                  .map((customer) => DropdownMenuItem(
+                        value: customer.id,
+                        child: Text(customer.name),
+                      ))
+                  .toList(),
+              onChanged: (value) =>
+                  setState(() => _selectedCustomerId = value),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Future<void> _pickDailyDate() async {
+    final date = await showDatePicker(
+      context: context,
+      initialDate: _dailyDate,
+      firstDate: DateTime(2020),
+      lastDate: DateTime.now().add(const Duration(days: 365)),
+    );
+    if (date != null) setState(() => _dailyDate = date);
+  }
+
+  Future<void> _dailyReport() async {
+    final start = DateTime(_dailyDate.year, _dailyDate.month, _dailyDate.day);
+    final end = start.add(const Duration(days: 1));
+    final txn = context.read<TransactionProvider>();
+    final debts = await txn.getDebtsByDateRange(start, end);
+    final payments = await txn.getPaymentsByDateRange(start, end);
+    if (!mounted) return;
+    await _reportService.previewDaily(
+      businessName: context.read<SettingsProvider>().businessName,
+      date: _dailyDate,
+      debts: debts,
+      payments: payments,
+    );
+  }
+
+  Future<void> _customerStatement() async {
+    if (_selectedCustomerId == null) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Select a customer first')),
+      );
+      return;
+    }
+    final customer = await context
+        .read<CustomerProvider>()
+        .getById(_selectedCustomerId!);
+    if (customer == null || !mounted) return;
+    final txn = context.read<TransactionProvider>();
+    final debts =
+        await txn.getDebtsByCustomerAndRange(customer.id, _from, _to);
+    final payments =
+        await txn.getPaymentsByCustomerAndRange(customer.id, _from, _to);
+    final debtTotal =
+        debts.fold<int>(0, (sum, debt) => sum + debt.totalAmount);
+    final paidTotal =
+        payments.fold<int>(0, (sum, payment) => sum + payment.amount);
+    final currentBalance = await txn.getCustomerBalance(customer.id);
+    final openingBalance =
+        currentBalance - (debtTotal - paidTotal);
+
+    await _reportService.previewCustomerStatement(
+      businessName: context.read<SettingsProvider>().businessName,
+      customer: customer,
+      from: _from,
+      to: _to,
+      debts: debts,
+      payments: payments,
+      openingBalance: openingBalance,
+    );
+  }
+}
+
+class _ReportCard extends StatelessWidget {
+  final IconData icon;
+  final String title;
+  final String subtitle;
+  final VoidCallback? onTap;
+  final Widget trailing;
+
+  const _ReportCard({
+    required this.icon,
+    required this.title,
+    required this.subtitle,
+    required this.onTap,
+    required this.trailing,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Card(
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(16),
+        child: Padding(
+          padding: const EdgeInsets.all(16),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
+                children: [
+                  Container(
+                    padding: const EdgeInsets.all(10),
+                    decoration: const BoxDecoration(
+                        color: AppColors.primaryLight, shape: BoxShape.circle),
+                    child: Icon(icon, color: AppColors.primary),
+                  ),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(title,
+                            style: const TextStyle(
+                                fontSize: 16, fontWeight: FontWeight.w600)),
+                        Text(subtitle,
+                            style: const TextStyle(
+                                color: AppColors.textSecondary, fontSize: 13)),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 16),
+              trailing,
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}

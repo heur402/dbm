@@ -1,0 +1,130 @@
+import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
+import '../screens/home/home_screen.dart';
+import '../screens/customers/customers_screen.dart';
+import '../screens/customers/add_customer_screen.dart';
+import '../screens/customers/customer_account_screen.dart';
+import '../screens/tariffs/tariffs_screen.dart';
+import '../screens/tariffs/add_product_screen.dart';
+import '../screens/reports/reports_screen.dart';
+import '../screens/more/more_screen.dart';
+import '../screens/customers/add_debt_screen.dart';
+import '../screens/customers/record_payment_screen.dart';
+
+class AppRoutes {
+  static const home = '/';
+  static const customers = '/customers';
+  static const addCustomer = '/customers/add';
+  static const editCustomer = '/customers/edit/:id';
+  static const customerAccount = '/customers/:id';
+  static const addDebt = '/debt/add';
+  static const recordPayment = '/payment/record';
+  static const tariffs = '/tariffs';
+  static const addProduct = '/tariffs/product/add';
+  static const editProduct = '/tariffs/product/edit';
+  static const reports = '/reports';
+  static const more = '/more';
+}
+
+final appRouter = GoRouter(
+  initialLocation: AppRoutes.home,
+  routes: [
+    ShellRoute(
+      builder: (context, state, child) => MainShell(child: child),
+      routes: [
+        GoRoute(path: AppRoutes.home, builder: (c, s) => const HomeScreen()),
+        GoRoute(path: AppRoutes.customers, builder: (c, s) => const CustomersScreen()),
+        GoRoute(path: AppRoutes.tariffs, builder: (c, s) => const TariffsScreen()),
+        GoRoute(path: AppRoutes.reports, builder: (c, s) => const ReportsScreen()),
+        GoRoute(path: AppRoutes.more, builder: (c, s) => const MoreScreen()),
+      ],
+    ),
+    GoRoute(path: AppRoutes.addCustomer, builder: (c, s) => const AddCustomerScreen()),
+    GoRoute(
+      path: AppRoutes.editCustomer,
+      builder: (c, s) => AddCustomerScreen(customerId: s.pathParameters['id']),
+    ),
+    GoRoute(
+      path: AppRoutes.customerAccount,
+      builder: (c, s) => CustomerAccountScreen(customerId: s.pathParameters['id']!),
+    ),
+    GoRoute(
+      path: AppRoutes.addDebt,
+      builder: (c, s) => AddDebtScreen(customerId: s.uri.queryParameters['customerId']),
+    ),
+    GoRoute(
+      path: AppRoutes.recordPayment,
+      builder: (c, s) => RecordPaymentScreen(customerId: s.uri.queryParameters['customerId']!),
+    ),
+    GoRoute(
+      path: AppRoutes.addProduct,
+      builder: (c, s) => AddProductScreen(versionId: s.uri.queryParameters['versionId']!),
+    ),
+    GoRoute(
+      path: AppRoutes.editProduct,
+      builder: (c, s) => AddProductScreen(
+        versionId: s.uri.queryParameters['versionId']!,
+        productId: s.uri.queryParameters['productId'],
+      ),
+    ),
+  ],
+);
+
+class MainShell extends StatefulWidget {
+  final Widget child;
+  const MainShell({super.key, required this.child});
+
+  @override
+  State<MainShell> createState() => _MainShellState();
+}
+
+class _MainShellState extends State<MainShell> {
+  int _currentIndex = 0;
+
+  static const _routes = [
+    AppRoutes.home,
+    AppRoutes.customers,
+    AppRoutes.tariffs,
+    AppRoutes.reports,
+    AppRoutes.more,
+  ];
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      body: widget.child,
+      bottomNavigationBar: Container(
+        decoration: const BoxDecoration(
+          color: Colors.white,
+          border: Border(top: BorderSide(color: Color(0xFFE2E8F0))),
+        ),
+        child: SafeArea(
+          child: SizedBox(
+            height: 64,
+            child: BottomNavigationBar(
+              currentIndex: _currentIndex,
+              onTap: (i) {
+                setState(() => _currentIndex = i);
+                context.go(_routes[i]);
+              },
+              type: BottomNavigationBarType.fixed,
+              backgroundColor: Colors.white,
+              selectedItemColor: const Color(0xFF123B63),
+              unselectedItemColor: const Color(0xFF718096),
+              elevation: 0,
+              selectedLabelStyle: const TextStyle(fontSize: 11, fontWeight: FontWeight.w600),
+              unselectedLabelStyle: const TextStyle(fontSize: 11),
+              items: const [
+                BottomNavigationBarItem(icon: Icon(Icons.home_outlined), activeIcon: Icon(Icons.home), label: 'Home'),
+                BottomNavigationBarItem(icon: Icon(Icons.people_outline), activeIcon: Icon(Icons.people), label: 'Customers'),
+                BottomNavigationBarItem(icon: Icon(Icons.local_offer_outlined), activeIcon: Icon(Icons.local_offer), label: 'Tariffs'),
+                BottomNavigationBarItem(icon: Icon(Icons.bar_chart_outlined), activeIcon: Icon(Icons.bar_chart), label: 'Reports'),
+                BottomNavigationBarItem(icon: Icon(Icons.grid_view_outlined), activeIcon: Icon(Icons.grid_view), label: 'More'),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
