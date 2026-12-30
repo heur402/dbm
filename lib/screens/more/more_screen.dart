@@ -10,7 +10,6 @@ import 'dart:io';
 import '../../constants/app_colors.dart';
 import '../../database/app_database.dart';
 import '../../providers/settings_provider.dart';
-import '../../widgets/common/db_buttons.dart';
 import '../../widgets/common/db_text_field.dart';
 
 class MoreScreen extends StatelessWidget {
@@ -130,9 +129,11 @@ class MoreScreen extends StatelessWidget {
       );
       await File(dbPath).copy(backupPath);
       if (!context.mounted) return;
-      await Share.shareXFiles(
-        [XFile(backupPath)],
-        text: 'DBM database backup',
+      await SharePlus.instance.share(
+        ShareParams(
+          files: [XFile(backupPath)],
+          text: 'DBM database backup',
+        ),
       );
     } catch (error) {
       if (!context.mounted) return;
@@ -165,15 +166,14 @@ class MoreScreen extends StatelessWidget {
     if (confirmed != true) return;
 
     try {
-      final result = await FilePicker.platform.pickFiles(
+      final result = await FilePicker.pickFiles(
         type: FileType.any,
-        withData: false,
       );
-      if (result == null || result.files.single.path == null) return;
+      if (result.isEmpty || result.single.path == null) return;
       await AppDatabase.instance.close();
       final dbPath = p.join(await getDatabasesPath(), 'dbm.db');
       await File(dbPath).writeAsBytes(
-        await File(result.files.single.path!).readAsBytes(),
+        await File(result.single.path!).readAsBytes(),
         flush: true,
       );
       await AppDatabase.instance.database;
@@ -189,25 +189,6 @@ class MoreScreen extends StatelessWidget {
     }
   }
 
-  Future<void> _confirm(
-      BuildContext context, String title, String message) async {
-    await showDialog<void>(
-      context: context,
-      builder: (context) => AlertDialog(
-        title: Text(title),
-        content: Text(message),
-        actions: [
-          TextButton(
-              onPressed: () => Navigator.pop(context),
-              child: const Text('Cancel')),
-          DbDangerButton(
-            label: 'Continue',
-            onPressed: () => Navigator.pop(context),
-          ),
-        ],
-      ),
-    );
-  }
 }
 
 class _SettingsSection extends StatelessWidget {
