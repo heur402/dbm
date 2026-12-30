@@ -50,13 +50,11 @@ class _HomeScreenState extends State<HomeScreen> {
         elevation: 0,
         title: Row(
           children: [
-            Container(
-              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-              decoration: BoxDecoration(
-                color: AppColors.primary,
-                borderRadius: BorderRadius.circular(6),
-              ),
-              child: Text('DBM', style: GoogleFonts.inter(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 14)),
+            Image.asset(
+              'assets/branding/dbm_logo.png',
+              width: 48,
+              height: 48,
+              fit: BoxFit.contain,
             ),
             const SizedBox(width: 10),
             Flexible(
