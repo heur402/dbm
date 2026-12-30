@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:go_router/go_router.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart';
@@ -18,8 +17,8 @@ import '../../widgets/common/db_text_field.dart';
 
 class _CartItem {
   final Product product;
-  double quantity;
-  _CartItem({required this.product, this.quantity = 1});
+  double quantity = 1;
+  _CartItem({required this.product});
   int get subtotal => (product.pricePerUnit * quantity).round();
 }
 

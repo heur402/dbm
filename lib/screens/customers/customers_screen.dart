@@ -7,7 +7,6 @@ import '../../models/customer.dart';
 import '../../providers/customer_provider.dart';
 import '../../providers/transaction_provider.dart';
 import '../../routes/app_router.dart';
-import '../../utils/formatters.dart';
 import '../../widgets/common/db_misc.dart';
 import '../../widgets/common/db_states.dart';
 

@@ -15,14 +15,13 @@ class ReportService {
     required String fileName,
     required Uint8List bytes,
   }) async {
-    final path = await FilePicker.platform.saveFile(
+    final uri = await FilePicker.saveFile(
       dialogTitle: 'Save DBM PDF',
       fileName: fileName,
-      type: FileType.custom,
-      allowedExtensions: const ['pdf'],
+      mimeType: 'application/pdf',
       bytes: bytes,
     );
-    return path;
+    return uri?.toString();
   }
 
   pw.Widget _brandHeader(String businessName, String title) => pw.Column(
