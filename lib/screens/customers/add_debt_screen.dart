@@ -358,7 +358,7 @@ class _CustomerPickerSheetState extends State<_CustomerPickerSheet> {
               autofocus: true,
               onChanged: (q) async {
                 final r = await context.read<CustomerProvider>().search(q);
-                setState(() => _results = r);
+                if (mounted) setState(() => _results = r);
               },
               decoration: InputDecoration(
                 hintText: 'Search customer...',

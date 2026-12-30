@@ -6,6 +6,8 @@ import 'package:provider/provider.dart';
 import '../../constants/app_colors.dart';
 import '../../providers/tariff_provider.dart';
 import '../../routes/app_router.dart';
+import '../../providers/settings_provider.dart';
+import '../../services/report_service.dart';
 import '../../utils/formatters.dart';
 import '../../widgets/common/db_buttons.dart';
 import '../../widgets/common/db_states.dart';
@@ -34,6 +36,19 @@ class _TariffsScreenState extends State<TariffsScreen> {
     return Scaffold(
       backgroundColor: AppColors.background,
       appBar: AppBar(title: const Text('Tariffs'), actions: [
+        if (active != null)
+          PopupMenuButton<String>(
+            icon: const Icon(Icons.picture_as_pdf_outlined),
+            tooltip: 'PDF',
+            onSelected: (value) {
+              if (value == 'preview') _previewTariff(context);
+              if (value == 'save') _saveTariff(context);
+            },
+            itemBuilder: (_) => const [
+              PopupMenuItem(value: 'preview', child: Text('Preview and Print')),
+              PopupMenuItem(value: 'save', child: Text('Save PDF')),
+            ],
+          ),
         IconButton(
           tooltip: 'Create tariff version',
           onPressed: () => _createVersion(context),
@@ -142,6 +157,54 @@ class _TariffsScreenState extends State<TariffsScreen> {
     ScaffoldMessenger.of(context).showSnackBar(
       const SnackBar(content: Text('New tariff version created')),
     );
+  }
+
+  Future<void> _previewTariff(BuildContext context) async {
+    final tariff = context.read<TariffProvider>();
+    final active = tariff.activeVersion;
+    if (active == null) return;
+    try {
+      await ReportService().previewTariff(
+        businessName: context.read<SettingsProvider>().businessName,
+        version: active,
+        products: tariff.getProducts(active.id),
+      );
+    } catch (error) {
+      if (!context.mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('Could not generate PDF: $error')),
+      );
+    }
+
+    Future<void> _saveTariff(BuildContext context) async {
+      final tariff = context.read<TariffProvider>();
+      final active = tariff.activeVersion;
+      if (active == null) return;
+      try {
+        final bytes = await ReportService().buildTariff(
+          businessName: context.read<SettingsProvider>().businessName,
+          version: active,
+          products: tariff.getProducts(active.id),
+        );
+        final path = await ReportService().savePdf(
+          fileName: 'DBM_tariff_v${active.versionNumber}.pdf',
+          bytes: bytes,
+        );
+        if (!context.mounted) return;
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(path == null
+                ? 'PDF save was cancelled'
+                : 'Tariff PDF saved successfully'),
+          ),
+        );
+      } catch (error) {
+        if (!context.mounted) return;
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('Could not save PDF: $error')),
+        );
+      }
+    }
   }
 }
 

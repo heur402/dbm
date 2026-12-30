@@ -43,7 +43,7 @@ class _CustomersScreenState extends State<CustomersScreen> {
       return;
     }
     final results = await context.read<CustomerProvider>().search(q);
-    setState(() => _searchResults = results);
+    if (mounted) setState(() => _searchResults = results);
   }
 
   @override

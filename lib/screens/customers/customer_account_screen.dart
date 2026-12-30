@@ -12,6 +12,8 @@ import '../../routes/app_router.dart';
 import '../../utils/formatters.dart';
 import '../../widgets/common/db_misc.dart';
 import '../../widgets/common/db_states.dart';
+import '../../providers/settings_provider.dart';
+import '../../services/report_service.dart';
 
 class CustomerAccountScreen extends StatefulWidget {
   final String customerId;
@@ -56,6 +58,55 @@ class _CustomerAccountScreenState extends State<CustomerAccountScreen> with Sing
 
   int get _balance => _totalDebt - _totalPaid;
 
+  Future<void> _previewStatement() async {
+    if (_customer == null) return;
+    final now = DateTime.now();
+    final from = DateTime(now.year, now.month - 1, now.day);
+    await ReportService().previewCustomerStatement(
+      businessName: context.read<SettingsProvider>().businessName,
+      customer: _customer!,
+      from: from,
+      to: now,
+      debts: _debts,
+      payments: _payments,
+      openingBalance: _balance - (_totalDebt - _totalPaid),
+    );
+  }
+
+  Future<void> _saveStatement() async {
+    if (_customer == null) return;
+    try {
+      final now = DateTime.now();
+      final from = DateTime(now.year, now.month - 1, now.day);
+      final bytes = await ReportService().buildCustomerStatement(
+        businessName: context.read<SettingsProvider>().businessName,
+        customer: _customer!,
+        from: from,
+        to: now,
+        debts: _debts,
+        payments: _payments,
+        openingBalance: _balance - (_totalDebt - _totalPaid),
+      );
+      final path = await ReportService().savePdf(
+        fileName: 'DBM_statement_${_customer!.name.replaceAll(RegExp(r'[^A-Za-z0-9]'), '_')}.pdf',
+        bytes: bytes,
+      );
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(path == null
+              ? 'PDF save was cancelled'
+              : 'Statement PDF saved successfully'),
+        ),
+      );
+    } catch (error) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('Could not save statement: $error')),
+      );
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     if (_loading) return const Scaffold(body: DbLoadingState());
@@ -66,6 +117,18 @@ class _CustomerAccountScreenState extends State<CustomerAccountScreen> with Sing
       appBar: AppBar(
         title: Text(_customer!.name, style: GoogleFonts.inter(fontWeight: FontWeight.bold)),
         actions: [
+          PopupMenuButton<String>(
+            icon: const Icon(Icons.picture_as_pdf_outlined),
+            tooltip: 'Statement PDF',
+            onSelected: (value) {
+              if (value == 'preview') _previewStatement();
+              if (value == 'save') _saveStatement();
+            },
+            itemBuilder: (_) => const [
+              PopupMenuItem(value: 'preview', child: Text('Preview and Print')),
+              PopupMenuItem(value: 'save', child: Text('Save PDF')),
+            ],
+          ),
           IconButton(
             icon: const Icon(Icons.edit_outlined),
             onPressed: () => context.push('/customers/edit/${_customer!.id}').then((_) => _load()),

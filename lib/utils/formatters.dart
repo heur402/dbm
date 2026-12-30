@@ -11,6 +11,8 @@ class Formatters {
   static String date(DateTime dt) => _date.format(dt);
   static String dateTime(DateTime dt) => _dateTime.format(dt);
   static String shortDate(DateTime dt) => _shortDate.format(dt);
+  static String dateForFile(DateTime dt) =>
+      '${dt.year}-${dt.month.toString().padLeft(2, '0')}-${dt.day.toString().padLeft(2, '0')}';
 
   static String greeting() {
     final hour = DateTime.now().hour;

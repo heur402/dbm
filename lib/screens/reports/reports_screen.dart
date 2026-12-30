@@ -27,7 +27,16 @@ class _ReportsScreenState extends State<ReportsScreen> {
     final customers = context.watch<CustomerProvider>();
     return Scaffold(
       backgroundColor: AppColors.background,
-      appBar: AppBar(title: const Text('Reports')),
+      appBar: AppBar(
+        title: const Text('Reports'),
+        actions: [
+          IconButton(
+            tooltip: 'Save daily report PDF',
+            icon: const Icon(Icons.picture_as_pdf_outlined),
+            onPressed: _saveDailyReport,
+          ),
+        ],
+      ),
       body: ListView(
         padding: const EdgeInsets.all(16),
         children: [
@@ -132,6 +141,42 @@ class _ReportsScreenState extends State<ReportsScreen> {
       debts: debts,
       payments: payments,
     );
+  }
+
+  Future<void> _saveDailyReport() async {
+    try {
+      final start =
+          DateTime(_dailyDate.year, _dailyDate.month, _dailyDate.day);
+      final end = start.add(const Duration(days: 1));
+      final txn = context.read<TransactionProvider>();
+      final debts = await txn.getDebtsByDateRange(start, end);
+      final payments = await txn.getPaymentsByDateRange(start, end);
+      if (!mounted) return;
+      final bytes = await _reportService.buildDaily(
+        businessName: context.read<SettingsProvider>().businessName,
+        date: _dailyDate,
+        debts: debts,
+        payments: payments,
+      );
+      final path = await _reportService.savePdf(
+        fileName:
+            'DBM_daily_report_${Formatters.dateForFile(_dailyDate)}.pdf',
+        bytes: bytes,
+      );
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(path == null
+              ? 'PDF save was cancelled'
+              : 'PDF saved successfully'),
+        ),
+      );
+    } catch (error) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('Could not save PDF: $error')),
+      );
+    }
   }
 
   Future<void> _customerStatement() async {

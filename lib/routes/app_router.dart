@@ -110,6 +110,15 @@ class _MainShellState extends State<MainShell> {
 
   @override
   Widget build(BuildContext context) {
+    final location = GoRouterState.of(context).uri.path;
+    final currentIndex = _routes.indexWhere((route) => location == route);
+    if (currentIndex >= 0 && currentIndex != _currentIndex) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted && _currentIndex != currentIndex) {
+          setState(() => _currentIndex = currentIndex);
+        }
+      });
+    }
     return Scaffold(
       body: widget.child,
       bottomNavigationBar: Container(
@@ -121,7 +130,7 @@ class _MainShellState extends State<MainShell> {
           child: SizedBox(
             height: 64,
             child: BottomNavigationBar(
-              currentIndex: _currentIndex,
+              currentIndex: currentIndex >= 0 ? currentIndex : _currentIndex,
               onTap: (i) {
                 setState(() => _currentIndex = i);
                 context.go(_routes[i]);
