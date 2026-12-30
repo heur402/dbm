@@ -2,7 +2,7 @@ import 'package:pdf/pdf.dart';
 import 'package:pdf/widgets.dart' as pw;
 import 'package:printing/printing.dart';
 import 'package:file_picker/file_picker.dart';
-import 'dart:typed_data';
+import 'package:flutter/services.dart';
 
 import '../models/customer.dart';
 import '../models/debt_transaction.dart';
@@ -11,6 +11,13 @@ import '../utils/formatters.dart';
 import '../models/tariff.dart';
 
 class ReportService {
+  Future<pw.MemoryImage> _loadLogo() async {
+    final image = await rootBundle.load('assets/branding/dbm_logo.png');
+    return pw.MemoryImage(
+      image.buffer.asUint8List(image.offsetInBytes, image.lengthInBytes),
+    );
+  }
+
   Future<String?> savePdf({
     required String fileName,
     required Uint8List bytes,
@@ -24,58 +31,69 @@ class ReportService {
     return uri?.toString();
   }
 
-  pw.Widget _brandHeader(String businessName, String title) => pw.Column(
-        crossAxisAlignment: pw.CrossAxisAlignment.start,
+  pw.Widget _brandHeader(
+    String businessName,
+    String title,
+    pw.MemoryImage logo,
+  ) => pw.Column(
+    crossAxisAlignment: pw.CrossAxisAlignment.start,
+    children: [
+      pw.Row(
+        crossAxisAlignment: pw.CrossAxisAlignment.center,
         children: [
-          pw.Container(
-            padding: const pw.EdgeInsets.all(10),
-            decoration: pw.BoxDecoration(
-              color: PdfColors.blue900,
-              borderRadius: pw.BorderRadius.circular(6),
+          pw.Image(logo, width: 64, height: 64, fit: pw.BoxFit.contain),
+          pw.SizedBox(width: 12),
+          pw.Expanded(
+            child: pw.Column(
+              crossAxisAlignment: pw.CrossAxisAlignment.start,
+              children: [
+                pw.Text(
+                  businessName,
+                  style: pw.TextStyle(
+                    fontSize: 18,
+                    fontWeight: pw.FontWeight.bold,
+                  ),
+                ),
+                pw.Text(
+                  title,
+                  style: pw.TextStyle(
+                    fontSize: 16,
+                    fontWeight: pw.FontWeight.bold,
+                  ),
+                ),
+                pw.Text(
+                  'Generated: ${Formatters.dateTime(DateTime.now())}',
+                  style: const pw.TextStyle(
+                    fontSize: 9,
+                    color: PdfColors.grey700,
+                  ),
+                ),
+              ],
             ),
-            child: pw.Text(
-              'DBM',
-              style: pw.TextStyle(
-                color: PdfColors.white,
-                fontSize: 16,
-                fontWeight: pw.FontWeight.bold,
-              ),
-            ),
           ),
-          pw.SizedBox(height: 10),
-          pw.Text(
-            businessName,
-            style: pw.TextStyle(fontSize: 18, fontWeight: pw.FontWeight.bold),
-          ),
-          pw.Text(
-            title,
-            style: pw.TextStyle(fontSize: 16, fontWeight: pw.FontWeight.bold),
-          ),
-          pw.Text(
-            'Generated: ${Formatters.dateTime(DateTime.now())}',
-            style: const pw.TextStyle(fontSize: 9, color: PdfColors.grey700),
-          ),
-          pw.Divider(thickness: 1),
         ],
-      );
+      ),
+      pw.Divider(thickness: 1),
+    ],
+  );
 
   pw.Widget _table(List<List<String>> rows) => pw.Table.fromTextArray(
-        headers: rows.first,
-        data: rows.skip(1).toList(),
-        headerStyle: pw.TextStyle(
-          fontWeight: pw.FontWeight.bold,
-          color: PdfColors.white,
-        ),
-        headerDecoration: const pw.BoxDecoration(color: PdfColors.blue900),
-        cellPadding: const pw.EdgeInsets.symmetric(vertical: 5, horizontal: 6),
-        border: pw.TableBorder.all(color: PdfColors.grey300),
-        cellAlignments: {
-          for (var i = 0; i < rows.first.length; i++)
-            i: i == rows.first.length - 1
-                ? pw.Alignment.centerRight
-                : pw.Alignment.centerLeft,
-        },
-      );
+    headers: rows.first,
+    data: rows.skip(1).toList(),
+    headerStyle: pw.TextStyle(
+      fontWeight: pw.FontWeight.bold,
+      color: PdfColors.white,
+    ),
+    headerDecoration: const pw.BoxDecoration(color: PdfColors.blue900),
+    cellPadding: const pw.EdgeInsets.symmetric(vertical: 5, horizontal: 6),
+    border: pw.TableBorder.all(color: PdfColors.grey300),
+    cellAlignments: {
+      for (var i = 0; i < rows.first.length; i++)
+        i: i == rows.first.length - 1
+            ? pw.Alignment.centerRight
+            : pw.Alignment.centerLeft,
+    },
+  );
 
   Future<void> previewDaily({
     required String businessName,
@@ -83,61 +101,74 @@ class ReportService {
     required List<DebtTransaction> debts,
     required List<Payment> payments,
   }) async {
+    final logo = await _loadLogo();
     final pdf = pw.Document();
     final debtTotal = debts.fold<int>(0, (sum, item) => sum + item.totalAmount);
     final paidTotal = payments.fold<int>(0, (sum, item) => sum + item.amount);
 
-    pdf.addPage(pw.MultiPage(
-      pageFormat: PdfPageFormat.a4,
-      margin: const pw.EdgeInsets.all(32),
-      build: (context) => [
-        _brandHeader(businessName, 'Daily Business Report'),
-        pw.SizedBox(height: 8),
-        pw.Text('Reporting date: ${Formatters.date(date)}',
-            style: pw.TextStyle(fontWeight: pw.FontWeight.bold)),
-        pw.SizedBox(height: 20),
-        _statRow('New debts', debtTotal),
-        _statRow('Payments received', paidTotal),
-        _statRow('Outstanding for selected day', debtTotal - paidTotal),
-        pw.Divider(),
-        pw.Text('Debt transactions',
-            style: pw.TextStyle(fontWeight: pw.FontWeight.bold)),
-        pw.SizedBox(height: 8),
-        if (debts.isEmpty)
-          pw.Text('No debts recorded.')
-        else
-          _table([
-            ['Reference', 'Time', 'Amount'],
-            ...debts.map((debt) => [
+    pdf.addPage(
+      pw.MultiPage(
+        pageFormat: PdfPageFormat.a4,
+        margin: const pw.EdgeInsets.all(32),
+        build: (context) => [
+          _brandHeader(businessName, 'Daily Business Report', logo),
+          pw.SizedBox(height: 8),
+          pw.Text(
+            'Reporting date: ${Formatters.date(date)}',
+            style: pw.TextStyle(fontWeight: pw.FontWeight.bold),
+          ),
+          pw.SizedBox(height: 20),
+          _statRow('New debts', debtTotal),
+          _statRow('Payments received', paidTotal),
+          _statRow('Outstanding for selected day', debtTotal - paidTotal),
+          pw.Divider(),
+          pw.Text(
+            'Debt transactions',
+            style: pw.TextStyle(fontWeight: pw.FontWeight.bold),
+          ),
+          pw.SizedBox(height: 8),
+          if (debts.isEmpty)
+            pw.Text('No debts recorded.')
+          else
+            _table([
+              ['Reference', 'Time', 'Amount'],
+              ...debts.map(
+                (debt) => [
                   debt.reference,
                   Formatters.dateTime(debt.createdAt),
                   Formatters.amount(debt.totalAmount),
-                ]),
-          ]),
-        pw.SizedBox(height: 12),
-        pw.Text('Payment transactions',
-            style: pw.TextStyle(fontWeight: pw.FontWeight.bold)),
-        pw.SizedBox(height: 8),
-        if (payments.isEmpty)
-          pw.Text('No payments recorded.')
-        else
-          _table([
-            ['Reference', 'Time', 'Amount'],
-            ...payments.map((payment) => [
+                ],
+              ),
+            ]),
+          pw.SizedBox(height: 12),
+          pw.Text(
+            'Payment transactions',
+            style: pw.TextStyle(fontWeight: pw.FontWeight.bold),
+          ),
+          pw.SizedBox(height: 8),
+          if (payments.isEmpty)
+            pw.Text('No payments recorded.')
+          else
+            _table([
+              ['Reference', 'Time', 'Amount'],
+              ...payments.map(
+                (payment) => [
                   payment.reference,
                   Formatters.dateTime(payment.createdAt),
                   Formatters.amount(payment.amount),
-                ]),
-          ]),
-      ],
-      footer: (context) => pw.Align(
-        alignment: pw.Alignment.centerRight,
-        child: pw.Text(
-          'Page ${context.pageNumber} of ${context.pagesCount}',
-          style: const pw.TextStyle(fontSize: 9, color: PdfColors.grey700),
+                ],
+              ),
+            ]),
+        ],
+        footer: (context) => pw.Align(
+          alignment: pw.Alignment.centerRight,
+          child: pw.Text(
+            'Page ${context.pageNumber} of ${context.pagesCount}',
+            style: const pw.TextStyle(fontSize: 9, color: PdfColors.grey700),
+          ),
         ),
       ),
-    ));
+    );
     await Printing.layoutPdf(onLayout: (_) => pdf.save());
   }
 
@@ -147,60 +178,69 @@ class ReportService {
     required List<DebtTransaction> debts,
     required List<Payment> payments,
   }) async {
+    final logo = await _loadLogo();
     final pdf = pw.Document();
-    final debtTotal =
-        debts.fold<int>(0, (sum, item) => sum + item.totalAmount);
-    final paidTotal =
-        payments.fold<int>(0, (sum, item) => sum + item.amount);
-    pdf.addPage(pw.MultiPage(
-      pageFormat: PdfPageFormat.a4,
-      margin: const pw.EdgeInsets.all(32),
-      build: (_) => [
-        _brandHeader(businessName, 'Daily Business Report'),
-        pw.Text('Reporting date: ${Formatters.date(date)}'),
-        pw.SizedBox(height: 16),
-        _statRow('New debts', debtTotal),
-        _statRow('Payments received', paidTotal),
-        _statRow('Outstanding for selected day', debtTotal - paidTotal),
-        pw.Divider(),
-        pw.Text('Debt transactions',
-            style: pw.TextStyle(fontWeight: pw.FontWeight.bold)),
-        pw.SizedBox(height: 6),
-        if (debts.isEmpty)
-          pw.Text('No debts recorded.')
-        else
-          _table([
-            ['Reference', 'Time', 'Amount'],
-            ...debts.map((debt) => [
+    final debtTotal = debts.fold<int>(0, (sum, item) => sum + item.totalAmount);
+    final paidTotal = payments.fold<int>(0, (sum, item) => sum + item.amount);
+    pdf.addPage(
+      pw.MultiPage(
+        pageFormat: PdfPageFormat.a4,
+        margin: const pw.EdgeInsets.all(32),
+        build: (_) => [
+          _brandHeader(businessName, 'Daily Business Report', logo),
+          pw.Text('Reporting date: ${Formatters.date(date)}'),
+          pw.SizedBox(height: 16),
+          _statRow('New debts', debtTotal),
+          _statRow('Payments received', paidTotal),
+          _statRow('Outstanding for selected day', debtTotal - paidTotal),
+          pw.Divider(),
+          pw.Text(
+            'Debt transactions',
+            style: pw.TextStyle(fontWeight: pw.FontWeight.bold),
+          ),
+          pw.SizedBox(height: 6),
+          if (debts.isEmpty)
+            pw.Text('No debts recorded.')
+          else
+            _table([
+              ['Reference', 'Time', 'Amount'],
+              ...debts.map(
+                (debt) => [
                   debt.reference,
                   Formatters.dateTime(debt.createdAt),
                   Formatters.amount(debt.totalAmount),
-                ]),
-          ]),
-        pw.SizedBox(height: 12),
-        pw.Text('Payment transactions',
-            style: pw.TextStyle(fontWeight: pw.FontWeight.bold)),
-        pw.SizedBox(height: 6),
-        if (payments.isEmpty)
-          pw.Text('No payments recorded.')
-        else
-          _table([
-            ['Reference', 'Time', 'Amount'],
-            ...payments.map((payment) => [
+                ],
+              ),
+            ]),
+          pw.SizedBox(height: 12),
+          pw.Text(
+            'Payment transactions',
+            style: pw.TextStyle(fontWeight: pw.FontWeight.bold),
+          ),
+          pw.SizedBox(height: 6),
+          if (payments.isEmpty)
+            pw.Text('No payments recorded.')
+          else
+            _table([
+              ['Reference', 'Time', 'Amount'],
+              ...payments.map(
+                (payment) => [
                   payment.reference,
                   Formatters.dateTime(payment.createdAt),
                   Formatters.amount(payment.amount),
-                ]),
-          ]),
-      ],
-      footer: (context) => pw.Align(
-        alignment: pw.Alignment.centerRight,
-        child: pw.Text(
-          'Page ${context.pageNumber} of ${context.pagesCount}',
-          style: const pw.TextStyle(fontSize: 9, color: PdfColors.grey700),
+                ],
+              ),
+            ]),
+        ],
+        footer: (context) => pw.Align(
+          alignment: pw.Alignment.centerRight,
+          child: pw.Text(
+            'Page ${context.pageNumber} of ${context.pagesCount}',
+            style: const pw.TextStyle(fontSize: 9, color: PdfColors.grey700),
+          ),
         ),
       ),
-    ));
+    );
     return pdf.save();
   }
 
@@ -209,36 +249,43 @@ class ReportService {
     required TariffVersion version,
     required List<Product> products,
   }) async {
+    final logo = await _loadLogo();
     final pdf = pw.Document();
-    pdf.addPage(pw.MultiPage(
-      pageFormat: PdfPageFormat.a4,
-      margin: const pw.EdgeInsets.all(32),
-      build: (_) => [
-        _brandHeader(businessName, 'Tariff Document'),
-        pw.Text('Tariff: Version ${version.versionNumber}',
-            style: pw.TextStyle(fontWeight: pw.FontWeight.bold)),
-        pw.Text('Created: ${Formatters.date(version.createdAt)}'),
-        pw.SizedBox(height: 16),
-        if (products.isEmpty)
-          pw.Text('No products are available in this tariff.')
-        else
-          _table([
-            ['Product / Service', 'Unit', 'Price'],
-            ...products.map((product) => [
+    pdf.addPage(
+      pw.MultiPage(
+        pageFormat: PdfPageFormat.a4,
+        margin: const pw.EdgeInsets.all(32),
+        build: (_) => [
+          _brandHeader(businessName, 'Tariff Document', logo),
+          pw.Text(
+            'Tariff: Version ${version.versionNumber}',
+            style: pw.TextStyle(fontWeight: pw.FontWeight.bold),
+          ),
+          pw.Text('Created: ${Formatters.date(version.createdAt)}'),
+          pw.SizedBox(height: 16),
+          if (products.isEmpty)
+            pw.Text('No products are available in this tariff.')
+          else
+            _table([
+              ['Product / Service', 'Unit', 'Price'],
+              ...products.map(
+                (product) => [
                   product.name,
                   product.unit,
                   Formatters.amount(product.pricePerUnit),
-                ]),
-          ]),
-      ],
-      footer: (context) => pw.Align(
-        alignment: pw.Alignment.centerRight,
-        child: pw.Text(
-          'Page ${context.pageNumber} of ${context.pagesCount}',
-          style: const pw.TextStyle(fontSize: 9, color: PdfColors.grey700),
+                ],
+              ),
+            ]),
+        ],
+        footer: (context) => pw.Align(
+          alignment: pw.Alignment.centerRight,
+          child: pw.Text(
+            'Page ${context.pageNumber} of ${context.pagesCount}',
+            style: const pw.TextStyle(fontSize: 9, color: PdfColors.grey700),
+          ),
         ),
       ),
-    ));
+    );
     return pdf.save();
   }
 
@@ -264,65 +311,76 @@ class ReportService {
     required List<Payment> payments,
     required int openingBalance,
   }) async {
+    final logo = await _loadLogo();
     final pdf = pw.Document();
     final debtTotal = debts.fold<int>(0, (sum, item) => sum + item.totalAmount);
     final paidTotal = payments.fold<int>(0, (sum, item) => sum + item.amount);
 
-    pdf.addPage(pw.MultiPage(
-      pageFormat: PdfPageFormat.a4,
-      margin: const pw.EdgeInsets.all(32),
-      build: (context) => [
-        _brandHeader(businessName, 'Customer Statement'),
-        pw.SizedBox(height: 12),
-        pw.Text(customer.name),
-        pw.Text(customer.phone),
-        if (customer.address != null) pw.Text(customer.address!),
-        pw.SizedBox(height: 12),
-        pw.Text('${Formatters.date(from)} - ${Formatters.date(to)}'),
-        pw.SizedBox(height: 16),
-        _statRow('Opening balance', openingBalance),
-        pw.Text('Debt history',
-            style: pw.TextStyle(fontWeight: pw.FontWeight.bold)),
-        pw.SizedBox(height: 6),
-        if (debts.isEmpty)
-          pw.Text('No debts in this period.')
-        else
-          _table([
-            ['Date', 'Reference', 'Amount'],
-            ...debts.map((debt) => [
+    pdf.addPage(
+      pw.MultiPage(
+        pageFormat: PdfPageFormat.a4,
+        margin: const pw.EdgeInsets.all(32),
+        build: (context) => [
+          _brandHeader(businessName, 'Customer Statement', logo),
+          pw.SizedBox(height: 12),
+          pw.Text(customer.name),
+          pw.Text(customer.phone),
+          if (customer.address != null) pw.Text(customer.address!),
+          pw.SizedBox(height: 12),
+          pw.Text('${Formatters.date(from)} - ${Formatters.date(to)}'),
+          pw.SizedBox(height: 16),
+          _statRow('Opening balance', openingBalance),
+          pw.Text(
+            'Debt history',
+            style: pw.TextStyle(fontWeight: pw.FontWeight.bold),
+          ),
+          pw.SizedBox(height: 6),
+          if (debts.isEmpty)
+            pw.Text('No debts in this period.')
+          else
+            _table([
+              ['Date', 'Reference', 'Amount'],
+              ...debts.map(
+                (debt) => [
                   Formatters.date(debt.createdAt),
                   debt.reference,
                   Formatters.amount(debt.totalAmount),
-                ]),
-          ]),
-        pw.SizedBox(height: 10),
-        pw.Text('Payment history',
-            style: pw.TextStyle(fontWeight: pw.FontWeight.bold)),
-        pw.SizedBox(height: 6),
-        if (payments.isEmpty)
-          pw.Text('No payments in this period.')
-        else
-          _table([
-            ['Date', 'Reference', 'Amount'],
-            ...payments.map((payment) => [
+                ],
+              ),
+            ]),
+          pw.SizedBox(height: 10),
+          pw.Text(
+            'Payment history',
+            style: pw.TextStyle(fontWeight: pw.FontWeight.bold),
+          ),
+          pw.SizedBox(height: 6),
+          if (payments.isEmpty)
+            pw.Text('No payments in this period.')
+          else
+            _table([
+              ['Date', 'Reference', 'Amount'],
+              ...payments.map(
+                (payment) => [
                   Formatters.date(payment.createdAt),
                   payment.reference,
                   Formatters.amount(payment.amount),
-                ]),
-          ]),
-        pw.Divider(),
-        _statRow('Total debt', debtTotal),
-        _statRow('Total paid', paidTotal),
-        _statRow('Remaining balance', openingBalance + debtTotal - paidTotal),
-      ],
-      footer: (context) => pw.Align(
-        alignment: pw.Alignment.centerRight,
-        child: pw.Text(
-          'Page ${context.pageNumber} of ${context.pagesCount}',
-          style: const pw.TextStyle(fontSize: 9, color: PdfColors.grey700),
+                ],
+              ),
+            ]),
+          pw.Divider(),
+          _statRow('Total debt', debtTotal),
+          _statRow('Total paid', paidTotal),
+          _statRow('Remaining balance', openingBalance + debtTotal - paidTotal),
+        ],
+        footer: (context) => pw.Align(
+          alignment: pw.Alignment.centerRight,
+          child: pw.Text(
+            'Page ${context.pageNumber} of ${context.pagesCount}',
+            style: const pw.TextStyle(fontSize: 9, color: PdfColors.grey700),
+          ),
         ),
       ),
-    ));
+    );
     await Printing.layoutPdf(onLayout: (_) => pdf.save());
   }
 
@@ -335,75 +393,88 @@ class ReportService {
     required List<Payment> payments,
     required int openingBalance,
   }) async {
+    final logo = await _loadLogo();
     final pdf = pw.Document();
-    final debtTotal =
-        debts.fold<int>(0, (sum, debt) => sum + debt.totalAmount);
-    final paidTotal =
-        payments.fold<int>(0, (sum, payment) => sum + payment.amount);
-    pdf.addPage(pw.MultiPage(
-      pageFormat: PdfPageFormat.a4,
-      margin: const pw.EdgeInsets.all(32),
-      build: (_) => [
-        _brandHeader(businessName, 'Customer Statement'),
-        pw.Text(customer.name,
-            style: pw.TextStyle(fontSize: 14, fontWeight: pw.FontWeight.bold)),
-        pw.Text(customer.phone),
-        if (customer.address != null) pw.Text(customer.address!),
-        pw.SizedBox(height: 10),
-        pw.Text('Period: ${Formatters.date(from)} - ${Formatters.date(to)}'),
-        pw.SizedBox(height: 12),
-        _statRow('Opening balance', openingBalance),
-        pw.Text('Debt history',
-            style: pw.TextStyle(fontWeight: pw.FontWeight.bold)),
-        pw.SizedBox(height: 6),
-        if (debts.isEmpty)
-          pw.Text('No debts in this period.')
-        else
-          _table([
-            ['Date', 'Reference', 'Amount'],
-            ...debts.map((debt) => [
+    final debtTotal = debts.fold<int>(0, (sum, debt) => sum + debt.totalAmount);
+    final paidTotal = payments.fold<int>(
+      0,
+      (sum, payment) => sum + payment.amount,
+    );
+    pdf.addPage(
+      pw.MultiPage(
+        pageFormat: PdfPageFormat.a4,
+        margin: const pw.EdgeInsets.all(32),
+        build: (_) => [
+          _brandHeader(businessName, 'Customer Statement', logo),
+          pw.Text(
+            customer.name,
+            style: pw.TextStyle(fontSize: 14, fontWeight: pw.FontWeight.bold),
+          ),
+          pw.Text(customer.phone),
+          if (customer.address != null) pw.Text(customer.address!),
+          pw.SizedBox(height: 10),
+          pw.Text('Period: ${Formatters.date(from)} - ${Formatters.date(to)}'),
+          pw.SizedBox(height: 12),
+          _statRow('Opening balance', openingBalance),
+          pw.Text(
+            'Debt history',
+            style: pw.TextStyle(fontWeight: pw.FontWeight.bold),
+          ),
+          pw.SizedBox(height: 6),
+          if (debts.isEmpty)
+            pw.Text('No debts in this period.')
+          else
+            _table([
+              ['Date', 'Reference', 'Amount'],
+              ...debts.map(
+                (debt) => [
                   Formatters.date(debt.createdAt),
                   debt.reference,
                   Formatters.amount(debt.totalAmount),
-                ]),
-          ]),
-        pw.SizedBox(height: 12),
-        pw.Text('Payment history',
-            style: pw.TextStyle(fontWeight: pw.FontWeight.bold)),
-        pw.SizedBox(height: 6),
-        if (payments.isEmpty)
-          pw.Text('No payments in this period.')
-        else
-          _table([
-            ['Date', 'Reference', 'Amount'],
-            ...payments.map((payment) => [
+                ],
+              ),
+            ]),
+          pw.SizedBox(height: 12),
+          pw.Text(
+            'Payment history',
+            style: pw.TextStyle(fontWeight: pw.FontWeight.bold),
+          ),
+          pw.SizedBox(height: 6),
+          if (payments.isEmpty)
+            pw.Text('No payments in this period.')
+          else
+            _table([
+              ['Date', 'Reference', 'Amount'],
+              ...payments.map(
+                (payment) => [
                   Formatters.date(payment.createdAt),
                   payment.reference,
                   Formatters.amount(payment.amount),
-                ]),
-          ]),
-        pw.Divider(),
-        _statRow('Total debt', debtTotal),
-        _statRow('Total paid', paidTotal),
-        _statRow('Remaining balance',
-            openingBalance + debtTotal - paidTotal),
-      ],
-      footer: (context) => pw.Align(
-        alignment: pw.Alignment.centerRight,
-        child: pw.Text(
-          'Page ${context.pageNumber} of ${context.pagesCount}',
-          style: const pw.TextStyle(fontSize: 9, color: PdfColors.grey700),
+                ],
+              ),
+            ]),
+          pw.Divider(),
+          _statRow('Total debt', debtTotal),
+          _statRow('Total paid', paidTotal),
+          _statRow('Remaining balance', openingBalance + debtTotal - paidTotal),
+        ],
+        footer: (context) => pw.Align(
+          alignment: pw.Alignment.centerRight,
+          child: pw.Text(
+            'Page ${context.pageNumber} of ${context.pagesCount}',
+            style: const pw.TextStyle(fontSize: 9, color: PdfColors.grey700),
+          ),
         ),
       ),
-    ));
+    );
     return pdf.save();
   }
 
   pw.Widget _statRow(String label, int amount) => pw.Container(
-        margin: const pw.EdgeInsets.only(bottom: 6),
-        child: pw.Row(
-          mainAxisAlignment: pw.MainAxisAlignment.spaceBetween,
-          children: [pw.Text(label), pw.Text(Formatters.amount(amount))],
-        ),
-      );
+    margin: const pw.EdgeInsets.only(bottom: 6),
+    child: pw.Row(
+      mainAxisAlignment: pw.MainAxisAlignment.spaceBetween,
+      children: [pw.Text(label), pw.Text(Formatters.amount(amount))],
+    ),
+  );
 }

@@ -6,10 +6,22 @@ class AppDatabase {
   AppDatabase._();
 
   Database? _db;
+  Future<Database>? _opening;
 
-  Future<Database> get database async {
-    _db ??= await _initDb();
-    return _db!;
+  Future<Database> get database {
+    if (_db != null) return Future.value(_db);
+    return _opening ??= _openDatabase();
+  }
+
+  Future<Database> _openDatabase() async {
+    try {
+      final db = await _initDb();
+      _db = db;
+      return db;
+    } catch (_) {
+      _opening = null;
+      rethrow;
+    }
   }
 
   Future<Database> _initDb() async {
@@ -106,7 +118,9 @@ class AppDatabase {
   }
 
   Future<void> close() async {
-    await _db?.close();
+    final db = _db ?? await _opening;
+    await db?.close();
     _db = null;
+    _opening = null;
   }
 }

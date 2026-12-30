@@ -1,8 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+
 import '../../utils/formatters.dart';
 
 import '../../constants/app_colors.dart';
+import '../../models/customer.dart';
+import '../../models/debt_transaction.dart';
+import '../../models/payment.dart';
 import '../../providers/customer_provider.dart';
 import '../../providers/settings_provider.dart';
 import '../../providers/transaction_provider.dart';
@@ -55,7 +59,9 @@ class _ReportsScreenState extends State<ReportsScreen> {
             icon: Icons.person_outline,
             title: 'Customer Statement',
             subtitle: 'Pick a customer and date range',
-            onTap: customers.activeCustomers.isEmpty ? null : _customerStatement,
+            onTap: customers.activeCustomers.isEmpty
+                ? null
+                : _customerStatement,
             trailing: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
@@ -64,10 +70,12 @@ class _ReportsScreenState extends State<ReportsScreen> {
                   isExpanded: true,
                   hint: const Text('Customer'),
                   items: customers.activeCustomers
-                      .map((customer) => DropdownMenuItem(
-                            value: customer.id,
-                            child: Text(customer.name),
-                          ))
+                      .map(
+                        (customer) => DropdownMenuItem(
+                          value: customer.id,
+                          child: Text(customer.name),
+                        ),
+                      )
                       .toList(),
                   onChanged: (value) =>
                       setState(() => _selectedCustomerId = value),
@@ -89,6 +97,17 @@ class _ReportsScreenState extends State<ReportsScreen> {
                       ),
                     ),
                   ],
+                ),
+                const SizedBox(height: 8),
+                SizedBox(
+                  width: double.infinity,
+                  child: OutlinedButton.icon(
+                    onPressed: _selectedCustomerId == null
+                        ? null
+                        : _saveCustomerStatement,
+                    icon: const Icon(Icons.save_alt_outlined),
+                    label: const Text('Save customer statement PDF'),
+                  ),
                 ),
               ],
             ),
@@ -145,8 +164,7 @@ class _ReportsScreenState extends State<ReportsScreen> {
 
   Future<void> _saveDailyReport() async {
     try {
-      final start =
-          DateTime(_dailyDate.year, _dailyDate.month, _dailyDate.day);
+      final start = DateTime(_dailyDate.year, _dailyDate.month, _dailyDate.day);
       final end = start.add(const Duration(days: 1));
       final txn = context.read<TransactionProvider>();
       final debts = await txn.getDebtsByDateRange(start, end);
@@ -159,64 +177,145 @@ class _ReportsScreenState extends State<ReportsScreen> {
         payments: payments,
       );
       final path = await _reportService.savePdf(
-        fileName:
-            'DBM_daily_report_${Formatters.dateForFile(_dailyDate)}.pdf',
+        fileName: 'DBM_daily_report_${Formatters.dateForFile(_dailyDate)}.pdf',
         bytes: bytes,
       );
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text(path == null
-              ? 'PDF save was cancelled'
-              : 'PDF saved successfully'),
+          content: Text(
+            path == null ? 'PDF save was cancelled' : 'PDF saved successfully',
+          ),
+        ),
+      );
+    } catch (error) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text('Could not save PDF: $error')));
+    }
+  }
+
+  Future<void> _customerStatement() async {
+    final data = await _loadCustomerStatementData();
+    if (data == null || !mounted) return;
+    await _reportService.previewCustomerStatement(
+      businessName: context.read<SettingsProvider>().businessName,
+      customer: data.customer,
+      from: data.from,
+      to: data.to,
+      debts: data.debts,
+      payments: data.payments,
+      openingBalance: data.openingBalance,
+    );
+  }
+
+  Future<void> _saveCustomerStatement() async {
+    try {
+      final data = await _loadCustomerStatementData();
+      if (data == null || !mounted) return;
+      final bytes = await _reportService.buildCustomerStatement(
+        businessName: context.read<SettingsProvider>().businessName,
+        customer: data.customer,
+        from: data.from,
+        to: data.to,
+        debts: data.debts,
+        payments: data.payments,
+        openingBalance: data.openingBalance,
+      );
+      final path = await _reportService.savePdf(
+        fileName:
+            'DBM_statement_${Formatters.dateForFile(data.from)}_${Formatters.dateForFile(data.to)}.pdf',
+        bytes: bytes,
+      );
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            path == null
+                ? 'PDF save was cancelled'
+                : 'Customer statement PDF saved successfully',
+          ),
         ),
       );
     } catch (error) {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Could not save PDF: $error')),
+        SnackBar(content: Text('Could not save customer statement: $error')),
       );
     }
   }
 
-  Future<void> _customerStatement() async {
-    if (_selectedCustomerId == null) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Select a customer first')),
-      );
-      return;
+  Future<_CustomerStatementData?> _loadCustomerStatementData() async {
+    final customerId = _selectedCustomerId;
+    if (customerId == null) {
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(const SnackBar(content: Text('Select a customer first')));
+      return null;
     }
-    final customer = await context
-        .read<CustomerProvider>()
-        .getById(_selectedCustomerId!);
-    if (customer == null || !mounted) return;
-    final txn = context.read<TransactionProvider>();
-    final rangeStart =
-        DateTime(_from.year, _from.month, _from.day);
-    final rangeEnd =
-        DateTime(_to.year, _to.month, _to.day).add(const Duration(days: 1));
-    final debts =
-        await txn.getDebtsByCustomerAndRange(customer.id, rangeStart, rangeEnd);
-    final payments =
-        await txn.getPaymentsByCustomerAndRange(customer.id, rangeStart, rangeEnd);
-    final debtTotal =
-        debts.fold<int>(0, (sum, debt) => sum + debt.totalAmount);
-    final paidTotal =
-        payments.fold<int>(0, (sum, payment) => sum + payment.amount);
-    final currentBalance = await txn.getCustomerBalance(customer.id);
-    final openingBalance =
-        currentBalance - (debtTotal - paidTotal);
+    final customer = await context.read<CustomerProvider>().getById(customerId);
+    if (!mounted) return null;
+    if (customer == null) {
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(const SnackBar(content: Text('Customer was not found')));
+      return null;
+    }
 
-    await _reportService.previewCustomerStatement(
-      businessName: context.read<SettingsProvider>().businessName,
+    final txn = context.read<TransactionProvider>();
+    final from = _from;
+    final to = _to;
+    final rangeStart = DateTime(from.year, from.month, from.day);
+    final rangeEnd = DateTime(
+      to.year,
+      to.month,
+      to.day,
+    ).add(const Duration(days: 1));
+    final debts = await txn.getDebtsByCustomerAndRange(
+      customer.id,
+      rangeStart,
+      rangeEnd,
+    );
+    final payments = await txn.getPaymentsByCustomerAndRange(
+      customer.id,
+      rangeStart,
+      rangeEnd,
+    );
+    final debtTotal = debts.fold<int>(0, (sum, debt) => sum + debt.totalAmount);
+    final paidTotal = payments.fold<int>(
+      0,
+      (sum, payment) => sum + payment.amount,
+    );
+    final currentBalance = await txn.getCustomerBalance(customer.id);
+    if (!mounted) return null;
+
+    return _CustomerStatementData(
       customer: customer,
-      from: _from,
-      to: _to,
+      from: from,
+      to: to,
       debts: debts,
       payments: payments,
-      openingBalance: openingBalance,
+      openingBalance: currentBalance - (debtTotal - paidTotal),
     );
   }
+}
+
+class _CustomerStatementData {
+  final Customer customer;
+  final DateTime from;
+  final DateTime to;
+  final List<DebtTransaction> debts;
+  final List<Payment> payments;
+  final int openingBalance;
+
+  const _CustomerStatementData({
+    required this.customer,
+    required this.from,
+    required this.to,
+    required this.debts,
+    required this.payments,
+    required this.openingBalance,
+  });
 }
 
 class _ReportCard extends StatelessWidget {
@@ -250,7 +349,9 @@ class _ReportCard extends StatelessWidget {
                   Container(
                     padding: const EdgeInsets.all(10),
                     decoration: const BoxDecoration(
-                        color: AppColors.primaryLight, shape: BoxShape.circle),
+                      color: AppColors.primaryLight,
+                      shape: BoxShape.circle,
+                    ),
                     child: Icon(icon, color: AppColors.primary),
                   ),
                   const SizedBox(width: 12),
@@ -258,12 +359,20 @@ class _ReportCard extends StatelessWidget {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text(title,
-                            style: const TextStyle(
-                                fontSize: 16, fontWeight: FontWeight.w600)),
-                        Text(subtitle,
-                            style: const TextStyle(
-                                color: AppColors.textSecondary, fontSize: 13)),
+                        Text(
+                          title,
+                          style: const TextStyle(
+                            fontSize: 16,
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
+                        Text(
+                          subtitle,
+                          style: const TextStyle(
+                            color: AppColors.textSecondary,
+                            fontSize: 13,
+                          ),
+                        ),
                       ],
                     ),
                   ),
