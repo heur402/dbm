@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import '../../utils/formatters.dart';
 
 import '../../constants/app_colors.dart';
 import '../../providers/customer_provider.dart';
@@ -46,17 +47,41 @@ class _ReportsScreenState extends State<ReportsScreen> {
             title: 'Customer Statement',
             subtitle: 'Pick a customer and date range',
             onTap: customers.activeCustomers.isEmpty ? null : _customerStatement,
-            trailing: DropdownButton<String>(
-              value: _selectedCustomerId,
-              hint: const Text('Customer'),
-              items: customers.activeCustomers
-                  .map((customer) => DropdownMenuItem(
-                        value: customer.id,
-                        child: Text(customer.name),
-                      ))
-                  .toList(),
-              onChanged: (value) =>
-                  setState(() => _selectedCustomerId = value),
+            trailing: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                DropdownButton<String>(
+                  value: _selectedCustomerId,
+                  isExpanded: true,
+                  hint: const Text('Customer'),
+                  items: customers.activeCustomers
+                      .map((customer) => DropdownMenuItem(
+                            value: customer.id,
+                            child: Text(customer.name),
+                          ))
+                      .toList(),
+                  onChanged: (value) =>
+                      setState(() => _selectedCustomerId = value),
+                ),
+                const SizedBox(height: 8),
+                Row(
+                  children: [
+                    Expanded(
+                      child: OutlinedButton(
+                        onPressed: _pickFromDate,
+                        child: Text('From: ${Formatters.date(_from)}'),
+                      ),
+                    ),
+                    const SizedBox(width: 8),
+                    Expanded(
+                      child: OutlinedButton(
+                        onPressed: _pickToDate,
+                        child: Text('To: ${Formatters.date(_to)}'),
+                      ),
+                    ),
+                  ],
+                ),
+              ],
             ),
           ),
         ],
@@ -72,6 +97,26 @@ class _ReportsScreenState extends State<ReportsScreen> {
       lastDate: DateTime.now().add(const Duration(days: 365)),
     );
     if (date != null) setState(() => _dailyDate = date);
+  }
+
+  Future<void> _pickFromDate() async {
+    final date = await showDatePicker(
+      context: context,
+      initialDate: _from,
+      firstDate: DateTime(2020),
+      lastDate: _to,
+    );
+    if (date != null) setState(() => _from = date);
+  }
+
+  Future<void> _pickToDate() async {
+    final date = await showDatePicker(
+      context: context,
+      initialDate: _to,
+      firstDate: _from,
+      lastDate: DateTime.now().add(const Duration(days: 365)),
+    );
+    if (date != null) setState(() => _to = date);
   }
 
   Future<void> _dailyReport() async {
@@ -101,10 +146,14 @@ class _ReportsScreenState extends State<ReportsScreen> {
         .getById(_selectedCustomerId!);
     if (customer == null || !mounted) return;
     final txn = context.read<TransactionProvider>();
+    final rangeStart =
+        DateTime(_from.year, _from.month, _from.day);
+    final rangeEnd =
+        DateTime(_to.year, _to.month, _to.day).add(const Duration(days: 1));
     final debts =
-        await txn.getDebtsByCustomerAndRange(customer.id, _from, _to);
+        await txn.getDebtsByCustomerAndRange(customer.id, rangeStart, rangeEnd);
     final payments =
-        await txn.getPaymentsByCustomerAndRange(customer.id, _from, _to);
+        await txn.getPaymentsByCustomerAndRange(customer.id, rangeStart, rangeEnd);
     final debtTotal =
         debts.fold<int>(0, (sum, debt) => sum + debt.totalAmount);
     final paidTotal =

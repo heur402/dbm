@@ -105,5 +105,8 @@ class AppDatabase {
     });
   }
 
-  Future<void> close() async => _db?.close();
+  Future<void> close() async {
+    await _db?.close();
+    _db = null;
+  }
 }

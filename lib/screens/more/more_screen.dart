@@ -1,7 +1,14 @@
 import 'package:flutter/material.dart';
+import 'package:file_picker/file_picker.dart';
+import 'package:path/path.dart' as p;
+import 'package:path_provider/path_provider.dart';
 import 'package:provider/provider.dart';
+import 'package:share_plus/share_plus.dart';
+import 'package:sqflite/sqflite.dart';
+import 'dart:io';
 
 import '../../constants/app_colors.dart';
+import '../../database/app_database.dart';
 import '../../providers/settings_provider.dart';
 import '../../widgets/common/db_buttons.dart';
 import '../../widgets/common/db_text_field.dart';
@@ -53,15 +60,13 @@ class MoreScreen extends StatelessWidget {
               icon: Icons.backup_outlined,
               title: 'Backup',
               value: 'Create local backup',
-              onTap: () => _confirm(context, 'Create backup',
-                  'A device backup will keep your DBM data safe.'),
+              onTap: () => _backup(context),
             ),
             _SettingsTile(
               icon: Icons.restore_outlined,
               title: 'Restore',
               value: 'Restore backup',
-              onTap: () => _confirm(context, 'Restore backup',
-                  'Restore replaces current local data.'),
+              onTap: () => _restore(context),
             ),
             const _SettingsTile(
               icon: Icons.archive_outlined,
