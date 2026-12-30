@@ -73,7 +73,7 @@ class MoreScreen extends StatelessWidget {
               _SettingsTile(
                 icon: Icons.schedule_outlined,
                 title: 'Timezone',
-                value: 'Device time (Kigali)',
+                value: 'Device local time',
                 onTap: () => _showInfo(
                   context,
                   'Timezone',
