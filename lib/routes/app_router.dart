@@ -10,6 +10,8 @@ import '../screens/reports/reports_screen.dart';
 import '../screens/more/more_screen.dart';
 import '../screens/customers/add_debt_screen.dart';
 import '../screens/customers/record_payment_screen.dart';
+import '../screens/more/support_screen.dart';
+import '../screens/more/archived_records_screen.dart';
 
 class AppRoutes {
   static const home = '/';
@@ -24,6 +26,9 @@ class AppRoutes {
   static const editProduct = '/tariffs/product/edit';
   static const reports = '/reports';
   static const more = '/more';
+  static const archivedRecords = '/more/archived';
+  static const support = '/more/support';
+  static const supportTopic = '/more/support/topic';
 }
 
 final appRouter = GoRouter(
@@ -37,6 +42,20 @@ final appRouter = GoRouter(
         GoRoute(path: AppRoutes.tariffs, builder: (c, s) => const TariffsScreen()),
         GoRoute(path: AppRoutes.reports, builder: (c, s) => const ReportsScreen()),
         GoRoute(path: AppRoutes.more, builder: (c, s) => const MoreScreen()),
+        GoRoute(
+          path: AppRoutes.archivedRecords,
+          builder: (c, s) => const ArchivedRecordsScreen(),
+        ),
+        GoRoute(
+          path: AppRoutes.support,
+          builder: (c, s) => const SupportScreen(),
+        ),
+        GoRoute(
+          path: AppRoutes.supportTopic,
+          builder: (c, s) => SupportTopicScreen(
+            title: Uri.decodeComponent(s.uri.queryParameters['title'] ?? 'Help'),
+          ),
+        ),
       ],
     ),
     GoRoute(path: AppRoutes.addCustomer, builder: (c, s) => const AddCustomerScreen()),

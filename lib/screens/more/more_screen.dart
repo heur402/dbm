@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:file_picker/file_picker.dart';
+import 'package:go_router/go_router.dart';
 import 'package:path/path.dart' as p;
 import 'package:path_provider/path_provider.dart';
 import 'package:provider/provider.dart';
@@ -11,6 +12,7 @@ import '../../constants/app_colors.dart';
 import '../../database/app_database.dart';
 import '../../providers/settings_provider.dart';
 import '../../widgets/common/db_text_field.dart';
+import '../../routes/app_router.dart';
 
 class MoreScreen extends StatelessWidget {
   const MoreScreen({super.key});
@@ -67,17 +69,19 @@ class MoreScreen extends StatelessWidget {
               value: 'Restore backup',
               onTap: () => _restore(context),
             ),
-            const _SettingsTile(
+            _SettingsTile(
               icon: Icons.archive_outlined,
               title: 'Archive',
               value: 'Manage archived records',
+              onTap: () => context.push(AppRoutes.archivedRecords),
             ),
           ]),
-          _SettingsSection(title: 'Support', children: const [
+          _SettingsSection(title: 'Support', children: [
             _SettingsTile(
               icon: Icons.help_outline,
               title: 'Help and instructions',
               value: 'How to use DBM',
+              onTap: () => context.push(AppRoutes.support),
             ),
             _SettingsTile(
               icon: Icons.info_outline,

@@ -74,7 +74,11 @@ class _HomeScreenState extends State<HomeScreen> {
       body: RefreshIndicator(
         onRefresh: _load,
         color: AppColors.primary,
-        child: hasData ? _buildDashboard(context, settings, customers, txn) : _buildWelcome(context),
+        child: customers.loading || txn.loading
+            ? const DbLoadingState(message: 'Loading your dashboard...')
+            : hasData
+                ? _buildDashboard(context, settings, customers, txn)
+                : _buildWelcome(context),
       ),
     );
   }
