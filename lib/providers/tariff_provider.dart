@@ -17,8 +17,24 @@ class TariffProvider extends ChangeNotifier {
 
   bool _loading = false;
   bool get loading => _loading;
+  Future<void>? _loadingRequest;
+
+  TariffProvider() {
+    loadAll();
+  }
 
   Future<void> loadAll() async {
+    if (_loadingRequest != null) return _loadingRequest!;
+    final request = _loadAll();
+    _loadingRequest = request;
+    try {
+      await request;
+    } finally {
+      if (identical(_loadingRequest, request)) _loadingRequest = null;
+    }
+  }
+
+  Future<void> _loadAll() async {
     _loading = true;
     notifyListeners();
     try {

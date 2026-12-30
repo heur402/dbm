@@ -49,13 +49,17 @@ class _AddDebtScreenState extends State<AddDebtScreen> {
   Future<void> _init() async {
     final tariffProvider = context.read<TariffProvider>();
     await tariffProvider.loadAll();
+    if (!mounted) return;
+    Customer? selectedCustomer;
     if (widget.customerId != null) {
-      _selectedCustomer = await context.read<CustomerProvider>().getById(widget.customerId!);
+      selectedCustomer =
+          await context.read<CustomerProvider>().getById(widget.customerId!);
     }
-    if (tariffProvider.activeVersion != null) {
-      setState(() => _selectedVersion = tariffProvider.activeVersion);
-    }
-    if (mounted) setState(() {});
+    if (!mounted) return;
+    setState(() {
+      _selectedCustomer = selectedCustomer;
+      _selectedVersion = tariffProvider.activeVersion;
+    });
   }
 
   @override
@@ -195,6 +199,12 @@ class _AddDebtScreenState extends State<AddDebtScreen> {
                         .toList(),
                     cart: _cart,
                     onAdd: _addToCart,
+                    onQuantityChange: (productId, quantity) {
+                      setState(() {
+                        final item = _cart.firstWhere((c) => c.product.id == productId);
+                        item.quantity = quantity;
+                      });
+                    },
                   ),
                 ] else
                   Container(
@@ -440,8 +450,14 @@ class _ProductList extends StatelessWidget {
   final List<Product> products;
   final List<_CartItem> cart;
   final void Function(Product) onAdd;
+  final void Function(String, double) onQuantityChange;
 
-  const _ProductList({required this.products, required this.cart, required this.onAdd});
+  const _ProductList({
+    required this.products,
+    required this.cart,
+    required this.onAdd,
+    required this.onQuantityChange,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -480,8 +496,7 @@ class _ProductList extends StatelessWidget {
                   children: [
                     _QtyButton(icon: Icons.remove, onTap: () {
                       if (inCart.quantity > 1) {
-                        inCart.quantity -= 1;
-                        (context as Element).markNeedsBuild();
+                        onQuantityChange(inCart.product.id, inCart.quantity - 1);
                       }
                     }),
                     SizedBox(
@@ -490,8 +505,7 @@ class _ProductList extends StatelessWidget {
                           style: GoogleFonts.inter(fontWeight: FontWeight.bold)),
                     ),
                     _QtyButton(icon: Icons.add, onTap: () {
-                      inCart.quantity += 1;
-                      (context as Element).markNeedsBuild();
+                      onQuantityChange(inCart.product.id, inCart.quantity + 1);
                     }),
                   ],
                 )

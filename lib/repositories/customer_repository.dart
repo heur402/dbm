@@ -37,6 +37,25 @@ class CustomerRepository {
     await db.update('customers', {'is_archived': 1}, where: 'id = ?', whereArgs: [id]);
   }
 
+  Future<void> restore(String id) async {
+    final db = await _db;
+    await db.update('customers', {'is_archived': 0}, where: 'id = ?', whereArgs: [id]);
+  }
+
+  Future<void> permanentlyDelete(String id) async {
+    final db = await _db;
+    await db.transaction((txn) async {
+      await txn.delete(
+        'debt_items',
+        where: 'debt_transaction_id IN (SELECT id FROM debt_transactions WHERE customer_id = ?)',
+        whereArgs: [id],
+      );
+      await txn.delete('debt_transactions', where: 'customer_id = ?', whereArgs: [id]);
+      await txn.delete('payments', where: 'customer_id = ?', whereArgs: [id]);
+      await txn.delete('customers', where: 'id = ?', whereArgs: [id]);
+    });
+  }
+
   Future<List<Customer>> search(String query) async {
     final db = await _db;
     final q = '%$query%';

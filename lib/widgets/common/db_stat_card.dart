@@ -22,8 +22,10 @@ class DbStatCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final textScale = MediaQuery.textScalerOf(context).scale(1);
+    final isLargeText = textScale > 1.2;
     return Container(
-      padding: const EdgeInsets.all(16),
+      padding: EdgeInsets.all(isLargeText ? 12 : 16),
       decoration: BoxDecoration(
         color: AppColors.surface,
         borderRadius: BorderRadius.circular(16),
@@ -31,6 +33,7 @@ class DbStatCard extends StatelessWidget {
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
+        mainAxisSize: MainAxisSize.min,
         children: [
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -47,10 +50,16 @@ class DbStatCard extends StatelessWidget {
               ),
             ],
           ),
-          const SizedBox(height: 10),
-          Text(value,
-              style: GoogleFonts.inter(fontSize: 20, fontWeight: FontWeight.bold, color: AppColors.textPrimary),
-              overflow: TextOverflow.ellipsis),
+          const SizedBox(height: 8),
+          FittedBox(
+            fit: BoxFit.scaleDown,
+            alignment: Alignment.centerLeft,
+            child: Text(value,
+                style: GoogleFonts.inter(
+                    fontSize: isLargeText ? 16 : 20,
+                    fontWeight: FontWeight.bold,
+                    color: AppColors.textPrimary)),
+          ),
           if (caption != null) ...[
             const SizedBox(height: 4),
             Text(caption!, style: GoogleFonts.inter(fontSize: 12, color: AppColors.textSecondary)),

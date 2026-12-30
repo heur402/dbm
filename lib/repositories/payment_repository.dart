@@ -10,6 +10,31 @@ class PaymentRepository {
     await db.insert('payments', payment.toMap());
   }
 
+  Future<List<Payment>> getArchived() async {
+    final db = await _db;
+    final rows = await db.query(
+      'payments',
+      where: 'is_archived = 1',
+      orderBy: 'created_at DESC',
+    );
+    return rows.map(Payment.fromMap).toList();
+  }
+
+  Future<void> setArchived(String id, bool archived) async {
+    final db = await _db;
+    await db.update(
+      'payments',
+      {'is_archived': archived ? 1 : 0},
+      where: 'id = ?',
+      whereArgs: [id],
+    );
+  }
+
+  Future<void> permanentlyDelete(String id) async {
+    final db = await _db;
+    await db.delete('payments', where: 'id = ?', whereArgs: [id]);
+  }
+
   Future<List<Payment>> getByCustomer(String customerId) async {
     final db = await _db;
     final rows = await db.query(

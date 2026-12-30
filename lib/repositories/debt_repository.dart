@@ -32,6 +32,35 @@ class DebtRepository {
     return rows.map(DebtItem.fromMap).toList();
   }
 
+  Future<List<DebtTransaction>> getArchived() async {
+    final db = await _db;
+    final rows = await db.query(
+      'debt_transactions',
+      where: 'is_archived = 1',
+      orderBy: 'created_at DESC',
+    );
+    return rows.map(DebtTransaction.fromMap).toList();
+  }
+
+  Future<void> setArchived(String id, bool archived) async {
+    final db = await _db;
+    await db.update(
+      'debt_transactions',
+      {'is_archived': archived ? 1 : 0},
+      where: 'id = ?',
+      whereArgs: [id],
+    );
+  }
+
+  Future<void> permanentlyDelete(String id) async {
+    final db = await _db;
+    await db.transaction((txn) async {
+      await txn.delete('debt_items',
+          where: 'debt_transaction_id = ?', whereArgs: [id]);
+      await txn.delete('debt_transactions', where: 'id = ?', whereArgs: [id]);
+    });
+  }
+
   Future<int> getTotalDebtByCustomer(String customerId) async {
     final db = await _db;
     final result = await db.rawQuery(

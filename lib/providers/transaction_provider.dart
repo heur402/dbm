@@ -29,8 +29,24 @@ class TransactionProvider extends ChangeNotifier {
 
   bool _loading = false;
   bool get loading => _loading;
+  Future<void>? _loadingRequest;
+
+  TransactionProvider() {
+    loadSummary();
+  }
 
   Future<void> loadSummary() async {
+    if (_loadingRequest != null) return _loadingRequest!;
+    final request = _loadSummary();
+    _loadingRequest = request;
+    try {
+      await request;
+    } finally {
+      if (identical(_loadingRequest, request)) _loadingRequest = null;
+    }
+  }
+
+  Future<void> _loadSummary() async {
     _loading = true;
     notifyListeners();
     try {
@@ -137,4 +153,27 @@ class TransactionProvider extends ChangeNotifier {
 
   Future<List<Payment>> getPaymentsByCustomerAndRange(String cId, DateTime from, DateTime to) =>
       _paymentRepo.getByCustomerAndDateRange(cId, from, to);
+
+  Future<List<DebtTransaction>> getArchivedDebts() => _debtRepo.getArchived();
+  Future<List<Payment>> getArchivedPayments() => _paymentRepo.getArchived();
+
+  Future<void> restoreDebt(String id) async {
+    await _debtRepo.setArchived(id, false);
+    await loadSummary();
+  }
+
+  Future<void> restorePayment(String id) async {
+    await _paymentRepo.setArchived(id, false);
+    await loadSummary();
+  }
+
+  Future<void> permanentlyDeleteDebt(String id) async {
+    await _debtRepo.permanentlyDelete(id);
+    await loadSummary();
+  }
+
+  Future<void> permanentlyDeletePayment(String id) async {
+    await _paymentRepo.permanentlyDelete(id);
+    await loadSummary();
+  }
 }

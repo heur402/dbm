@@ -29,8 +29,11 @@ class _HomeScreenState extends State<HomeScreen> {
   }
 
   Future<void> _load() async {
-    await context.read<CustomerProvider>().loadAll();
-    await context.read<TransactionProvider>().loadSummary();
+    if (!mounted) return;
+    await Future.wait([
+      context.read<CustomerProvider>().loadAll(),
+      context.read<TransactionProvider>().loadSummary(),
+    ]);
   }
 
   @override
@@ -112,14 +115,20 @@ class _HomeScreenState extends State<HomeScreen> {
           const SizedBox(height: 20),
 
           // Financial Summary Grid
-          GridView.count(
-            crossAxisCount: 2,
-            shrinkWrap: true,
-            physics: const NeverScrollableScrollPhysics(),
-            crossAxisSpacing: 12,
-            mainAxisSpacing: 12,
-            childAspectRatio: 1.4,
-            children: [
+          LayoutBuilder(
+            builder: (context, constraints) {
+              final columns = constraints.maxWidth >= 600 ? 4 : 2;
+              final usableWidth = constraints.maxWidth - (12 * (columns - 1));
+              final cardWidth = usableWidth / columns;
+              final cardHeight = cardWidth < 145 ? 150 : 138;
+              return GridView.count(
+                crossAxisCount: columns,
+                shrinkWrap: true,
+                physics: const NeverScrollableScrollPhysics(),
+                crossAxisSpacing: 12,
+                mainAxisSpacing: 12,
+                childAspectRatio: cardWidth / cardHeight,
+                children: [
               DbStatCard(
                 title: 'Total Debt',
                 value: Formatters.amountCompact(txn.totalDebt),
@@ -152,7 +161,9 @@ class _HomeScreenState extends State<HomeScreen> {
                 accentColor: AppColors.secondary,
                 lightColor: AppColors.secondaryLight,
               ),
-            ],
+                ],
+              );
+            },
           ),
           const SizedBox(height: 24),
 

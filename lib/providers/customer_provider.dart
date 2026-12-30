@@ -9,6 +9,7 @@ class CustomerProvider extends ChangeNotifier {
 
   List<Customer> _customers = [];
   List<Customer> get customers => _customers;
+  Future<void>? _loadingRequest;
 
   bool _loading = false;
   bool get loading => _loading;
@@ -16,7 +17,22 @@ class CustomerProvider extends ChangeNotifier {
   String? _error;
   String? get error => _error;
 
+  CustomerProvider() {
+    loadAll();
+  }
+
   Future<void> loadAll() async {
+    if (_loadingRequest != null) return _loadingRequest!;
+    final request = _loadAll();
+    _loadingRequest = request;
+    try {
+      await request;
+    } finally {
+      if (identical(_loadingRequest, request)) _loadingRequest = null;
+    }
+  }
+
+  Future<void> _loadAll() async {
     _loading = true;
     _error = null;
     notifyListeners();
@@ -62,6 +78,20 @@ class CustomerProvider extends ChangeNotifier {
     await _repo.archive(id);
     await loadAll();
   }
+
+  Future<void> restoreCustomer(String id) async {
+    await _repo.restore(id);
+    await loadAll();
+  }
+
+  Future<void> permanentlyDeleteCustomer(String id) async {
+    await _repo.permanentlyDelete(id);
+    await loadAll();
+  }
+
+  Future<List<Customer>> getArchived() => _repo.getAll(includeArchived: true).then(
+        (items) => items.where((customer) => customer.isArchived).toList(),
+      );
 
   Future<List<Customer>> search(String query) => _repo.search(query);
 
