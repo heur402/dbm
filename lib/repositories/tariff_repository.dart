@@ -31,6 +31,20 @@ class TariffRepository {
     });
   }
 
+  Future<void> insertVersionWithProducts(
+    TariffVersion version,
+    List<Product> products,
+  ) async {
+    final db = await _db;
+    await db.transaction((txn) async {
+      await txn.update('tariff_versions', {'is_active': 0});
+      await txn.insert('tariff_versions', version.toMap());
+      for (final product in products) {
+        await txn.insert('products', product.toMap());
+      }
+    });
+  }
+
   Future<List<Product>> getProductsByVersion(String versionId) async {
     final db = await _db;
     final rows = await db.query(

@@ -131,17 +131,38 @@ class _TariffsScreenState extends State<TariffsScreen> {
                   ...tariff.versions.where((v) => v.id != active?.id).map(
                         (version) => Card(
                           margin: const EdgeInsets.only(bottom: 8),
-                          child: ListTile(
-                            leading: const Icon(Icons.lock_outline,
+                          child: ExpansionTile(
+                            leading: const Icon(Icons.history,
                                 color: AppColors.textSecondary),
-                            title: Text('Tariff v${version.versionNumber}',
-                                style: GoogleFonts.inter(
-                                    fontWeight: FontWeight.w600)),
+                            title: Text(
+                              'Tariff v${version.versionNumber}',
+                              style: GoogleFonts.inter(
+                                  fontWeight: FontWeight.w600),
+                            ),
                             subtitle: Text(
-                                '${Formatters.date(version.createdAt)} · ${tariff.getProducts(version.id).length} products'),
-                            trailing: const Text('Read only',
-                                style: TextStyle(
-                                    color: AppColors.textSecondary, fontSize: 12)),
+                              '${Formatters.date(version.createdAt)} · ${tariff.getProducts(version.id).length} products · Previous prices',
+                            ),
+                            children: [
+                              if (tariff.getProducts(version.id).isEmpty)
+                                const ListTile(
+                                  title: Text('No products in this version'),
+                                )
+                              else
+                                ...tariff.getProducts(version.id).map(
+                                      (product) => ListTile(
+                                        dense: true,
+                                        title: Text(product.name),
+                                        subtitle: Text(product.unit),
+                                        trailing: Text(
+                                          Formatters.amount(product.pricePerUnit),
+                                          style: GoogleFonts.inter(
+                                            color: AppColors.primary,
+                                            fontWeight: FontWeight.w600,
+                                          ),
+                                        ),
+                                      ),
+                                    ),
+                            ],
                           ),
                         ),
                       ),

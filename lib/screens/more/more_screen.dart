@@ -11,6 +11,9 @@ import 'dart:io';
 import '../../constants/app_colors.dart';
 import '../../database/app_database.dart';
 import '../../providers/settings_provider.dart';
+import '../../providers/customer_provider.dart';
+import '../../providers/tariff_provider.dart';
+import '../../providers/transaction_provider.dart';
 import '../../widgets/common/db_text_field.dart';
 import '../../routes/app_router.dart';
 
@@ -33,27 +36,43 @@ class MoreScreen extends StatelessWidget {
               value: settings.businessName,
               onTap: () => _editBusinessName(context, settings),
             ),
-            const _SettingsTile(
+            _SettingsTile(
               icon: Icons.payments_outlined,
               title: 'Currency',
               value: 'RWF',
+              onTap: () => _showInfo(
+                context,
+                'Currency',
+                'DBM currently records and displays all amounts in Rwandan francs (RWF).',
+              ),
             ),
-            const _SettingsTile(
+            _SettingsTile(
               icon: Icons.language_outlined,
               title: 'Language',
               value: 'English',
+              onTap: () => _showInfo(
+                context,
+                'Language',
+                'English is the language currently available in DBM.',
+              ),
             ),
           ]),
-          _SettingsSection(title: 'Preferences', children: const [
+          _SettingsSection(title: 'Preferences', children: [
             _SettingsTile(
               icon: Icons.calendar_today_outlined,
               title: 'Date format',
-              value: 'DD MMM YYYY',
+              value: _dateFormatLabel(settings.dateFormat),
+              onTap: () => _selectDateFormat(context, settings),
             ),
             _SettingsTile(
               icon: Icons.schedule_outlined,
               title: 'Timezone',
-              value: 'Africa/Kigali',
+              value: 'Device time (Kigali)',
+              onTap: () => _showInfo(
+                context,
+                'Timezone',
+                'Dates use your device local time. Set your device timezone to Africa/Kigali for Kigali business time.',
+              ),
             ),
           ]),
           _SettingsSection(title: 'Data management', children: [
@@ -87,6 +106,11 @@ class MoreScreen extends StatelessWidget {
               icon: Icons.info_outline,
               title: 'About DBM',
               value: 'Version 1.0.0',
+              onTap: () => _showInfo(
+                context,
+                'About DBM',
+                'DBM is an offline-first debt management system. Version 1.0.0',
+              ),
             ),
           ]),
         ],
@@ -122,8 +146,67 @@ class MoreScreen extends StatelessWidget {
     }
   }
 
+  String _dateFormatLabel(String pattern) {
+    switch (pattern) {
+      case 'yyyy-MM-dd':
+        return 'YYYY-MM-DD';
+      default:
+        return 'DD MMM YYYY';
+    }
+  }
+
+  Future<void> _selectDateFormat(
+    BuildContext context,
+    SettingsProvider settings,
+  ) async {
+    final selected = await showDialog<String>(
+      context: context,
+      builder: (dialogContext) => SimpleDialog(
+        title: const Text('Date format'),
+        children: [
+          for (final option in const {
+            'dd MMM yyyy': 'DD MMM YYYY  (30 Dec 2026)',
+            'yyyy-MM-dd': 'YYYY-MM-DD  (2026-12-30)',
+          }.entries)
+            SimpleDialogOption(
+              onPressed: () => Navigator.pop(dialogContext, option.key),
+              child: Row(
+                children: [
+                  Expanded(child: Text(option.value)),
+                  if (settings.dateFormat == option.key)
+                    const Icon(Icons.check, color: AppColors.primary),
+                ],
+              ),
+            ),
+        ],
+      ),
+    );
+    if (selected != null) await settings.setDateFormat(selected);
+  }
+
+  Future<void> _showInfo(
+    BuildContext context,
+    String title,
+    String message,
+  ) =>
+      showDialog<void>(
+        context: context,
+        builder: (dialogContext) => AlertDialog(
+          title: Text(title),
+          content: Text(message),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(dialogContext),
+              child: const Text('Close'),
+            ),
+          ],
+        ),
+      );
+
   Future<void> _backup(BuildContext context) async {
     try {
+      final db = await AppDatabase.instance.database;
+      await db.rawQuery('PRAGMA wal_checkpoint(FULL)');
       await AppDatabase.instance.close();
       final dbPath = p.join(await getDatabasesPath(), 'dbm.db');
       final backupDirectory = await getApplicationDocumentsDirectory();
@@ -144,6 +227,8 @@ class MoreScreen extends StatelessWidget {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(content: Text('Backup failed: $error')),
       );
+    } finally {
+      await AppDatabase.instance.database;
     }
   }
 
@@ -181,6 +266,12 @@ class MoreScreen extends StatelessWidget {
         flush: true,
       );
       await AppDatabase.instance.database;
+      if (!context.mounted) return;
+      await Future.wait([
+        context.read<CustomerProvider>().loadAll(),
+        context.read<TariffProvider>().loadAll(),
+        context.read<TransactionProvider>().loadSummary(),
+      ]);
       if (!context.mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(content: Text('Backup restored successfully')),

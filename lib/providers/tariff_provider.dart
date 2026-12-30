@@ -54,8 +54,10 @@ class TariffProvider extends ChangeNotifier {
 
   Future<TariffVersion> createNewVersion({String? notes}) async {
     final nextNum = await _repo.getNextVersionNumber();
-    final previousId = _activeVersion?.id;
-    final previousProducts = previousId == null ? <Product>[] : _productsByVersion[previousId] ?? [];
+    final previousVersion = await _repo.getActiveVersion();
+    final previousProducts = previousVersion == null
+        ? <Product>[]
+        : await _repo.getProductsByVersion(previousVersion.id);
     final version = TariffVersion(
       id: _uuid.v4(),
       versionNumber: nextNum,
@@ -63,16 +65,16 @@ class TariffProvider extends ChangeNotifier {
       isActive: true,
       createdAt: DateTime.now(),
     );
-    await _repo.insertVersion(version);
-    for (final product in previousProducts) {
-      await _repo.insertProduct(Product(
-        id: _uuid.v4(),
-        tariffVersionId: version.id,
-        name: product.name,
-        unit: product.unit,
-        pricePerUnit: product.pricePerUnit,
-      ));
-    }
+    final copiedProducts = previousProducts
+        .map((product) => Product(
+              id: _uuid.v4(),
+              tariffVersionId: version.id,
+              name: product.name,
+              unit: product.unit,
+              pricePerUnit: product.pricePerUnit,
+            ))
+        .toList();
+    await _repo.insertVersionWithProducts(version, copiedProducts);
     await loadAll();
     return version;
   }
