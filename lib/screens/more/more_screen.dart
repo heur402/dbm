@@ -119,6 +119,76 @@ class MoreScreen extends StatelessWidget {
     }
   }
 
+  Future<void> _backup(BuildContext context) async {
+    try {
+      await AppDatabase.instance.close();
+      final dbPath = p.join(await getDatabasesPath(), 'dbm.db');
+      final backupDirectory = await getApplicationDocumentsDirectory();
+      final backupPath = p.join(
+        backupDirectory.path,
+        'dbm_backup_${DateTime.now().millisecondsSinceEpoch}.db',
+      );
+      await File(dbPath).copy(backupPath);
+      if (!context.mounted) return;
+      await Share.shareXFiles(
+        [XFile(backupPath)],
+        text: 'DBM database backup',
+      );
+    } catch (error) {
+      if (!context.mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('Backup failed: $error')),
+      );
+    }
+  }
+
+  Future<void> _restore(BuildContext context) async {
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: const Text('Restore backup'),
+        content: const Text(
+          'Restoring replaces all current local DBM data.',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(dialogContext, false),
+            child: const Text('Cancel'),
+          ),
+          TextButton(
+            onPressed: () => Navigator.pop(dialogContext, true),
+            child: const Text('Continue'),
+          ),
+        ],
+      ),
+    );
+    if (confirmed != true) return;
+
+    try {
+      final result = await FilePicker.platform.pickFiles(
+        type: FileType.any,
+        withData: false,
+      );
+      if (result == null || result.files.single.path == null) return;
+      await AppDatabase.instance.close();
+      final dbPath = p.join(await getDatabasesPath(), 'dbm.db');
+      await File(dbPath).writeAsBytes(
+        await File(result.files.single.path!).readAsBytes(),
+        flush: true,
+      );
+      await AppDatabase.instance.database;
+      if (!context.mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Backup restored successfully')),
+      );
+    } catch (error) {
+      if (!context.mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('Restore failed: $error')),
+      );
+    }
+  }
+
   Future<void> _confirm(
       BuildContext context, String title, String message) async {
     await showDialog<void>(
