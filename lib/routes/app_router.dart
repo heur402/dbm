@@ -16,6 +16,7 @@ import '../screens/bottles/bottle_tracker_screen.dart';
 import '../screens/bottles/bottle_customer_screen.dart';
 import '../screens/bottles/bottle_movement_screen.dart';
 import '../screens/bottles/bottle_reports_screen.dart';
+import '../models/bottle_transaction.dart';
 
 class AppRoutes {
   static const home = '/';

@@ -66,7 +66,7 @@ class _HomeScreenState extends State<HomeScreen> {
         ),
         actions: [
           IconButton(icon: const Icon(Icons.search), onPressed: () => context.go(AppRoutes.customers)),
-          IconButton(icon: const Icon(Icons.backup_outlined), onPressed: () => context.go(AppRoutes.more)),
+          IconButton(icon: const Icon(Icons.liquor_outlined), tooltip: 'Bottle tracker', onPressed: () => context.go(AppRoutes.bottles)),
         ],
       ),
       body: RefreshIndicator(
