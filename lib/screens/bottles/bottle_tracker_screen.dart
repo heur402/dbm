@@ -119,7 +119,7 @@ class _BottleTrackerScreenState extends State<BottleTrackerScreen> {
                     children: [
                       Expanded(
                         child: DropdownButtonFormField<BottleClass?>(
-                          value: _classification,
+                          initialValue: _classification,
                           decoration: const InputDecoration(
                             labelText: 'Bottle class',
                             isDense: true,
@@ -296,7 +296,7 @@ class _BottleCustomerCard extends StatelessWidget {
                         vertical: 7,
                       ),
                       decoration: BoxDecoration(
-                        color: _classColor(bottleClass).withOpacity(0.10),
+                        color: _classColor(bottleClass).withValues(alpha: 0.10),
                         borderRadius: BorderRadius.circular(8),
                       ),
                       child: Column(
