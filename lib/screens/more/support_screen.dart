@@ -10,17 +10,61 @@ class SupportScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final topics = <_HelpTopic>[
-      const _HelpTopic('Getting Started', Icons.dashboard_outlined, 'Open DBM, navigate the dashboard, and understand totals.'),
-      const _HelpTopic('Managing Customers', Icons.people_outline, 'Add, edit, view, and manage customer records.'),
-      const _HelpTopic('Managing Tariffs', Icons.local_offer_outlined, 'Create and manage product or service tariffs.'),
-      const _HelpTopic('Recording New Debts', Icons.add_card_outlined, 'Select a customer, add products, quantities, and save.'),
-      const _HelpTopic('Recording Payments', Icons.payments_outlined, 'Record payments and understand balances.'),
-      const _HelpTopic('Understanding Reports', Icons.bar_chart_outlined, 'Review daily totals and customer statements.'),
-      const _HelpTopic('Generating PDF Documents', Icons.picture_as_pdf_outlined, 'Preview, save, print, and share documents.'),
-      const _HelpTopic('Managing Archived Records', Icons.archive_outlined, 'Restore or permanently delete archived records.'),
-      const _HelpTopic('Tracking Bottles', Icons.liquor_outlined, 'Record bottles given to customers and track returns.'),
-      const _HelpTopic('Data Management and Backup', Icons.backup_outlined, 'Create backups and restore local data safely.'),
-      const _HelpTopic('Application Settings', Icons.settings_outlined, 'Configure the business name and preferences.'),
+      const _HelpTopic(
+        'Getting Started',
+        Icons.dashboard_outlined,
+        'Open DBM, navigate the dashboard, and understand totals.',
+      ),
+      const _HelpTopic(
+        'Managing Customers',
+        Icons.people_outline,
+        'Add, edit, view, and manage customer records.',
+      ),
+      const _HelpTopic(
+        'Managing Tariffs',
+        Icons.local_offer_outlined,
+        'Create and manage product or service tariffs.',
+      ),
+      const _HelpTopic(
+        'Recording New Debts',
+        Icons.add_card_outlined,
+        'Select a customer, add products, quantities, and save.',
+      ),
+      const _HelpTopic(
+        'Recording Payments',
+        Icons.payments_outlined,
+        'Record payments and understand balances.',
+      ),
+      const _HelpTopic(
+        'Understanding Reports',
+        Icons.bar_chart_outlined,
+        'Review daily totals and customer statements.',
+      ),
+      const _HelpTopic(
+        'Generating PDF Documents',
+        Icons.picture_as_pdf_outlined,
+        'Preview, save, print, and share documents.',
+      ),
+      const _HelpTopic(
+        'Managing Archived Records',
+        Icons.archive_outlined,
+        'Restore or permanently delete archived records.',
+      ),
+      const _HelpTopic(
+        'Tracking Bottles',
+        Icons.liquor_outlined,
+        'Record bottles given to customers and track returns.',
+      ),
+      const _HelpTopic(
+        'Data Management and Backup',
+        Icons.backup_outlined,
+        'Create backups and restore local data safely.',
+      ),
+      const _HelpTopic(
+        'Application Settings',
+        Icons.settings_outlined,
+        'Configure the business name and preferences.',
+      ),
     ];
 
     return Scaffold(
@@ -46,8 +90,10 @@ class SupportScreen extends StatelessWidget {
                   ),
                   child: Icon(topic.icon, color: AppColors.primary),
                 ),
-                title: Text(topic.title,
-                    style: const TextStyle(fontWeight: FontWeight.w600)),
+                title: Text(
+                  topic.title,
+                  style: const TextStyle(fontWeight: FontWeight.w600),
+                ),
                 subtitle: Text(topic.summary),
                 trailing: const Icon(Icons.chevron_right),
                 onTap: () => context.push(
@@ -131,9 +177,9 @@ class SupportTopicScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final steps = _instructions[title] ?? const <String>[
-      'Select a topic from Help and Instructions.',
-    ];
+    final steps =
+        _instructions[title] ??
+        const <String>['Select a topic from Help and Instructions.'];
     return Scaffold(
       backgroundColor: AppColors.background,
       appBar: AppBar(title: Text(title)),
@@ -154,17 +200,25 @@ class SupportTopicScreen extends StatelessWidget {
                         CircleAvatar(
                           radius: 16,
                           backgroundColor: AppColors.primary,
-                          child: Text('${i + 1}',
-                              style: const TextStyle(
-                                  color: Colors.white,
-                                  fontWeight: FontWeight.bold)),
+                          child: Text(
+                            '${i + 1}',
+                            style: const TextStyle(
+                              color: Colors.white,
+                              fontWeight: FontWeight.bold,
+                            ),
+                          ),
                         ),
                         const SizedBox(width: 12),
                         Expanded(
                           child: Padding(
                             padding: const EdgeInsets.only(top: 5),
-                            child: Text(steps[i],
-                                style: const TextStyle(fontSize: 15, height: 1.45)),
+                            child: Text(
+                              steps[i],
+                              style: const TextStyle(
+                                fontSize: 15,
+                                height: 1.45,
+                              ),
+                            ),
                           ),
                         ),
                       ],

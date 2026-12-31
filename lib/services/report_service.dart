@@ -482,19 +482,20 @@ class ReportService {
     final logo = await _loadLogo();
     final pdf = pw.Document();
     final movementRows = <List<String>>[
-      ['Type', 'Customer', 'Classification', 'Qty', 'Date', 'Details'],
+      ['Date and time', 'Customer', 'Movement', 'Bottle details'],
     ];
     for (final transaction in transactions) {
-      for (final item in transaction.items) {
-        movementRows.add([
-          transaction.type.label,
-          customerNames[transaction.customerId] ?? 'Customer',
-          item.bottleClass.label,
-          '${item.quantity}',
-          Formatters.dateTime(transaction.transactionDate),
-          transaction.notes ?? '',
-        ]);
-      }
+      final details = transaction.items
+          .map((item) => '${item.bottleClass.label}: ${item.quantity}')
+          .join(', ');
+      movementRows.add([
+        Formatters.dateTime(transaction.transactionDate),
+        customerNames[transaction.customerId] ?? 'Customer',
+        transaction.type.label,
+        transaction.notes?.isNotEmpty == true
+            ? '$details; ${transaction.notes}'
+            : details,
+      ]);
     }
 
     pdf.addPage(

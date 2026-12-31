@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
+
 import '../screens/home/home_screen.dart';
 import '../screens/customers/customers_screen.dart';
 import '../screens/customers/add_customer_screen.dart';
@@ -47,11 +48,23 @@ final appRouter = GoRouter(
       builder: (context, state, child) => MainShell(child: child),
       routes: [
         GoRoute(path: AppRoutes.home, builder: (c, s) => const HomeScreen()),
-        GoRoute(path: AppRoutes.customers, builder: (c, s) => const CustomersScreen()),
-        GoRoute(path: AppRoutes.tariffs, builder: (c, s) => const TariffsScreen()),
-        GoRoute(path: AppRoutes.reports, builder: (c, s) => const ReportsScreen()),
+        GoRoute(
+          path: AppRoutes.customers,
+          builder: (c, s) => const CustomersScreen(),
+        ),
+        GoRoute(
+          path: AppRoutes.tariffs,
+          builder: (c, s) => const TariffsScreen(),
+        ),
+        GoRoute(
+          path: AppRoutes.reports,
+          builder: (c, s) => const ReportsScreen(),
+        ),
         GoRoute(path: AppRoutes.more, builder: (c, s) => const MoreScreen()),
-        GoRoute(path: AppRoutes.bottles, builder: (c, s) => const BottleTrackerScreen()),
+        GoRoute(
+          path: AppRoutes.bottles,
+          builder: (c, s) => const BottleTrackerScreen(),
+        ),
         GoRoute(
           path: AppRoutes.bottleReports,
           builder: (c, s) => BottleReportsScreen(
@@ -69,7 +82,9 @@ final appRouter = GoRouter(
         GoRoute(
           path: AppRoutes.supportTopic,
           builder: (c, s) => SupportTopicScreen(
-            title: Uri.decodeComponent(s.uri.queryParameters['title'] ?? 'Help'),
+            title: Uri.decodeComponent(
+              s.uri.queryParameters['title'] ?? 'Help',
+            ),
           ),
         ),
       ],
@@ -88,26 +103,33 @@ final appRouter = GoRouter(
             : BottleMovementType.given,
       ),
     ),
-    GoRoute(path: AppRoutes.addCustomer, builder: (c, s) => const AddCustomerScreen()),
+    GoRoute(
+      path: AppRoutes.addCustomer,
+      builder: (c, s) => const AddCustomerScreen(),
+    ),
     GoRoute(
       path: AppRoutes.editCustomer,
       builder: (c, s) => AddCustomerScreen(customerId: s.pathParameters['id']),
     ),
     GoRoute(
       path: AppRoutes.customerAccount,
-      builder: (c, s) => CustomerAccountScreen(customerId: s.pathParameters['id']!),
+      builder: (c, s) =>
+          CustomerAccountScreen(customerId: s.pathParameters['id']!),
     ),
     GoRoute(
       path: AppRoutes.addDebt,
-      builder: (c, s) => AddDebtScreen(customerId: s.uri.queryParameters['customerId']),
+      builder: (c, s) =>
+          AddDebtScreen(customerId: s.uri.queryParameters['customerId']),
     ),
     GoRoute(
       path: AppRoutes.recordPayment,
-      builder: (c, s) => RecordPaymentScreen(customerId: s.uri.queryParameters['customerId']!),
+      builder: (c, s) =>
+          RecordPaymentScreen(customerId: s.uri.queryParameters['customerId']!),
     ),
     GoRoute(
       path: AppRoutes.addProduct,
-      builder: (c, s) => AddProductScreen(versionId: s.uri.queryParameters['versionId']!),
+      builder: (c, s) =>
+          AddProductScreen(versionId: s.uri.queryParameters['versionId']!),
     ),
     GoRoute(
       path: AppRoutes.editProduct,
@@ -170,14 +192,37 @@ class _MainShellState extends State<MainShell> {
               selectedItemColor: const Color(0xFF123B63),
               unselectedItemColor: const Color(0xFF718096),
               elevation: 0,
-              selectedLabelStyle: const TextStyle(fontSize: 11, fontWeight: FontWeight.w600),
+              selectedLabelStyle: const TextStyle(
+                fontSize: 11,
+                fontWeight: FontWeight.w600,
+              ),
               unselectedLabelStyle: const TextStyle(fontSize: 11),
               items: const [
-                BottomNavigationBarItem(icon: Icon(Icons.home_outlined), activeIcon: Icon(Icons.home), label: 'Home'),
-                BottomNavigationBarItem(icon: Icon(Icons.people_outline), activeIcon: Icon(Icons.people), label: 'Customers'),
-                BottomNavigationBarItem(icon: Icon(Icons.local_offer_outlined), activeIcon: Icon(Icons.local_offer), label: 'Tariffs'),
-                BottomNavigationBarItem(icon: Icon(Icons.bar_chart_outlined), activeIcon: Icon(Icons.bar_chart), label: 'Reports'),
-                BottomNavigationBarItem(icon: Icon(Icons.liquor_outlined), activeIcon: Icon(Icons.liquor), label: 'Bottles'),
+                BottomNavigationBarItem(
+                  icon: Icon(Icons.home_outlined),
+                  activeIcon: Icon(Icons.home),
+                  label: 'Home',
+                ),
+                BottomNavigationBarItem(
+                  icon: Icon(Icons.people_outline),
+                  activeIcon: Icon(Icons.people),
+                  label: 'Customers',
+                ),
+                BottomNavigationBarItem(
+                  icon: Icon(Icons.local_offer_outlined),
+                  activeIcon: Icon(Icons.local_offer),
+                  label: 'Tariffs',
+                ),
+                BottomNavigationBarItem(
+                  icon: Icon(Icons.bar_chart_outlined),
+                  activeIcon: Icon(Icons.bar_chart),
+                  label: 'Reports',
+                ),
+                BottomNavigationBarItem(
+                  icon: Icon(Icons.liquor_outlined),
+                  activeIcon: Icon(Icons.liquor),
+                  label: 'Bottles',
+                ),
               ],
             ),
           ),

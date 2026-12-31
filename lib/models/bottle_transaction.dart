@@ -8,8 +8,9 @@ enum BottleClass {
   final String value;
   final String label;
 
-  static BottleClass fromValue(String value) =>
-      BottleClass.values.firstWhere((bottleClass) => bottleClass.value == value);
+  static BottleClass fromValue(String value) => BottleClass.values.firstWhere(
+    (bottleClass) => bottleClass.value == value,
+  );
 }
 
 enum BottleMovementType {

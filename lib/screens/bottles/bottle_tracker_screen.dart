@@ -38,26 +38,29 @@ class _BottleTrackerScreenState extends State<BottleTrackerScreen> {
     final bottleProvider = context.watch<BottleProvider>();
     final customerProvider = context.watch<CustomerProvider>();
     final customers = customerProvider.activeCustomers;
-    final visible = customers.where((customer) {
-      final matchesName =
-          customer.name.toLowerCase().contains(_query.toLowerCase());
-      final summary = bottleProvider.summaryForCustomer(customer.id);
-      final hasOutstanding = _classification == null
-          ? summary.outstanding > 0
-          : summary.outstandingFor(_classification!) > 0;
-      return matchesName && (_showAllCustomers || hasOutstanding);
-    }).toList()
-      ..sort((a, b) {
-        final aSummary = bottleProvider.summaryForCustomer(a.id);
-        final bSummary = bottleProvider.summaryForCustomer(b.id);
-        final aCount = _classification == null
-            ? aSummary.outstanding
-            : aSummary.outstandingFor(_classification!);
-        final bCount = _classification == null
-            ? bSummary.outstanding
-            : bSummary.outstandingFor(_classification!);
-        return _highestFirst ? bCount.compareTo(aCount) : aCount.compareTo(bCount);
-      });
+    final visible =
+        customers.where((customer) {
+          final matchesName = customer.name.toLowerCase().contains(
+            _query.toLowerCase(),
+          );
+          final summary = bottleProvider.summaryForCustomer(customer.id);
+          final hasOutstanding = _classification == null
+              ? summary.outstanding > 0
+              : summary.outstandingFor(_classification!) > 0;
+          return matchesName && (_showAllCustomers || hasOutstanding);
+        }).toList()..sort((a, b) {
+          final aSummary = bottleProvider.summaryForCustomer(a.id);
+          final bSummary = bottleProvider.summaryForCustomer(b.id);
+          final aCount = _classification == null
+              ? aSummary.outstanding
+              : aSummary.outstandingFor(_classification!);
+          final bCount = _classification == null
+              ? bSummary.outstanding
+              : bSummary.outstandingFor(_classification!);
+          return _highestFirst
+              ? bCount.compareTo(aCount)
+              : aCount.compareTo(bCount);
+        });
 
     return Scaffold(
       backgroundColor: AppColors.background,
@@ -158,7 +161,9 @@ class _BottleTrackerScreenState extends State<BottleTrackerScreen> {
                 SwitchListTile(
                   contentPadding: const EdgeInsets.symmetric(horizontal: 16),
                   title: const Text('Show all customers'),
-                  subtitle: const Text('Includes customers with no bottles due'),
+                  subtitle: const Text(
+                    'Includes customers with no bottles due',
+                  ),
                   value: _showAllCustomers,
                   onChanged: (value) =>
                       setState(() => _showAllCustomers = value),
@@ -189,8 +194,9 @@ class _BottleTrackerScreenState extends State<BottleTrackerScreen> {
                                 const SizedBox(height: 8),
                             itemBuilder: (_, index) => _BottleCustomerCard(
                               customer: visible[index],
-                              summary: bottleProvider
-                                  .summaryForCustomer(visible[index].id),
+                              summary: bottleProvider.summaryForCustomer(
+                                visible[index].id,
+                              ),
                               onTap: () => context.push(
                                 '/bottles/customer/${visible[index].id}',
                               ),
@@ -201,9 +207,7 @@ class _BottleTrackerScreenState extends State<BottleTrackerScreen> {
               ],
             ),
       floatingActionButton: FloatingActionButton.extended(
-        onPressed: () => context.push(
-          '${AppRoutes.bottleMovement}?type=given',
-        ),
+        onPressed: () => context.push('${AppRoutes.bottleMovement}?type=given'),
         icon: const Icon(Icons.add),
         label: const Text('Give Bottles'),
       ),
@@ -224,107 +228,107 @@ class _BottleCustomerCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Card(
-        margin: EdgeInsets.zero,
-        child: InkWell(
-          onTap: onTap,
-          borderRadius: BorderRadius.circular(16),
-          child: Padding(
-            padding: const EdgeInsets.all(14),
-            child: Column(
+    margin: EdgeInsets.zero,
+    child: InkWell(
+      onTap: onTap,
+      borderRadius: BorderRadius.circular(16),
+      child: Padding(
+        padding: const EdgeInsets.all(14),
+        child: Column(
+          children: [
+            Row(
               children: [
-                Row(
+                CustomerAvatar(initials: customer.initials),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        customer.name,
+                        style: GoogleFonts.inter(
+                          fontSize: 15,
+                          fontWeight: FontWeight.w600,
+                          color: AppColors.textPrimary,
+                        ),
+                      ),
+                      Text(
+                        summary.latestTransaction == null
+                            ? 'No bottle activity'
+                            : 'Last activity ${Formatters.date(summary.latestTransaction!)}',
+                        style: GoogleFonts.inter(
+                          fontSize: 12,
+                          color: AppColors.textSecondary,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                Column(
+                  crossAxisAlignment: CrossAxisAlignment.end,
                   children: [
-                    CustomerAvatar(initials: customer.initials),
-                    const SizedBox(width: 12),
-                    Expanded(
+                    Text(
+                      '${summary.outstanding}',
+                      style: GoogleFonts.inter(
+                        fontSize: 20,
+                        fontWeight: FontWeight.bold,
+                        color: summary.outstanding > 0
+                            ? AppColors.danger
+                            : AppColors.success,
+                      ),
+                    ),
+                    const Text('outstanding'),
+                  ],
+                ),
+                const SizedBox(width: 4),
+                const Icon(Icons.chevron_right),
+              ],
+            ),
+            const SizedBox(height: 12),
+            Row(
+              children: [
+                for (final bottleClass in BottleClass.values)
+                  Expanded(
+                    child: Container(
+                      margin: const EdgeInsets.only(right: 6),
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 8,
+                        vertical: 7,
+                      ),
+                      decoration: BoxDecoration(
+                        color: _classColor(bottleClass).withOpacity(0.10),
+                        borderRadius: BorderRadius.circular(8),
+                      ),
                       child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Text(
-                            customer.name,
-                            style: GoogleFonts.inter(
-                              fontSize: 15,
-                              fontWeight: FontWeight.w600,
-                              color: AppColors.textPrimary,
+                            '${summary.outstandingFor(bottleClass)}',
+                            style: TextStyle(
+                              fontWeight: FontWeight.bold,
+                              color: _classColor(bottleClass),
                             ),
                           ),
                           Text(
-                            summary.latestTransaction == null
-                                ? 'No bottle activity'
-                                : 'Last activity ${Formatters.date(summary.latestTransaction!)}',
-                            style: GoogleFonts.inter(
-                              fontSize: 12,
-                              color: AppColors.textSecondary,
-                            ),
+                            bottleClass.label,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: const TextStyle(fontSize: 10),
                           ),
                         ],
                       ),
                     ),
-                    Column(
-                      crossAxisAlignment: CrossAxisAlignment.end,
-                      children: [
-                        Text(
-                          '${summary.outstanding}',
-                          style: GoogleFonts.inter(
-                            fontSize: 20,
-                            fontWeight: FontWeight.bold,
-                            color: summary.outstanding > 0
-                                ? AppColors.danger
-                                : AppColors.success,
-                          ),
-                        ),
-                        const Text('outstanding'),
-                      ],
-                    ),
-                    const SizedBox(width: 4),
-                    const Icon(Icons.chevron_right),
-                  ],
-                ),
-                const SizedBox(height: 12),
-                Row(
-                  children: [
-                    for (final bottleClass in BottleClass.values)
-                      Expanded(
-                        child: Container(
-                          margin: const EdgeInsets.only(right: 6),
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 8,
-                            vertical: 7,
-                          ),
-                          decoration: BoxDecoration(
-                            color: _classColor(bottleClass).withOpacity(0.10),
-                            borderRadius: BorderRadius.circular(8),
-                          ),
-                          child: Column(
-                            children: [
-                              Text(
-                                '${summary.outstandingFor(bottleClass)}',
-                                style: TextStyle(
-                                  fontWeight: FontWeight.bold,
-                                  color: _classColor(bottleClass),
-                                ),
-                              ),
-                              Text(
-                                bottleClass.label,
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                                style: const TextStyle(fontSize: 10),
-                              ),
-                            ],
-                          ),
-                        ),
-                      ),
-                  ],
-                ),
+                  ),
               ],
             ),
-          ),
+          ],
         ),
-      );
+      ),
+    ),
+  );
 }
 
 Color _classColor(BottleClass bottleClass) => switch (bottleClass) {
-      BottleClass.bralirwa => AppColors.primary,
-      BottleClass.skol => AppColors.success,
-      BottleClass.unclassified => AppColors.warning,
-    };
+  BottleClass.bralirwa => AppColors.primary,
+  BottleClass.skol => AppColors.success,
+  BottleClass.unclassified => AppColors.warning,
+};

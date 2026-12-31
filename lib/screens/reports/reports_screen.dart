@@ -111,20 +111,20 @@ class _ReportsScreenState extends State<ReportsScreen> {
                     label: const Text('Save customer statement PDF'),
                   ),
                 ),
-                const SizedBox(height: 12),
-                _ReportCard(
-                  icon: Icons.liquor_outlined,
-                  title: 'Bottle Reports',
-                  subtitle: 'Bottle activity by customer and classification',
-                  onTap: () => context.push(AppRoutes.bottleReports),
-                  trailing: const Align(
-                    alignment: Alignment.centerLeft,
-                    child: Text(
-                      'View bottle summaries, filter dates, and export PDF.',
-                    ),
-                  ),
-                ),
               ],
+            ),
+          ),
+          const SizedBox(height: 12),
+          _ReportCard(
+            icon: Icons.liquor_outlined,
+            title: 'Bottle Reports',
+            subtitle: 'Bottle activity by customer and classification',
+            onTap: () => context.push(AppRoutes.bottleReports),
+            trailing: const Align(
+              alignment: Alignment.centerLeft,
+              child: Text(
+                'View bottle summaries, filter dates, and export PDF.',
+              ),
             ),
           ),
         ],

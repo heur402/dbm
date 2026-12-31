@@ -54,10 +54,12 @@ class BottleRepository {
         ),
       );
       if (row['bottle_class'] != null) {
-        builder.items.add(BottleTransactionItem(
-          bottleClass: BottleClass.fromValue(row['bottle_class'] as String),
-          quantity: (row['quantity'] as num).toInt(),
-        ));
+        builder.items.add(
+          BottleTransactionItem(
+            bottleClass: BottleClass.fromValue(row['bottle_class'] as String),
+            quantity: (row['quantity'] as num).toInt(),
+          ),
+        );
       }
     }
     return grouped.values.map((builder) => builder.build()).toList();
@@ -159,12 +161,12 @@ class _TransactionBuilder {
   });
 
   BottleTransaction build() => BottleTransaction(
-        id: id,
-        customerId: customerId,
-        type: type,
-        transactionDate: transactionDate,
-        createdAt: createdAt,
-        notes: notes,
-        items: List.unmodifiable(items),
-      );
+    id: id,
+    customerId: customerId,
+    type: type,
+    transactionDate: transactionDate,
+    createdAt: createdAt,
+    notes: notes,
+    items: List.unmodifiable(items),
+  );
 }

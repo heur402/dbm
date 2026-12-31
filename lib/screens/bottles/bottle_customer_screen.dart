@@ -41,12 +41,12 @@ class BottleCustomerScreen extends StatelessWidget {
       body: bottleProvider.loading || customerProvider.loading
           ? const DbLoadingState(message: 'Loading bottle account...')
           : customer == null
-              ? const DbErrorState(message: 'Customer not found')
-              : _CustomerBottleDetails(
-                  customerId: customerId,
-                  customerName: customer.name,
-                  customerPhone: customer.phone,
-                ),
+          ? const DbErrorState(message: 'Customer not found')
+          : _CustomerBottleDetails(
+              customerId: customerId,
+              customerName: customer.name,
+              customerPhone: customer.phone,
+            ),
       bottomNavigationBar: customer == null
           ? null
           : SafeArea(
@@ -249,8 +249,8 @@ class _CustomerBottleDetails extends StatelessWidget {
                                 fontWeight: FontWeight.bold,
                                 color:
                                     transaction.type == BottleMovementType.given
-                                        ? AppColors.danger
-                                        : AppColors.success,
+                                    ? AppColors.danger
+                                    : AppColors.success,
                               ),
                             ),
                           ],
@@ -308,9 +308,18 @@ class _BalanceRow extends StatelessWidget {
       child: Row(
         children: [
           Expanded(flex: 4, child: Text(label, style: style)),
-          Expanded(flex: 2, child: Text(given, textAlign: TextAlign.end, style: style)),
-          Expanded(flex: 2, child: Text(returned, textAlign: TextAlign.end, style: style)),
-          Expanded(flex: 2, child: Text(remaining, textAlign: TextAlign.end, style: style)),
+          Expanded(
+            flex: 2,
+            child: Text(given, textAlign: TextAlign.end, style: style),
+          ),
+          Expanded(
+            flex: 2,
+            child: Text(returned, textAlign: TextAlign.end, style: style),
+          ),
+          Expanded(
+            flex: 2,
+            child: Text(remaining, textAlign: TextAlign.end, style: style),
+          ),
         ],
       ),
     );
@@ -318,7 +327,7 @@ class _BalanceRow extends StatelessWidget {
 }
 
 Color _classColor(BottleClass bottleClass) => switch (bottleClass) {
-      BottleClass.bralirwa => AppColors.primary,
-      BottleClass.skol => AppColors.success,
-      BottleClass.unclassified => AppColors.warning,
-    };
+  BottleClass.bralirwa => AppColors.primary,
+  BottleClass.skol => AppColors.success,
+  BottleClass.unclassified => AppColors.warning,
+};

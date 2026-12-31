@@ -38,15 +38,16 @@ class _BottleReportsScreenState extends State<BottleReportsScreen> {
   @override
   Widget build(BuildContext context) {
     final bottles = context.watch<BottleProvider>();
-    final customers = context.watch<CustomerProvider>().activeCustomers;
+    final customerProvider = context.watch<CustomerProvider>();
+    final customers = customerProvider.activeCustomers;
     final range = _range();
     final rangeTransactions = bottles.transactions.where((transaction) {
       final date = transaction.transactionDate;
-      final insideRange =
-          !date.isBefore(range.$1) && date.isBefore(range.$2);
+      final insideRange = !date.isBefore(range.$1) && date.isBefore(range.$2);
       final matchesCustomer =
           _customerId == null || transaction.customerId == _customerId;
-      final matchesClass = _classification == null ||
+      final matchesClass =
+          _classification == null ||
           transaction.items.any((item) => item.bottleClass == _classification);
       return insideRange && matchesCustomer && matchesClass;
     }).toList();
@@ -61,19 +62,30 @@ class _BottleReportsScreenState extends State<BottleReportsScreen> {
     return Scaffold(
       backgroundColor: AppColors.background,
       appBar: AppBar(title: const Text('Bottle Reports')),
-      body: bottles.loading
+      body: bottles.loading || customerProvider.loading
           ? const DbLoadingState(message: 'Preparing bottle report...')
           : ListView(
               padding: const EdgeInsets.all(16),
               children: [
                 DropdownButtonFormField<String>(
                   value: _period,
-                  decoration: const InputDecoration(labelText: 'Reporting period'),
+                  decoration: const InputDecoration(
+                    labelText: 'Reporting period',
+                  ),
                   items: const [
                     DropdownMenuItem(value: 'Today', child: Text('Today')),
-                    DropdownMenuItem(value: 'This week', child: Text('This week')),
-                    DropdownMenuItem(value: 'This month', child: Text('This month')),
-                    DropdownMenuItem(value: 'Custom', child: Text('Custom range')),
+                    DropdownMenuItem(
+                      value: 'This week',
+                      child: Text('This week'),
+                    ),
+                    DropdownMenuItem(
+                      value: 'This month',
+                      child: Text('This month'),
+                    ),
+                    DropdownMenuItem(
+                      value: 'Custom',
+                      child: Text('Custom range'),
+                    ),
                   ],
                   onChanged: (value) {
                     if (value != null) setState(() => _period = value);
@@ -145,8 +157,7 @@ class _BottleReportsScreenState extends State<BottleReportsScreen> {
                 ),
                 const SizedBox(height: 8),
                 for (final bottleClass in BottleClass.values)
-                  if (_classification == null ||
-                      _classification == bottleClass)
+                  if (_classification == null || _classification == bottleClass)
                     _classSummaryCard(
                       bottleClass: bottleClass,
                       customers: customers,
@@ -154,6 +165,12 @@ class _BottleReportsScreenState extends State<BottleReportsScreen> {
                       periodTransactions: rangeTransactions,
                       customerFilter: _customerId,
                     ),
+                _overallSummaryCard(
+                  customers: customers,
+                  summaries: currentSummaries,
+                  periodTransactions: rangeTransactions,
+                  customerFilter: _customerId,
+                ),
                 const SizedBox(height: 12),
                 Text(
                   'Activity (${rangeTransactions.length} transactions)',
@@ -264,10 +281,82 @@ class _BottleReportsScreenState extends State<BottleReportsScreen> {
             const SizedBox(height: 10),
             Row(
               children: [
-                _ReportValue(label: 'Given in period', value: givenInPeriod),
-                _ReportValue(label: 'Returned', value: returnedInPeriod),
-                _ReportValue(label: 'Outstanding', value: outstanding),
-                _ReportValue(label: 'Customers holding', value: holdingCustomers),
+                _reportValue(label: 'Given in period', value: givenInPeriod),
+                _reportValue(label: 'Returned', value: returnedInPeriod),
+                _reportValue(label: 'Outstanding', value: outstanding),
+                _reportValue(
+                  label: 'Customers holding',
+                  value: holdingCustomers,
+                ),
+              ],
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _overallSummaryCard({
+    required List<Customer> customers,
+    required Map<String, BottleCustomerSummary> summaries,
+    required List<BottleTransaction> periodTransactions,
+    required String? customerFilter,
+  }) {
+    var given = 0;
+    var returned = 0;
+    for (final transaction in periodTransactions) {
+      for (final item in transaction.items) {
+        if (_classification != null && item.bottleClass != _classification) {
+          continue;
+        }
+        if (transaction.type == BottleMovementType.given) {
+          given += item.quantity;
+        } else {
+          returned += item.quantity;
+        }
+      }
+    }
+
+    final scopedCustomers = customerFilter == null
+        ? customers
+        : customers.where((customer) => customer.id == customerFilter);
+    final outstanding = scopedCustomers.fold<int>(0, (total, customer) {
+      final summary = summaries[customer.id];
+      if (summary == null) return total;
+      return total +
+          (_classification == null
+              ? summary.outstanding
+              : summary.outstandingFor(_classification!));
+    });
+    final holdingCustomers = scopedCustomers.where((customer) {
+      final summary = summaries[customer.id];
+      if (summary == null) return false;
+      return _classification == null
+          ? summary.outstanding > 0
+          : summary.outstandingFor(_classification!) > 0;
+    }).length;
+
+    return Card(
+      color: AppColors.primaryLight,
+      child: Padding(
+        padding: const EdgeInsets.all(14),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            const Text(
+              'Overall totals',
+              style: TextStyle(fontWeight: FontWeight.w600),
+            ),
+            const SizedBox(height: 10),
+            Row(
+              children: [
+                _reportValue(label: 'Given in period', value: given),
+                _reportValue(label: 'Returned', value: returned),
+                _reportValue(label: 'Outstanding', value: outstanding),
+                _reportValue(
+                  label: 'Customers holding',
+                  value: holdingCustomers,
+                ),
               ],
             ),
           ],
@@ -279,52 +368,47 @@ class _BottleReportsScreenState extends State<BottleReportsScreen> {
   Widget _transactionTile(
     BottleTransaction transaction,
     Map<String, String> customerNames,
-  ) =>
-      Card(
-        margin: const EdgeInsets.only(bottom: 6),
-        child: ListTile(
-          leading: Icon(
-            transaction.type == BottleMovementType.given
-                ? Icons.north_east
-                : Icons.south_west,
-            color: transaction.type == BottleMovementType.given
-                ? AppColors.danger
-                : AppColors.success,
-          ),
-          title: Text(
-            customerNames[transaction.customerId] ?? 'Customer',
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-          ),
-          subtitle: Text(
-            '${transaction.type.label} · ${transaction.items.map((item) => '${item.bottleClass.label}: ${item.quantity}').join(', ')}',
-          ),
-          trailing: Text(
-            Formatters.date(transaction.transactionDate),
-            style: const TextStyle(fontSize: 11),
-          ),
-        ),
-      );
+  ) => Card(
+    margin: const EdgeInsets.only(bottom: 6),
+    child: ListTile(
+      leading: Icon(
+        transaction.type == BottleMovementType.given
+            ? Icons.north_east
+            : Icons.south_west,
+        color: transaction.type == BottleMovementType.given
+            ? AppColors.danger
+            : AppColors.success,
+      ),
+      title: Text(
+        customerNames[transaction.customerId] ?? 'Customer',
+        maxLines: 1,
+        overflow: TextOverflow.ellipsis,
+      ),
+      subtitle: Text(
+        '${transaction.type.label} · ${transaction.items.map((item) => '${item.bottleClass.label}: ${item.quantity}').join(', ')}',
+      ),
+      trailing: Text(
+        Formatters.date(transaction.transactionDate),
+        style: const TextStyle(fontSize: 11),
+      ),
+    ),
+  );
 
-  Widget _ReportValue({required String label, required int value}) =>
-      Expanded(
-        child: Column(
-          children: [
-            Text(
-              '$value',
-              style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 16),
-            ),
-            Text(
-              label,
-              textAlign: TextAlign.center,
-              style: const TextStyle(
-                color: AppColors.textSecondary,
-                fontSize: 10,
-              ),
-            ),
-          ],
+  Widget _reportValue({required String label, required int value}) => Expanded(
+    child: Column(
+      children: [
+        Text(
+          '$value',
+          style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 16),
         ),
-      );
+        Text(
+          label,
+          textAlign: TextAlign.center,
+          style: const TextStyle(color: AppColors.textSecondary, fontSize: 10),
+        ),
+      ],
+    ),
+  );
 
   (DateTime, DateTime) _range() {
     final now = DateTime.now();
@@ -337,8 +421,11 @@ class _BottleReportsScreenState extends State<BottleReportsScreen> {
         final start = today.subtract(Duration(days: today.weekday - 1));
         return (start, start.add(const Duration(days: 7)));
       case 'Custom':
-        final start =
-            DateTime(_customFrom.year, _customFrom.month, _customFrom.day);
+        final start = DateTime(
+          _customFrom.year,
+          _customFrom.month,
+          _customFrom.day,
+        );
         final end = DateTime(
           _customTo.year,
           _customTo.month,
@@ -418,9 +505,11 @@ class _BottleReportsScreenState extends State<BottleReportsScreen> {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text(path == null
-              ? 'PDF save was cancelled'
-              : 'Bottle report PDF saved.'),
+          content: Text(
+            path == null
+                ? 'PDF save was cancelled'
+                : 'Bottle report PDF saved.',
+          ),
         ),
       );
     } catch (error) {
@@ -440,8 +529,16 @@ class _BottleReportsScreenState extends State<BottleReportsScreen> {
         ? BottleClass.values
         : [_classification!];
     final summaryRows = <List<String>>[
-      ['Class', 'Given (period)', 'Returned (period)', 'Outstanding', 'Holding'],
+      [
+        'Class',
+        'Given (period)',
+        'Returned (period)',
+        'Outstanding',
+        'Holding',
+      ],
     ];
+    var totalGiven = 0;
+    var totalReturned = 0;
     for (final bottleClass in selectedClasses) {
       var given = 0;
       var returned = 0;
@@ -462,8 +559,7 @@ class _BottleReportsScreenState extends State<BottleReportsScreen> {
       final outstanding = scopedCustomers.fold<int>(
         0,
         (total, customer) =>
-            total +
-            (summaries[customer.id]?.outstandingFor(bottleClass) ?? 0),
+            total + (summaries[customer.id]?.outstandingFor(bottleClass) ?? 0),
       );
       final holding = scopedCustomers
           .where(
@@ -471,6 +567,8 @@ class _BottleReportsScreenState extends State<BottleReportsScreen> {
                 (summaries[customer.id]?.outstandingFor(bottleClass) ?? 0) > 0,
           )
           .length;
+      totalGiven += given;
+      totalReturned += returned;
       summaryRows.add([
         bottleClass.label,
         '$given',
@@ -479,12 +577,42 @@ class _BottleReportsScreenState extends State<BottleReportsScreen> {
         '$holding',
       ]);
     }
+    final scopedCustomers = _customerId == null
+        ? customers
+        : customers.where((customer) => customer.id == _customerId);
+    final totalOutstanding = scopedCustomers.fold<int>(0, (total, customer) {
+      final summary = summaries[customer.id];
+      if (summary == null) return total;
+      return total +
+          selectedClasses.fold<int>(
+            0,
+            (classTotal, bottleClass) =>
+                classTotal + summary.outstandingFor(bottleClass),
+          );
+    });
+    final totalHolding = scopedCustomers.where((customer) {
+      final summary = summaries[customer.id];
+      return summary != null &&
+          selectedClasses.any(
+            (bottleClass) => summary.outstandingFor(bottleClass) > 0,
+          );
+    }).length;
+    summaryRows.add([
+      'Total',
+      '$totalGiven',
+      '$totalReturned',
+      '$totalOutstanding',
+      '$totalHolding',
+    ]);
     final name = _customerId == null ? null : customerNames[_customerId!];
-    final title = name == null ? 'Bottle Movement Report' : '$name Bottle Statement';
+    final title = name == null
+        ? 'Bottle Movement Report'
+        : '$name Bottle Statement';
     return _reports.buildBottleReport(
       businessName: context.read<SettingsProvider>().businessName,
       title: title,
-      period: '${Formatters.date(from)} – ${Formatters.date(to.subtract(const Duration(days: 1)))}',
+      period:
+          '${Formatters.date(from)} – ${Formatters.date(to.subtract(const Duration(days: 1)))}',
       summaryRows: summaryRows,
       transactions: transactions,
       customerNames: customerNames,

@@ -15,11 +15,7 @@ class BottleMovementScreen extends StatefulWidget {
   final String? customerId;
   final BottleMovementType type;
 
-  const BottleMovementScreen({
-    super.key,
-    required this.type,
-    this.customerId,
-  });
+  const BottleMovementScreen({super.key, required this.type, this.customerId});
 
   @override
   State<BottleMovementScreen> createState() => _BottleMovementScreenState();
@@ -79,9 +75,7 @@ class _BottleMovementScreenState extends State<BottleMovementScreen> {
         padding: const EdgeInsets.all(16),
         children: [
           Text(
-            _isReturn
-                ? 'Record bottles returned by a customer.'
-                : 'Record the bottle classes and quantities given to a customer.',
+            _isReturn ? 'Record bottles returned by a customer.' : 'Record the bottle classes and quantities given to a customer.',
             style: GoogleFonts.inter(
               color: AppColors.textSecondary,
               fontSize: 14,
@@ -143,10 +137,7 @@ class _BottleMovementScreenState extends State<BottleMovementScreen> {
           ],
           if (_error != null) ...[
             const SizedBox(height: 12),
-            Text(
-              _error!,
-              style: const TextStyle(color: AppColors.danger),
-            ),
+            Text(_error!, style: const TextStyle(color: AppColors.danger)),
           ],
           const SizedBox(height: 20),
           SizedBox(
@@ -163,7 +154,9 @@ class _BottleMovementScreenState extends State<BottleMovementScreen> {
                       ),
                     )
                   : Icon(_isReturn ? Icons.assignment_return : Icons.add),
-              label: Text(_isReturn ? 'Confirm Return' : 'Confirm Bottles Given'),
+              label: Text(
+                _isReturn ? 'Confirm Return' : 'Confirm Bottles Given',
+              ),
             ),
           ),
         ],
@@ -171,10 +164,7 @@ class _BottleMovementScreenState extends State<BottleMovementScreen> {
     );
   }
 
-  Widget _entryCard(
-    int index,
-    BottleCustomerSummary? summary,
-  ) {
+  Widget _entryCard(int index, BottleCustomerSummary? summary) {
     final entry = _entries[index];
     final available = summary?.outstandingFor(entry.bottleClass) ?? 0;
     return Padding(
@@ -224,7 +214,9 @@ class _BottleMovementScreenState extends State<BottleMovementScreen> {
             keyboardType: TextInputType.number,
             decoration: InputDecoration(
               labelText: 'Number of bottles',
-              helperText: _isReturn ? 'Outstanding in this class: $available' : null,
+              helperText: _isReturn
+                  ? 'Outstanding in this class: $available'
+                  : null,
               border: const OutlineInputBorder(),
             ),
           ),
@@ -234,32 +226,32 @@ class _BottleMovementScreenState extends State<BottleMovementScreen> {
   }
 
   Widget _returnSummary(BottleCustomerSummary summary) => Card(
-        margin: EdgeInsets.zero,
-        color: AppColors.primaryLight,
-        child: Padding(
-          padding: const EdgeInsets.all(14),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                'Current bottles outstanding',
-                style: GoogleFonts.inter(fontWeight: FontWeight.w600),
-              ),
-              const SizedBox(height: 8),
-              for (final bottleClass in BottleClass.values)
-                Padding(
-                  padding: const EdgeInsets.symmetric(vertical: 2),
-                  child: Row(
-                    children: [
-                      Expanded(child: Text(bottleClass.label)),
-                      Text('${summary.outstandingFor(bottleClass)}'),
-                    ],
-                  ),
-                ),
-            ],
+    margin: EdgeInsets.zero,
+    color: AppColors.primaryLight,
+    child: Padding(
+      padding: const EdgeInsets.all(14),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            'Current bottles outstanding',
+            style: GoogleFonts.inter(fontWeight: FontWeight.w600),
           ),
-        ),
-      );
+          const SizedBox(height: 8),
+          for (final bottleClass in BottleClass.values)
+            Padding(
+              padding: const EdgeInsets.symmetric(vertical: 2),
+              child: Row(
+                children: [
+                  Expanded(child: Text(bottleClass.label)),
+                  Text('${summary.outstandingFor(bottleClass)}'),
+                ],
+              ),
+            ),
+        ],
+      ),
+    ),
+  );
 
   Future<void> _chooseCustomer(List<Customer> customers) async {
     final customer = await showDialog<Customer>(
@@ -309,16 +301,22 @@ class _BottleMovementScreenState extends State<BottleMovementScreen> {
       if (quantityText.isEmpty) continue;
       final quantity = int.tryParse(quantityText);
       if (quantity == null || quantity <= 0) {
-        setState(() => _error = 'Every quantity must be a positive whole number.');
+        setState(
+          () => _error = 'Every quantity must be a positive whole number.',
+        );
         return;
       }
-      items.add(BottleTransactionItem(
-        bottleClass: entry.bottleClass,
-        quantity: quantity,
-      ));
+      items.add(
+        BottleTransactionItem(
+          bottleClass: entry.bottleClass,
+          quantity: quantity,
+        ),
+      );
     }
     if (items.isEmpty) {
-      setState(() => _error = 'Enter a quantity for at least one bottle class.');
+      setState(
+        () => _error = 'Enter a quantity for at least one bottle class.',
+      );
       return;
     }
 
@@ -331,8 +329,9 @@ class _BottleMovementScreenState extends State<BottleMovementScreen> {
       );
     }
     if (_isReturn) {
-      final summary =
-          context.read<BottleProvider>().summaryForCustomer(_customer!.id);
+      final summary = context.read<BottleProvider>().summaryForCustomer(
+        _customer!.id,
+      );
       for (final entry in totals.entries) {
         if (entry.value > summary.outstandingFor(entry.key)) {
           setState(() {
@@ -383,9 +382,9 @@ class _BottleMovementScreenState extends State<BottleMovementScreen> {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text(_isReturn
-              ? 'Bottle return recorded.'
-              : 'Bottles given recorded.'),
+          content: Text(
+            _isReturn ? 'Bottle return recorded.' : 'Bottles given recorded.',
+          ),
           backgroundColor: AppColors.success,
         ),
       );
@@ -420,28 +419,26 @@ class _CustomerField extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Card(
-        margin: EdgeInsets.zero,
-        child: ListTile(
-          onTap: onTap,
-          leading: Icon(
-            customer == null
-                ? Icons.person_search_outlined
-                : Icons.person_outline,
-            color: AppColors.primary,
-          ),
-          title: Text(customer?.name ?? 'Select a customer'),
-          subtitle: Text(customer?.phone ?? 'Choose from saved DBM customers'),
-          trailing: loading
-              ? const SizedBox(
-                  width: 18,
-                  height: 18,
-                  child: CircularProgressIndicator(strokeWidth: 2),
-                )
-              : enabled
-                  ? const Icon(Icons.chevron_right)
-                  : null,
-        ),
-      );
+    margin: EdgeInsets.zero,
+    child: ListTile(
+      onTap: onTap,
+      leading: Icon(
+        customer == null ? Icons.person_search_outlined : Icons.person_outline,
+        color: AppColors.primary,
+      ),
+      title: Text(customer?.name ?? 'Select a customer'),
+      subtitle: Text(customer?.phone ?? 'Choose from saved DBM customers'),
+      trailing: loading
+          ? const SizedBox(
+              width: 18,
+              height: 18,
+              child: CircularProgressIndicator(strokeWidth: 2),
+            )
+          : enabled
+          ? const Icon(Icons.chevron_right)
+          : null,
+    ),
+  );
 }
 
 class _CustomerPickerDialog extends StatefulWidget {

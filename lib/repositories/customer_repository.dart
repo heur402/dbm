@@ -1,4 +1,5 @@
 import 'package:sqflite/sqflite.dart';
+
 import '../database/app_database.dart';
 import '../models/customer.dart';
 
@@ -24,22 +25,41 @@ class CustomerRepository {
 
   Future<void> insert(Customer customer) async {
     final db = await _db;
-    await db.insert('customers', customer.toMap(), conflictAlgorithm: ConflictAlgorithm.replace);
+    await db.insert(
+      'customers',
+      customer.toMap(),
+      conflictAlgorithm: ConflictAlgorithm.replace,
+    );
   }
 
   Future<void> update(Customer customer) async {
     final db = await _db;
-    await db.update('customers', customer.toMap(), where: 'id = ?', whereArgs: [customer.id]);
+    await db.update(
+      'customers',
+      customer.toMap(),
+      where: 'id = ?',
+      whereArgs: [customer.id],
+    );
   }
 
   Future<void> archive(String id) async {
     final db = await _db;
-    await db.update('customers', {'is_archived': 1}, where: 'id = ?', whereArgs: [id]);
+    await db.update(
+      'customers',
+      {'is_archived': 1},
+      where: 'id = ?',
+      whereArgs: [id],
+    );
   }
 
   Future<void> restore(String id) async {
     final db = await _db;
-    await db.update('customers', {'is_archived': 0}, where: 'id = ?', whereArgs: [id]);
+    await db.update(
+      'customers',
+      {'is_archived': 0},
+      where: 'id = ?',
+      whereArgs: [id],
+    );
   }
 
   Future<void> permanentlyDelete(String id) async {
@@ -60,7 +80,11 @@ class CustomerRepository {
         where: 'debt_transaction_id IN (SELECT id FROM debt_transactions WHERE customer_id = ?)',
         whereArgs: [id],
       );
-      await txn.delete('debt_transactions', where: 'customer_id = ?', whereArgs: [id]);
+      await txn.delete(
+        'debt_transactions',
+        where: 'customer_id = ?',
+        whereArgs: [id],
+      );
       await txn.delete('payments', where: 'customer_id = ?', whereArgs: [id]);
       await txn.delete('customers', where: 'id = ?', whereArgs: [id]);
     });

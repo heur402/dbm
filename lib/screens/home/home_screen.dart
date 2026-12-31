@@ -3,6 +3,7 @@ import 'package:go_router/go_router.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
+
 import '../../constants/app_colors.dart';
 import '../../providers/customer_provider.dart';
 import '../../providers/settings_provider.dart';
@@ -58,15 +59,28 @@ class _HomeScreenState extends State<HomeScreen> {
             ),
             const SizedBox(width: 10),
             Flexible(
-              child: Text(settings.businessName,
-                  style: GoogleFonts.inter(fontSize: 15, fontWeight: FontWeight.w600, color: AppColors.textPrimary),
-                  overflow: TextOverflow.ellipsis),
+              child: Text(
+                settings.businessName,
+                style: GoogleFonts.inter(
+                  fontSize: 15,
+                  fontWeight: FontWeight.w600,
+                  color: AppColors.textPrimary,
+                ),
+                overflow: TextOverflow.ellipsis,
+              ),
             ),
           ],
         ),
         actions: [
-          IconButton(icon: const Icon(Icons.search), onPressed: () => context.go(AppRoutes.customers)),
-          IconButton(icon: const Icon(Icons.liquor_outlined), tooltip: 'Bottle tracker', onPressed: () => context.go(AppRoutes.bottles)),
+          IconButton(
+            icon: const Icon(Icons.search),
+            onPressed: () => context.go(AppRoutes.customers),
+          ),
+          IconButton(
+            icon: const Icon(Icons.liquor_outlined),
+            tooltip: 'Bottle tracker',
+            onPressed: () => context.go(AppRoutes.bottles),
+          ),
         ],
       ),
       body: RefreshIndicator(
@@ -75,8 +89,8 @@ class _HomeScreenState extends State<HomeScreen> {
         child: customers.loading || txn.loading
             ? const DbLoadingState(message: 'Loading your dashboard...')
             : hasData
-                ? _buildDashboard(context, settings, customers, txn)
-                : _buildWelcome(context),
+            ? _buildDashboard(context, settings, customers, txn)
+            : _buildWelcome(context),
       ),
     );
   }
@@ -97,8 +111,12 @@ class _HomeScreenState extends State<HomeScreen> {
     );
   }
 
-  Widget _buildDashboard(BuildContext context, SettingsProvider settings,
-      CustomerProvider customers, TransactionProvider txn) {
+  Widget _buildDashboard(
+    BuildContext context,
+    SettingsProvider settings,
+    CustomerProvider customers,
+    TransactionProvider txn,
+  ) {
     final now = DateTime.now();
     final dateStr = DateFormat('EEEE, dd MMMM yyyy').format(now);
 
@@ -109,11 +127,28 @@ class _HomeScreenState extends State<HomeScreen> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           // Greeting
-          Text('${Formatters.greeting()},',
-              style: GoogleFonts.inter(fontSize: 14, color: AppColors.textSecondary)),
-          Text(settings.businessName,
-              style: GoogleFonts.inter(fontSize: 22, fontWeight: FontWeight.bold, color: AppColors.textPrimary)),
-          Text(dateStr, style: GoogleFonts.inter(fontSize: 13, color: AppColors.textSecondary)),
+          Text(
+            '${Formatters.greeting()},',
+            style: GoogleFonts.inter(
+              fontSize: 14,
+              color: AppColors.textSecondary,
+            ),
+          ),
+          Text(
+            settings.businessName,
+            style: GoogleFonts.inter(
+              fontSize: 22,
+              fontWeight: FontWeight.bold,
+              color: AppColors.textPrimary,
+            ),
+          ),
+          Text(
+            dateStr,
+            style: GoogleFonts.inter(
+              fontSize: 13,
+              color: AppColors.textSecondary,
+            ),
+          ),
           const SizedBox(height: 20),
 
           // Financial Summary Grid
@@ -131,38 +166,39 @@ class _HomeScreenState extends State<HomeScreen> {
                 mainAxisSpacing: 12,
                 childAspectRatio: cardWidth / cardHeight,
                 children: [
-              DbStatCard(
-                title: 'Total Debt',
-                value: Formatters.amountCompact(txn.totalDebt),
-                caption: 'Across ${customers.activeCustomers.length} customers',
-                icon: Icons.trending_up,
-                accentColor: AppColors.danger,
-                lightColor: AppColors.dangerLight,
-              ),
-              DbStatCard(
-                title: 'Total Paid',
-                value: Formatters.amountCompact(txn.totalPaid),
-                caption: 'All time',
-                icon: Icons.check_circle_outline,
-                accentColor: AppColors.success,
-                lightColor: AppColors.successLight,
-              ),
-              DbStatCard(
-                title: 'Remaining',
-                value: Formatters.amountCompact(txn.remainingBalance),
-                caption: 'Outstanding',
-                icon: Icons.account_balance_wallet_outlined,
-                accentColor: AppColors.primary,
-                lightColor: AppColors.primaryLight,
-              ),
-              DbStatCard(
-                title: 'Customers',
-                value: '${customers.activeCustomers.length}',
-                caption: 'Active',
-                icon: Icons.people_outline,
-                accentColor: AppColors.secondary,
-                lightColor: AppColors.secondaryLight,
-              ),
+                  DbStatCard(
+                    title: 'Total Debt',
+                    value: Formatters.amountCompact(txn.totalDebt),
+                    caption:
+                        'Across ${customers.activeCustomers.length} customers',
+                    icon: Icons.trending_up,
+                    accentColor: AppColors.danger,
+                    lightColor: AppColors.dangerLight,
+                  ),
+                  DbStatCard(
+                    title: 'Total Paid',
+                    value: Formatters.amountCompact(txn.totalPaid),
+                    caption: 'All time',
+                    icon: Icons.check_circle_outline,
+                    accentColor: AppColors.success,
+                    lightColor: AppColors.successLight,
+                  ),
+                  DbStatCard(
+                    title: 'Remaining',
+                    value: Formatters.amountCompact(txn.remainingBalance),
+                    caption: 'Outstanding',
+                    icon: Icons.account_balance_wallet_outlined,
+                    accentColor: AppColors.primary,
+                    lightColor: AppColors.primaryLight,
+                  ),
+                  DbStatCard(
+                    title: 'Customers',
+                    value: '${customers.activeCustomers.length}',
+                    caption: 'Active',
+                    icon: Icons.people_outline,
+                    accentColor: AppColors.secondary,
+                    lightColor: AppColors.secondaryLight,
+                  ),
                 ],
               );
             },
@@ -180,14 +216,36 @@ class _HomeScreenState extends State<HomeScreen> {
             mainAxisSpacing: 12,
             childAspectRatio: 2.4,
             children: [
-              _QuickAction(icon: Icons.person_add_outlined, label: 'Add Customer', color: AppColors.primary, onTap: () => context.push(AppRoutes.addCustomer)),
-              _QuickAction(icon: Icons.add_card_outlined, label: 'New Debt', color: AppColors.danger, onTap: () => context.push(AppRoutes.addDebt)),
-              _QuickAction(icon: Icons.payments_outlined, label: 'Record Payment', color: AppColors.success, onTap: () {
-                if (customers.activeCustomers.isNotEmpty) {
-                  context.push('${AppRoutes.recordPayment}?customerId=${customers.activeCustomers.first.id}');
-                }
-              }),
-              _QuickAction(icon: Icons.bar_chart_outlined, label: 'Reports', color: AppColors.secondary, onTap: () => context.go(AppRoutes.reports)),
+              _QuickAction(
+                icon: Icons.person_add_outlined,
+                label: 'Add Customer',
+                color: AppColors.primary,
+                onTap: () => context.push(AppRoutes.addCustomer),
+              ),
+              _QuickAction(
+                icon: Icons.add_card_outlined,
+                label: 'New Debt',
+                color: AppColors.danger,
+                onTap: () => context.push(AppRoutes.addDebt),
+              ),
+              _QuickAction(
+                icon: Icons.payments_outlined,
+                label: 'Record Payment',
+                color: AppColors.success,
+                onTap: () {
+                  if (customers.activeCustomers.isNotEmpty) {
+                    context.push(
+                      '${AppRoutes.recordPayment}?customerId=${customers.activeCustomers.first.id}',
+                    );
+                  }
+                },
+              ),
+              _QuickAction(
+                icon: Icons.bar_chart_outlined,
+                label: 'Reports',
+                color: AppColors.secondary,
+                onTap: () => context.go(AppRoutes.reports),
+              ),
             ],
           ),
           const SizedBox(height: 24),
@@ -210,7 +268,12 @@ class _QuickAction extends StatelessWidget {
   final Color color;
   final VoidCallback onTap;
 
-  const _QuickAction({required this.icon, required this.label, required this.color, required this.onTap});
+  const _QuickAction({
+    required this.icon,
+    required this.label,
+    required this.color,
+    required this.onTap,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -228,11 +291,24 @@ class _QuickAction extends StatelessWidget {
           children: [
             Container(
               padding: const EdgeInsets.all(6),
-              decoration: BoxDecoration(color: color.withOpacity(0.1), borderRadius: BorderRadius.circular(8)),
+              decoration: BoxDecoration(
+                color: color.withOpacity(0.1),
+                borderRadius: BorderRadius.circular(8),
+              ),
               child: Icon(icon, size: 18, color: color),
             ),
             const SizedBox(width: 8),
-            Flexible(child: Text(label, style: GoogleFonts.inter(fontSize: 13, fontWeight: FontWeight.w600, color: AppColors.textPrimary), overflow: TextOverflow.ellipsis)),
+            Flexible(
+              child: Text(
+                label,
+                style: GoogleFonts.inter(
+                  fontSize: 13,
+                  fontWeight: FontWeight.w600,
+                  color: AppColors.textPrimary,
+                ),
+                overflow: TextOverflow.ellipsis,
+              ),
+            ),
           ],
         ),
       ),
@@ -300,14 +376,34 @@ class _OutstandingCustomersState extends State<_OutstandingCustomers> {
               return ListTile(
                 onTap: () => context.push('${AppRoutes.customers}/${c.id}'),
                 leading: CustomerAvatar(initials: c.initials),
-                title: Text(c.name, style: GoogleFonts.inter(fontWeight: FontWeight.w600, fontSize: 14)),
-                subtitle: Text(c.phone, style: GoogleFonts.inter(fontSize: 12, color: AppColors.textSecondary)),
+                title: Text(
+                  c.name,
+                  style: GoogleFonts.inter(
+                    fontWeight: FontWeight.w600,
+                    fontSize: 14,
+                  ),
+                ),
+                subtitle: Text(
+                  c.phone,
+                  style: GoogleFonts.inter(
+                    fontSize: 12,
+                    color: AppColors.textSecondary,
+                  ),
+                ),
                 trailing: Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    DbAmountText(amount: balance, color: AppColors.danger, fontSize: 13),
+                    DbAmountText(
+                      amount: balance,
+                      color: AppColors.danger,
+                      fontSize: 13,
+                    ),
                     const SizedBox(width: 4),
-                    const Icon(Icons.chevron_right, size: 18, color: AppColors.textSecondary),
+                    const Icon(
+                      Icons.chevron_right,
+                      size: 18,
+                      color: AppColors.textSecondary,
+                    ),
                   ],
                 ),
               );
@@ -342,22 +438,26 @@ class _RecentActivity extends StatelessWidget {
 
     // Merge and sort by date
     final activities = <_Activity>[
-      ...debts.map((d) => _Activity(
-        icon: Icons.add_card_outlined,
-        color: AppColors.danger,
-        title: 'Debt recorded for ${_customerName(d.customerId)}',
-        amount: d.totalAmount,
-        date: d.createdAt,
-        isDebt: true,
-      )),
-      ...payments.map((p) => _Activity(
-        icon: Icons.payments_outlined,
-        color: AppColors.success,
-        title: 'Payment from ${_customerName(p.customerId)}',
-        amount: p.amount,
-        date: p.createdAt,
-        isDebt: false,
-      )),
+      ...debts.map(
+        (d) => _Activity(
+          icon: Icons.add_card_outlined,
+          color: AppColors.danger,
+          title: 'Debt recorded for ${_customerName(d.customerId)}',
+          amount: d.totalAmount,
+          date: d.createdAt,
+          isDebt: true,
+        ),
+      ),
+      ...payments.map(
+        (p) => _Activity(
+          icon: Icons.payments_outlined,
+          color: AppColors.success,
+          title: 'Payment from ${_customerName(p.customerId)}',
+          amount: p.amount,
+          date: p.createdAt,
+          isDebt: false,
+        ),
+      ),
     ]..sort((a, b) => b.date.compareTo(a.date));
 
     return Column(
@@ -381,12 +481,31 @@ class _RecentActivity extends StatelessWidget {
               return ListTile(
                 leading: Container(
                   padding: const EdgeInsets.all(8),
-                  decoration: BoxDecoration(color: a.color.withOpacity(0.1), shape: BoxShape.circle),
+                  decoration: BoxDecoration(
+                    color: a.color.withOpacity(0.1),
+                    shape: BoxShape.circle,
+                  ),
                   child: Icon(a.icon, size: 16, color: a.color),
                 ),
-                title: Text(a.title, style: GoogleFonts.inter(fontSize: 13, fontWeight: FontWeight.w500)),
-                subtitle: Text(Formatters.dateTime(a.date), style: GoogleFonts.inter(fontSize: 11, color: AppColors.textSecondary)),
-                trailing: DbAmountText(amount: a.amount, color: a.isDebt ? AppColors.danger : AppColors.success, fontSize: 13),
+                title: Text(
+                  a.title,
+                  style: GoogleFonts.inter(
+                    fontSize: 13,
+                    fontWeight: FontWeight.w500,
+                  ),
+                ),
+                subtitle: Text(
+                  Formatters.dateTime(a.date),
+                  style: GoogleFonts.inter(
+                    fontSize: 11,
+                    color: AppColors.textSecondary,
+                  ),
+                ),
+                trailing: DbAmountText(
+                  amount: a.amount,
+                  color: a.isDebt ? AppColors.danger : AppColors.success,
+                  fontSize: 13,
+                ),
               );
             },
           ),
@@ -404,5 +523,12 @@ class _Activity {
   final DateTime date;
   final bool isDebt;
 
-  _Activity({required this.icon, required this.color, required this.title, required this.amount, required this.date, required this.isDebt});
+  _Activity({
+    required this.icon,
+    required this.color,
+    required this.title,
+    required this.amount,
+    required this.date,
+    required this.isDebt,
+  });
 }

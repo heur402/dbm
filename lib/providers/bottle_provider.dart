@@ -40,7 +40,9 @@ class BottleProvider extends ChangeNotifier {
   }
 
   List<BottleTransaction> transactionsForCustomer(String customerId) =>
-      _transactions.where((transaction) => transaction.customerId == customerId).toList();
+      _transactions
+          .where((transaction) => transaction.customerId == customerId)
+          .toList();
 
   BottleCustomerSummary summaryForCustomer(String customerId) {
     final balances = {
@@ -55,10 +57,16 @@ class BottleProvider extends ChangeNotifier {
       for (final item in transaction.items) {
         final current = balances[item.bottleClass]!;
         balances[item.bottleClass] = BottleClassBalance(
-          given: current.given +
-              (transaction.type == BottleMovementType.given ? item.quantity : 0),
-          returned: current.returned +
-              (transaction.type == BottleMovementType.returned ? item.quantity : 0),
+          given:
+              current.given +
+              (transaction.type == BottleMovementType.given
+                  ? item.quantity
+                  : 0),
+          returned:
+              current.returned +
+              (transaction.type == BottleMovementType.returned
+                  ? item.quantity
+                  : 0),
         );
       }
     }
@@ -74,28 +82,26 @@ class BottleProvider extends ChangeNotifier {
     required DateTime date,
     required List<BottleTransactionItem> items,
     String? notes,
-  }) =>
-      _record(
-        customerId: customerId,
-        type: BottleMovementType.given,
-        date: date,
-        items: items,
-        notes: notes,
-      );
+  }) => _record(
+    customerId: customerId,
+    type: BottleMovementType.given,
+    date: date,
+    items: items,
+    notes: notes,
+  );
 
   Future<void> recordReturned({
     required String customerId,
     required DateTime date,
     required List<BottleTransactionItem> items,
     String? notes,
-  }) =>
-      _record(
-        customerId: customerId,
-        type: BottleMovementType.returned,
-        date: date,
-        items: items,
-        notes: notes,
-      );
+  }) => _record(
+    customerId: customerId,
+    type: BottleMovementType.returned,
+    date: date,
+    items: items,
+    notes: notes,
+  );
 
   Future<void> _record({
     required String customerId,
@@ -105,7 +111,9 @@ class BottleProvider extends ChangeNotifier {
     String? notes,
   }) async {
     if (items.isEmpty || items.any((item) => item.quantity <= 0)) {
-      throw ArgumentError('Enter a positive quantity for at least one bottle class.');
+      throw ArgumentError(
+        'Enter a positive quantity for at least one bottle class.',
+      );
     }
     await _repository.recordMovement(
       customerId: customerId,
