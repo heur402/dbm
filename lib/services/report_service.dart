@@ -478,6 +478,7 @@ class ReportService {
     required List<List<String>> summaryRows,
     required List<BottleTransaction> transactions,
     required Map<String, String> customerNames,
+    String? customerDetails,
   }) async {
     final logo = await _loadLogo();
     final pdf = pw.Document();
@@ -508,6 +509,10 @@ class ReportService {
             'Reporting period: $period',
             style: pw.TextStyle(fontWeight: pw.FontWeight.bold),
           ),
+          if (customerDetails != null) ...[
+            pw.SizedBox(height: 4),
+            pw.Text(customerDetails),
+          ],
           pw.SizedBox(height: 14),
           pw.Text(
             'Bottle summary',
