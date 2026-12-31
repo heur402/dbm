@@ -168,7 +168,10 @@ class _TariffsScreenState extends State<TariffsScreen> {
                               color: AppColors.textSecondary,
                             ),
                             title: Text(
-                              context.tr('Tariff v{number}', arguments: {'number': version.versionNumber}),
+                              context.tr(
+                                'Tariff v{number}',
+                                arguments: {'number': version.versionNumber},
+                              ),
                               style: GoogleFonts.inter(
                                 fontWeight: FontWeight.w600,
                               ),
@@ -179,7 +182,9 @@ class _TariffsScreenState extends State<TariffsScreen> {
                             children: [
                               if (tariff.getProducts(version.id).isEmpty)
                                 const ListTile(
-                                  title: Text(context.tr('No products in this version')),
+                                  title: Text(
+                                    context.tr('No products in this version'),
+                                  ),
                                 )
                               else
                                 ...tariff
@@ -213,9 +218,9 @@ class _TariffsScreenState extends State<TariffsScreen> {
   Future<void> _createVersion(BuildContext context) async {
     await context.read<TariffProvider>().createNewVersion();
     if (!context.mounted) return;
-    ScaffoldMessenger.of(
-      context,
-    ).showSnackBar(SnackBar(content: Text(context.tr('New tariff version created'))));
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(content: Text(context.tr('New tariff version created'))),
+    );
   }
 
   Future<void> _previewTariff(BuildContext context) async {
@@ -310,7 +315,10 @@ class _ActiveTariffCard extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      context.tr('Tariff v{number}', arguments: {'number': version.versionNumber}),
+                      context.tr(
+                        'Tariff v{number}',
+                        arguments: {'number': version.versionNumber},
+                      ),
                       style: GoogleFonts.inter(
                         fontSize: 18,
                         fontWeight: FontWeight.bold,

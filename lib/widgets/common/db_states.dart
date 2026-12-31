@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
+
 import '../../constants/app_colors.dart';
 import '../../utils/localizations.dart';
 
@@ -36,14 +37,25 @@ class DbEmptyState extends StatelessWidget {
               child: Icon(icon, size: 40, color: AppColors.primary),
             ),
             const SizedBox(height: 16),
-            Text(context.tr(title),
-                style: GoogleFonts.inter(fontSize: 16, fontWeight: FontWeight.w600, color: AppColors.textPrimary),
-                textAlign: TextAlign.center),
+            Text(
+              context.tr(title),
+              style: GoogleFonts.inter(
+                fontSize: 16,
+                fontWeight: FontWeight.w600,
+                color: AppColors.textPrimary,
+              ),
+              textAlign: TextAlign.center,
+            ),
             if (subtitle != null) ...[
               const SizedBox(height: 8),
-              Text(context.tr(subtitle!),
-                  style: GoogleFonts.inter(fontSize: 14, color: AppColors.textSecondary),
-                  textAlign: TextAlign.center),
+              Text(
+                context.tr(subtitle!),
+                style: GoogleFonts.inter(
+                  fontSize: 14,
+                  color: AppColors.textSecondary,
+                ),
+                textAlign: TextAlign.center,
+              ),
             ],
             if (actionLabel != null && onAction != null) ...[
               const SizedBox(height: 24),
@@ -55,10 +67,15 @@ class DbEmptyState extends StatelessWidget {
                   style: ElevatedButton.styleFrom(
                     backgroundColor: AppColors.primary,
                     foregroundColor: Colors.white,
-                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(12),
+                    ),
                     elevation: 0,
                   ),
-                  child: Text(context.tr(actionLabel!), style: GoogleFonts.inter(fontWeight: FontWeight.w600)),
+                  child: Text(
+                    context.tr(actionLabel!),
+                    style: GoogleFonts.inter(fontWeight: FontWeight.w600),
+                  ),
                 ),
               ),
             ],
@@ -117,9 +134,14 @@ class DbErrorState extends StatelessWidget {
           children: [
             const Icon(Icons.error_outline, size: 48, color: AppColors.danger),
             const SizedBox(height: 12),
-            Text(context.tr(message),
-                style: GoogleFonts.inter(fontSize: 14, color: AppColors.textSecondary),
-                textAlign: TextAlign.center),
+            Text(
+              context.tr(message),
+              style: GoogleFonts.inter(
+                fontSize: 14,
+                color: AppColors.textSecondary,
+              ),
+              textAlign: TextAlign.center,
+            ),
             if (onRetry != null) ...[
               const SizedBox(height: 16),
               TextButton(onPressed: onRetry, child: Text(context.tr('Retry'))),

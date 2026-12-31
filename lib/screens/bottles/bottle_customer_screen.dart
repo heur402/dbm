@@ -242,7 +242,9 @@ class _CustomerBottleDetails extends StatelessWidget {
                         padding: const EdgeInsets.symmetric(vertical: 3),
                         child: Row(
                           children: [
-                            Expanded(child: Text(context.tr(item.bottleClass.label))),
+                            Expanded(
+                              child: Text(context.tr(item.bottleClass.label)),
+                            ),
                             Text(
                               '${item.quantity}',
                               style: GoogleFonts.inter(

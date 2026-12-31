@@ -84,7 +84,9 @@ class _BottleMovementScreenState extends State<BottleMovementScreen> {
               padding: const EdgeInsets.all(16),
               children: [
                 Text(
-                  context.tr(_isReturn ? 'Record bottles returned by a customer.' : 'Record the bottle classes and quantities given to a customer.'),
+                  context.tr(
+                    _isReturn ? 'Record bottles returned by a customer.' : 'Record the bottle classes and quantities given to a customer.',
+                  ),
                   style: GoogleFonts.inter(
                     color: AppColors.textSecondary,
                     fontSize: 14,
@@ -105,7 +107,9 @@ class _BottleMovementScreenState extends State<BottleMovementScreen> {
                   const Padding(
                     padding: EdgeInsets.only(top: 8),
                     child: Text(
-                      context.tr('This customer could not be found. Return to the bottle list and select an active customer.'),
+                      context.tr(
+                        'This customer could not be found. Return to the bottle list and select an active customer.',
+                      ),
                       style: TextStyle(color: AppColors.danger),
                     ),
                   ),
@@ -186,7 +190,9 @@ class _BottleMovementScreenState extends State<BottleMovementScreen> {
                           )
                         : Icon(_isReturn ? Icons.assignment_return : Icons.add),
                     label: Text(
-                      context.tr(_isReturn ? 'Confirm Return' : 'Confirm Bottles Given'),
+                      context.tr(
+                        _isReturn ? 'Confirm Return' : 'Confirm Bottles Given',
+                      ),
                     ),
                   ),
                 ),
@@ -403,7 +409,9 @@ class _BottleMovementScreenState extends State<BottleMovementScreen> {
     });
     final confirmed = await DbConfirmDialog.show(
       context,
-      title: context.tr(_isReturn ? 'Confirm bottle return' : 'Confirm bottles given'),
+      title: context.tr(
+        _isReturn ? 'Confirm bottle return' : 'Confirm bottles given',
+      ),
       message: '${_customer!.name}\n\n$description',
       confirmLabel: _isReturn ? 'Confirm Return' : 'Confirm',
     );
@@ -442,7 +450,9 @@ class _BottleMovementScreenState extends State<BottleMovementScreen> {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text(
-            context.tr(_isReturn ? 'Bottle return recorded.' : 'Bottles given recorded.'),
+            context.tr(
+              _isReturn ? 'Bottle return recorded.' : 'Bottles given recorded.',
+            ),
           ),
           backgroundColor: AppColors.success,
         ),
@@ -492,7 +502,9 @@ class _CustomerField extends StatelessWidget {
         color: AppColors.primary,
       ),
       title: Text(customer?.name ?? context.tr('Select a customer')),
-      subtitle: Text(customer?.phone ?? context.tr('Choose from saved DBM customers')),
+      subtitle: Text(
+        customer?.phone ?? context.tr('Choose from saved DBM customers'),
+      ),
       trailing: loading
           ? const SizedBox(
               width: 18,

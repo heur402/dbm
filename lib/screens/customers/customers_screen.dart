@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart';
+
 import '../../constants/app_colors.dart';
 import '../../models/customer.dart';
 import '../../providers/customer_provider.dart';
@@ -53,11 +54,16 @@ class _CustomersScreenState extends State<CustomersScreen> {
     return Scaffold(
       backgroundColor: AppColors.background,
       appBar: AppBar(
-        title: Text(context.tr('Customers'), style: GoogleFonts.inter(fontWeight: FontWeight.bold)),
+        title: Text(
+          context.tr('Customers'),
+          style: GoogleFonts.inter(fontWeight: FontWeight.bold),
+        ),
         actions: [
           IconButton(
             icon: const Icon(Icons.person_add_outlined),
-            onPressed: () => context.push(AppRoutes.addCustomer).then((_) => provider.loadAll()),
+            onPressed: () => context
+                .push(AppRoutes.addCustomer)
+                .then((_) => provider.loadAll()),
           ),
         ],
       ),
@@ -71,7 +77,10 @@ class _CustomersScreenState extends State<CustomersScreen> {
               onChanged: _onSearch,
               decoration: InputDecoration(
                 hintText: context.tr('Search by name or phone...'),
-                prefixIcon: const Icon(Icons.search, color: AppColors.textSecondary),
+                prefixIcon: const Icon(
+                  Icons.search,
+                  color: AppColors.textSecondary,
+                ),
                 suffixIcon: _searchCtrl.text.isNotEmpty
                     ? IconButton(
                         icon: const Icon(Icons.clear, size: 18),
@@ -83,10 +92,25 @@ class _CustomersScreenState extends State<CustomersScreen> {
                     : null,
                 filled: true,
                 fillColor: AppColors.background,
-                border: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: const BorderSide(color: AppColors.divider)),
-                enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: const BorderSide(color: AppColors.divider)),
-                focusedBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: const BorderSide(color: AppColors.primary, width: 1.5)),
-                contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+                border: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(12),
+                  borderSide: const BorderSide(color: AppColors.divider),
+                ),
+                enabledBorder: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(12),
+                  borderSide: const BorderSide(color: AppColors.divider),
+                ),
+                focusedBorder: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(12),
+                  borderSide: const BorderSide(
+                    color: AppColors.primary,
+                    width: 1.5,
+                  ),
+                ),
+                contentPadding: const EdgeInsets.symmetric(
+                  horizontal: 16,
+                  vertical: 12,
+                ),
               ),
             ),
           ),
@@ -98,11 +122,23 @@ class _CustomersScreenState extends State<CustomersScreen> {
                 scrollDirection: Axis.horizontal,
                 child: Row(
                   children: [
-                    _FilterChip(label: 'All', selected: _filter == 'all', onTap: () => setState(() => _filter = 'all')),
+                    _FilterChip(
+                      label: 'All',
+                      selected: _filter == 'all',
+                      onTap: () => setState(() => _filter = 'all'),
+                    ),
                     const SizedBox(width: 8),
-                    _FilterChip(label: 'Outstanding', selected: _filter == 'outstanding', onTap: () => setState(() => _filter = 'outstanding')),
+                    _FilterChip(
+                      label: 'Outstanding',
+                      selected: _filter == 'outstanding',
+                      onTap: () => setState(() => _filter = 'outstanding'),
+                    ),
                     const SizedBox(width: 8),
-                    _FilterChip(label: 'Fully Paid', selected: _filter == 'paid', onTap: () => setState(() => _filter = 'paid')),
+                    _FilterChip(
+                      label: 'Fully Paid',
+                      selected: _filter == 'paid',
+                      onTap: () => setState(() => _filter = 'paid'),
+                    ),
                   ],
                 ),
               ),
@@ -127,7 +163,8 @@ class _CustomersScreenState extends State<CustomersScreen> {
         title: 'No customers yet',
         subtitle: 'Add your first customer to get started.',
         actionLabel: 'Add Customer',
-        onAction: () => context.push(AppRoutes.addCustomer).then((_) => provider.loadAll()),
+        onAction: () =>
+            context.push(AppRoutes.addCustomer).then((_) => provider.loadAll()),
       );
     }
 
@@ -138,7 +175,8 @@ class _CustomersScreenState extends State<CustomersScreen> {
         padding: const EdgeInsets.all(16),
         itemCount: source.length,
         separatorBuilder: (_, __) => const SizedBox(height: 8),
-        itemBuilder: (context, i) => _CustomerCard(customer: source[i], filter: _filter),
+        itemBuilder: (context, i) =>
+            _CustomerCard(customer: source[i], filter: _filter),
       ),
     );
   }
@@ -149,7 +187,11 @@ class _FilterChip extends StatelessWidget {
   final bool selected;
   final VoidCallback onTap;
 
-  const _FilterChip({required this.label, required this.selected, required this.onTap});
+  const _FilterChip({
+    required this.label,
+    required this.selected,
+    required this.onTap,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -161,13 +203,18 @@ class _FilterChip extends StatelessWidget {
         decoration: BoxDecoration(
           color: selected ? AppColors.primary : AppColors.background,
           borderRadius: BorderRadius.circular(20),
-          border: Border.all(color: selected ? AppColors.primary : AppColors.divider),
+          border: Border.all(
+            color: selected ? AppColors.primary : AppColors.divider,
+          ),
         ),
-        child: Text(context.tr(label),
-            style: GoogleFonts.inter(
-                fontSize: 13,
-                fontWeight: FontWeight.w500,
-                color: selected ? Colors.white : AppColors.textSecondary)),
+        child: Text(
+          context.tr(label),
+          style: GoogleFonts.inter(
+            fontSize: 13,
+            fontWeight: FontWeight.w500,
+            color: selected ? Colors.white : AppColors.textSecondary,
+          ),
+        ),
       ),
     );
   }
@@ -194,14 +241,22 @@ class _CustomerCardState extends State<_CustomerCard> {
   }
 
   Future<void> _loadBalance() async {
-    final b = await context.read<TransactionProvider>().getCustomerBalance(widget.customer.id);
-    if (mounted) setState(() { _balance = b; _loaded = true; });
+    final b = await context.read<TransactionProvider>().getCustomerBalance(
+      widget.customer.id,
+    );
+    if (mounted)
+      setState(() {
+        _balance = b;
+        _loaded = true;
+      });
   }
 
   @override
   Widget build(BuildContext context) {
-    if (_loaded && widget.filter == 'outstanding' && _balance <= 0) return const SizedBox.shrink();
-    if (_loaded && widget.filter == 'paid' && _balance > 0) return const SizedBox.shrink();
+    if (_loaded && widget.filter == 'outstanding' && _balance <= 0)
+      return const SizedBox.shrink();
+    if (_loaded && widget.filter == 'paid' && _balance > 0)
+      return const SizedBox.shrink();
 
     return InkWell(
       onTap: () => context.push('${AppRoutes.customers}/${widget.customer.id}'),
@@ -221,11 +276,21 @@ class _CustomerCardState extends State<_CustomerCard> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(widget.customer.name,
-                      style: GoogleFonts.inter(fontWeight: FontWeight.w600, fontSize: 14)),
+                  Text(
+                    widget.customer.name,
+                    style: GoogleFonts.inter(
+                      fontWeight: FontWeight.w600,
+                      fontSize: 14,
+                    ),
+                  ),
                   const SizedBox(height: 2),
-                  Text(widget.customer.phone,
-                      style: GoogleFonts.inter(fontSize: 12, color: AppColors.textSecondary)),
+                  Text(
+                    widget.customer.phone,
+                    style: GoogleFonts.inter(
+                      fontSize: 12,
+                      color: AppColors.textSecondary,
+                    ),
+                  ),
                 ],
               ),
             ),
@@ -233,13 +298,32 @@ class _CustomerCardState extends State<_CustomerCard> {
               crossAxisAlignment: CrossAxisAlignment.end,
               children: [
                 if (!_loaded)
-                  const SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2))
+                  const SizedBox(
+                    width: 16,
+                    height: 16,
+                    child: CircularProgressIndicator(strokeWidth: 2),
+                  )
                 else if (_balance > 0)
-                  DbAmountText(amount: _balance, color: AppColors.danger, fontSize: 13)
+                  DbAmountText(
+                    amount: _balance,
+                    color: AppColors.danger,
+                    fontSize: 13,
+                  )
                 else
-                  Text(context.tr('Paid'), style: GoogleFonts.inter(fontSize: 13, fontWeight: FontWeight.w600, color: AppColors.success)),
+                  Text(
+                    context.tr('Paid'),
+                    style: GoogleFonts.inter(
+                      fontSize: 13,
+                      fontWeight: FontWeight.w600,
+                      color: AppColors.success,
+                    ),
+                  ),
                 const SizedBox(height: 2),
-                const Icon(Icons.chevron_right, size: 18, color: AppColors.textSecondary),
+                const Icon(
+                  Icons.chevron_right,
+                  size: 18,
+                  color: AppColors.textSecondary,
+                ),
               ],
             ),
           ],

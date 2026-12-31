@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart';
+
 import '../../constants/app_colors.dart';
 import '../../models/customer.dart';
 import '../../models/debt_transaction.dart';
@@ -24,7 +25,8 @@ class CustomerAccountScreen extends StatefulWidget {
   State<CustomerAccountScreen> createState() => _CustomerAccountScreenState();
 }
 
-class _CustomerAccountScreenState extends State<CustomerAccountScreen> with SingleTickerProviderStateMixin {
+class _CustomerAccountScreenState extends State<CustomerAccountScreen>
+    with SingleTickerProviderStateMixin {
   late TabController _tabCtrl;
   Customer? _customer;
   int _totalDebt = 0;
@@ -49,7 +51,9 @@ class _CustomerAccountScreenState extends State<CustomerAccountScreen> with Sing
   Future<void> _load() async {
     setState(() => _loading = true);
     final txn = context.read<TransactionProvider>();
-    _customer = await context.read<CustomerProvider>().getById(widget.customerId);
+    _customer = await context.read<CustomerProvider>().getById(
+      widget.customerId,
+    );
     _totalDebt = await txn.getCustomerDebt(widget.customerId);
     _totalPaid = await txn.getCustomerPaid(widget.customerId);
     _debts = await txn.getDebtsForCustomer(widget.customerId);
@@ -89,21 +93,28 @@ class _CustomerAccountScreenState extends State<CustomerAccountScreen> with Sing
         openingBalance: _balance - (_totalDebt - _totalPaid),
       );
       final path = await ReportService().savePdf(
-        fileName: 'DBM_statement_${_customer!.name.replaceAll(RegExp(r'[^A-Za-z0-9]'), '_')}.pdf',
+        fileName:
+            'DBM_statement_${_customer!.name.replaceAll(RegExp(r'[^A-Za-z0-9]'), '_')}.pdf',
         bytes: bytes,
       );
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text(context.tr(path == null
-              ? 'PDF save was cancelled'
-            : 'Statement PDF saved successfully')),
+          content: Text(
+            context.tr(
+              path == null
+                  ? 'PDF save was cancelled'
+                  : 'Statement PDF saved successfully',
+            ),
+          ),
         ),
       );
     } catch (error) {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('${context.tr('Could not save statement')}: $error')),
+        SnackBar(
+          content: Text('${context.tr('Could not save statement')}: $error'),
+        ),
       );
     }
   }
@@ -111,12 +122,19 @@ class _CustomerAccountScreenState extends State<CustomerAccountScreen> with Sing
   @override
   Widget build(BuildContext context) {
     if (_loading) return const Scaffold(body: DbLoadingState());
-    if (_customer == null) return Scaffold(appBar: AppBar(), body: const DbErrorState(message: 'Customer not found'));
+    if (_customer == null)
+      return Scaffold(
+        appBar: AppBar(),
+        body: const DbErrorState(message: 'Customer not found'),
+      );
 
     return Scaffold(
       backgroundColor: AppColors.background,
       appBar: AppBar(
-        title: Text(_customer!.name, style: GoogleFonts.inter(fontWeight: FontWeight.bold)),
+        title: Text(
+          _customer!.name,
+          style: GoogleFonts.inter(fontWeight: FontWeight.bold),
+        ),
         actions: [
           PopupMenuButton<String>(
             icon: const Icon(Icons.picture_as_pdf_outlined),
@@ -126,30 +144,46 @@ class _CustomerAccountScreenState extends State<CustomerAccountScreen> with Sing
               if (value == 'save') _saveStatement();
             },
             itemBuilder: (menuContext) => [
-              PopupMenuItem(value: 'preview', child: Text(menuContext.tr('Preview and Print'))),
-              PopupMenuItem(value: 'save', child: Text(menuContext.tr('Save PDF'))),
+              PopupMenuItem(
+                value: 'preview',
+                child: Text(menuContext.tr('Preview and Print')),
+              ),
+              PopupMenuItem(
+                value: 'save',
+                child: Text(menuContext.tr('Save PDF')),
+              ),
             ],
           ),
           IconButton(
             icon: const Icon(Icons.edit_outlined),
-            onPressed: () => context.push('/customers/edit/${_customer!.id}').then((_) => _load()),
+            onPressed: () => context
+                .push('/customers/edit/${_customer!.id}')
+                .then((_) => _load()),
           ),
           PopupMenuButton<String>(
             onSelected: (v) async {
               if (v == 'archive') {
-                final confirm = await DbConfirmDialog.show(context,
-                    title: context.tr('Archive Customer'),
-                    message: 'Archive ${_customer!.name}? They will be hidden from the main list.',
-                    confirmLabel: 'Archive',
-                    isDanger: true);
+                final confirm = await DbConfirmDialog.show(
+                  context,
+                  title: context.tr('Archive Customer'),
+                  message:
+                      'Archive ${_customer!.name}? They will be hidden from the main list.',
+                  confirmLabel: 'Archive',
+                  isDanger: true,
+                );
                 if (confirm && mounted) {
-                  await context.read<CustomerProvider>().archiveCustomer(_customer!.id);
+                  await context.read<CustomerProvider>().archiveCustomer(
+                    _customer!.id,
+                  );
                   if (mounted) context.pop();
                 }
               }
             },
             itemBuilder: (menuContext) => [
-              PopupMenuItem(value: 'archive', child: Text(menuContext.tr('Archive Customer'))),
+              PopupMenuItem(
+                value: 'archive',
+                child: Text(menuContext.tr('Archive Customer')),
+              ),
             ],
           ),
         ],
@@ -158,7 +192,10 @@ class _CustomerAccountScreenState extends State<CustomerAccountScreen> with Sing
           labelColor: AppColors.primary,
           unselectedLabelColor: AppColors.textSecondary,
           indicatorColor: AppColors.primary,
-          labelStyle: GoogleFonts.inter(fontWeight: FontWeight.w600, fontSize: 14),
+          labelStyle: GoogleFonts.inter(
+            fontWeight: FontWeight.w600,
+            fontSize: 14,
+          ),
           tabs: [
             Tab(text: context.tr('Debt History')),
             Tab(text: context.tr('Payments')),
@@ -196,10 +233,28 @@ class _CustomerAccountScreenState extends State<CustomerAccountScreen> with Sing
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(_customer!.name, style: GoogleFonts.inter(fontWeight: FontWeight.bold, fontSize: 16)),
-                Text(_customer!.phone, style: GoogleFonts.inter(fontSize: 13, color: AppColors.textSecondary)),
+                Text(
+                  _customer!.name,
+                  style: GoogleFonts.inter(
+                    fontWeight: FontWeight.bold,
+                    fontSize: 16,
+                  ),
+                ),
+                Text(
+                  _customer!.phone,
+                  style: GoogleFonts.inter(
+                    fontSize: 13,
+                    color: AppColors.textSecondary,
+                  ),
+                ),
                 if (_customer!.address != null)
-                  Text(_customer!.address!, style: GoogleFonts.inter(fontSize: 12, color: AppColors.textSecondary)),
+                  Text(
+                    _customer!.address!,
+                    style: GoogleFonts.inter(
+                      fontSize: 12,
+                      color: AppColors.textSecondary,
+                    ),
+                  ),
               ],
             ),
           ),
@@ -214,17 +269,35 @@ class _CustomerAccountScreenState extends State<CustomerAccountScreen> with Sing
       padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
       child: Row(
         children: [
-          _SummaryCol(label: 'Total Debt', amount: _totalDebt, color: AppColors.danger),
+          _SummaryCol(
+            label: 'Total Debt',
+            amount: _totalDebt,
+            color: AppColors.danger,
+          ),
           _divider(),
-          _SummaryCol(label: 'Total Paid', amount: _totalPaid, color: AppColors.success),
+          _SummaryCol(
+            label: 'Total Paid',
+            amount: _totalPaid,
+            color: AppColors.success,
+          ),
           _divider(),
-          _SummaryCol(label: 'Balance', amount: _balance, color: AppColors.primary, large: true),
+          _SummaryCol(
+            label: 'Balance',
+            amount: _balance,
+            color: AppColors.primary,
+            large: true,
+          ),
         ],
       ),
     );
   }
 
-  Widget _divider() => Container(width: 1, height: 40, color: AppColors.divider, margin: const EdgeInsets.symmetric(horizontal: 8));
+  Widget _divider() => Container(
+    width: 1,
+    height: 40,
+    color: AppColors.divider,
+    margin: const EdgeInsets.symmetric(horizontal: 8),
+  );
 
   Widget _buildActions(BuildContext context) {
     return Container(
@@ -234,14 +307,18 @@ class _CustomerAccountScreenState extends State<CustomerAccountScreen> with Sing
         children: [
           Expanded(
             child: ElevatedButton.icon(
-              onPressed: () => context.push('${AppRoutes.addDebt}?customerId=${_customer!.id}').then((_) => _load()),
+              onPressed: () => context
+                  .push('${AppRoutes.addDebt}?customerId=${_customer!.id}')
+                  .then((_) => _load()),
               icon: const Icon(Icons.add_card_outlined, size: 18),
               label: Text(context.tr('Add Debt')),
               style: ElevatedButton.styleFrom(
                 backgroundColor: AppColors.danger,
                 foregroundColor: Colors.white,
                 elevation: 0,
-                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(12),
+                ),
                 minimumSize: const Size(0, 48),
               ),
             ),
@@ -249,14 +326,20 @@ class _CustomerAccountScreenState extends State<CustomerAccountScreen> with Sing
           const SizedBox(width: 12),
           Expanded(
             child: ElevatedButton.icon(
-              onPressed: () => context.push('${AppRoutes.recordPayment}?customerId=${_customer!.id}').then((_) => _load()),
+              onPressed: () => context
+                  .push(
+                    '${AppRoutes.recordPayment}?customerId=${_customer!.id}',
+                  )
+                  .then((_) => _load()),
               icon: const Icon(Icons.payments_outlined, size: 18),
               label: Text(context.tr('Payment')),
               style: ElevatedButton.styleFrom(
                 backgroundColor: AppColors.success,
                 foregroundColor: Colors.white,
                 elevation: 0,
-                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(12),
+                ),
                 minimumSize: const Size(0, 48),
               ),
             ),
@@ -273,25 +356,43 @@ class _SummaryCol extends StatelessWidget {
   final Color color;
   final bool large;
 
-  const _SummaryCol({required this.label, required this.amount, required this.color, this.large = false});
+  const _SummaryCol({
+    required this.label,
+    required this.amount,
+    required this.color,
+    this.large = false,
+  });
 
   @override
   Widget build(BuildContext context) {
     return Expanded(
       child: Column(
         children: [
-          Text(context.tr(label), style: GoogleFonts.inter(fontSize: 11, color: AppColors.textSecondary)),
+          Text(
+            context.tr(label),
+            style: GoogleFonts.inter(
+              fontSize: 11,
+              color: AppColors.textSecondary,
+            ),
+          ),
           const SizedBox(height: 4),
           FittedBox(
             child: Text(
               Formatters.amountCompact(amount),
               style: GoogleFonts.inter(
-                  fontSize: large ? 18 : 15,
-                  fontWeight: FontWeight.bold,
-                  color: color),
+                fontSize: large ? 18 : 15,
+                fontWeight: FontWeight.bold,
+                color: color,
+              ),
             ),
           ),
-          Text('RWF', style: GoogleFonts.inter(fontSize: 10, color: AppColors.textSecondary)),
+          Text(
+            'RWF',
+            style: GoogleFonts.inter(
+              fontSize: 10,
+              color: AppColors.textSecondary,
+            ),
+          ),
         ],
       ),
     );
@@ -307,7 +408,11 @@ class _DebtHistoryTab extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     if (debts.isEmpty) {
-      return const DbEmptyState(icon: Icons.receipt_long_outlined, title: 'No debts recorded', subtitle: 'Debt transactions will appear here.');
+      return const DbEmptyState(
+        icon: Icons.receipt_long_outlined,
+        title: 'No debts recorded',
+        subtitle: 'Debt transactions will appear here.',
+      );
     }
     return RefreshIndicator(
       onRefresh: () async => onRefresh(),
@@ -337,8 +442,14 @@ class _DebtCardState extends State<_DebtCard> {
 
   Future<void> _loadItems() async {
     if (_loaded) return;
-    final items = await context.read<TransactionProvider>().getItemsForDebt(widget.debt.id);
-    if (mounted) setState(() { _items = items; _loaded = true; });
+    final items = await context.read<TransactionProvider>().getItemsForDebt(
+      widget.debt.id,
+    );
+    if (mounted)
+      setState(() {
+        _items = items;
+        _loaded = true;
+      });
   }
 
   @override
@@ -363,28 +474,58 @@ class _DebtCardState extends State<_DebtCard> {
                 children: [
                   Container(
                     padding: const EdgeInsets.all(8),
-                    decoration: BoxDecoration(color: AppColors.dangerLight, borderRadius: BorderRadius.circular(8)),
-                    child: const Icon(Icons.receipt_outlined, size: 18, color: AppColors.danger),
+                    decoration: BoxDecoration(
+                      color: AppColors.dangerLight,
+                      borderRadius: BorderRadius.circular(8),
+                    ),
+                    child: const Icon(
+                      Icons.receipt_outlined,
+                      size: 18,
+                      color: AppColors.danger,
+                    ),
                   ),
                   const SizedBox(width: 12),
                   Expanded(
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text(widget.debt.reference,
-                            style: GoogleFonts.robotoMono(fontSize: 12, color: AppColors.textSecondary)),
-                        Text(Formatters.dateTime(widget.debt.createdAt),
-                            style: GoogleFonts.inter(fontSize: 12, color: AppColors.textSecondary)),
-                        Text('Tariff v${widget.debt.tariffVersionNumber}',
-                            style: GoogleFonts.inter(fontSize: 11, color: AppColors.textSecondary)),
+                        Text(
+                          widget.debt.reference,
+                          style: GoogleFonts.robotoMono(
+                            fontSize: 12,
+                            color: AppColors.textSecondary,
+                          ),
+                        ),
+                        Text(
+                          Formatters.dateTime(widget.debt.createdAt),
+                          style: GoogleFonts.inter(
+                            fontSize: 12,
+                            color: AppColors.textSecondary,
+                          ),
+                        ),
+                        Text(
+                          'Tariff v${widget.debt.tariffVersionNumber}',
+                          style: GoogleFonts.inter(
+                            fontSize: 11,
+                            color: AppColors.textSecondary,
+                          ),
+                        ),
                       ],
                     ),
                   ),
                   Column(
                     crossAxisAlignment: CrossAxisAlignment.end,
                     children: [
-                      DbAmountText(amount: widget.debt.totalAmount, color: AppColors.danger, fontSize: 14),
-                      Icon(_expanded ? Icons.expand_less : Icons.expand_more, size: 18, color: AppColors.textSecondary),
+                      DbAmountText(
+                        amount: widget.debt.totalAmount,
+                        color: AppColors.danger,
+                        fontSize: 14,
+                      ),
+                      Icon(
+                        _expanded ? Icons.expand_less : Icons.expand_more,
+                        size: 18,
+                        color: AppColors.textSecondary,
+                      ),
                     ],
                   ),
                 ],
@@ -394,26 +535,41 @@ class _DebtCardState extends State<_DebtCard> {
           if (_expanded) ...[
             const Divider(height: 1),
             if (!_loaded)
-              const Padding(padding: EdgeInsets.all(12), child: CircularProgressIndicator(strokeWidth: 2))
+              const Padding(
+                padding: EdgeInsets.all(12),
+                child: CircularProgressIndicator(strokeWidth: 2),
+              )
             else
               Padding(
                 padding: const EdgeInsets.all(14),
                 child: Column(
                   children: [
-                    ..._items.map((item) => Padding(
-                      padding: const EdgeInsets.symmetric(vertical: 3),
-                      child: Row(
-                        children: [
-                          Expanded(child: Text('${item.productName} x ${item.quantity} ${item.productUnit}',
-                              style: GoogleFonts.inter(fontSize: 13))),
-                          DbAmountText(amount: item.subtotal, fontSize: 13),
-                        ],
+                    ..._items.map(
+                      (item) => Padding(
+                        padding: const EdgeInsets.symmetric(vertical: 3),
+                        child: Row(
+                          children: [
+                            Expanded(
+                              child: Text(
+                                '${item.productName} x ${item.quantity} ${item.productUnit}',
+                                style: GoogleFonts.inter(fontSize: 13),
+                              ),
+                            ),
+                            DbAmountText(amount: item.subtotal, fontSize: 13),
+                          ],
+                        ),
                       ),
-                    )),
+                    ),
                     if (widget.debt.notes != null) ...[
                       const SizedBox(height: 8),
-                      Text('Note: ${widget.debt.notes}',
-                          style: GoogleFonts.inter(fontSize: 12, color: AppColors.textSecondary, fontStyle: FontStyle.italic)),
+                      Text(
+                        'Note: ${widget.debt.notes}',
+                        style: GoogleFonts.inter(
+                          fontSize: 12,
+                          color: AppColors.textSecondary,
+                          fontStyle: FontStyle.italic,
+                        ),
+                      ),
                     ],
                   ],
                 ),
@@ -434,7 +590,11 @@ class _PaymentHistoryTab extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     if (payments.isEmpty) {
-      return const DbEmptyState(icon: Icons.payments_outlined, title: 'No payments yet', subtitle: 'Payment records will appear here.');
+      return const DbEmptyState(
+        icon: Icons.payments_outlined,
+        title: 'No payments yet',
+        subtitle: 'Payment records will appear here.',
+      );
     }
     return RefreshIndicator(
       onRefresh: () async => onRefresh(),
@@ -466,26 +626,59 @@ class _PaymentCard extends StatelessWidget {
         children: [
           Container(
             padding: const EdgeInsets.all(8),
-            decoration: BoxDecoration(color: AppColors.successLight, borderRadius: BorderRadius.circular(8)),
-            child: const Icon(Icons.payments_outlined, size: 18, color: AppColors.success),
+            decoration: BoxDecoration(
+              color: AppColors.successLight,
+              borderRadius: BorderRadius.circular(8),
+            ),
+            child: const Icon(
+              Icons.payments_outlined,
+              size: 18,
+              color: AppColors.success,
+            ),
           ),
           const SizedBox(width: 12),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(payment.reference,
-                    style: GoogleFonts.inter(fontSize: 12, color: AppColors.textSecondary)),
-                Text(Formatters.dateTime(payment.createdAt),
-                    style: GoogleFonts.inter(fontSize: 12, color: AppColors.textSecondary)),
-                Text(payment.method.label,
-                    style: GoogleFonts.inter(fontSize: 12, color: AppColors.textSecondary)),
+                Text(
+                  payment.reference,
+                  style: GoogleFonts.inter(
+                    fontSize: 12,
+                    color: AppColors.textSecondary,
+                  ),
+                ),
+                Text(
+                  Formatters.dateTime(payment.createdAt),
+                  style: GoogleFonts.inter(
+                    fontSize: 12,
+                    color: AppColors.textSecondary,
+                  ),
+                ),
+                Text(
+                  payment.method.label,
+                  style: GoogleFonts.inter(
+                    fontSize: 12,
+                    color: AppColors.textSecondary,
+                  ),
+                ),
                 if (payment.notes != null)
-                  Text(payment.notes!, style: GoogleFonts.inter(fontSize: 11, color: AppColors.textSecondary, fontStyle: FontStyle.italic)),
+                  Text(
+                    payment.notes!,
+                    style: GoogleFonts.inter(
+                      fontSize: 11,
+                      color: AppColors.textSecondary,
+                      fontStyle: FontStyle.italic,
+                    ),
+                  ),
               ],
             ),
           ),
-          DbAmountText(amount: payment.amount, color: AppColors.success, fontSize: 14),
+          DbAmountText(
+            amount: payment.amount,
+            color: AppColors.success,
+            fontSize: 14,
+          ),
         ],
       ),
     );

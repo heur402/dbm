@@ -108,8 +108,12 @@ class _ArchivedRecordsScreenState extends State<ArchivedRecordsScreen>
                   ),
                   IconButton(
                     tooltip: context.tr('Delete permanently'),
-                    icon: const Icon(Icons.delete_forever, color: AppColors.danger),
-                    onPressed: () => _deleteCustomer(customer.id, customer.name),
+                    icon: const Icon(
+                      Icons.delete_forever,
+                      color: AppColors.danger,
+                    ),
+                    onPressed: () =>
+                        _deleteCustomer(customer.id, customer.name),
                   ),
                 ],
               ),
@@ -149,7 +153,10 @@ class _ArchivedRecordsScreenState extends State<ArchivedRecordsScreen>
                   ),
                   IconButton(
                     tooltip: context.tr('Delete permanently'),
-                    icon: const Icon(Icons.delete_forever, color: AppColors.danger),
+                    icon: const Icon(
+                      Icons.delete_forever,
+                      color: AppColors.danger,
+                    ),
                     onPressed: () => _deleteDebt(debt.id),
                   ),
                 ],
@@ -190,7 +197,10 @@ class _ArchivedRecordsScreenState extends State<ArchivedRecordsScreen>
                   ),
                   IconButton(
                     tooltip: context.tr('Delete permanently'),
-                    icon: const Icon(Icons.delete_forever, color: AppColors.danger),
+                    icon: const Icon(
+                      Icons.delete_forever,
+                      color: AppColors.danger,
+                    ),
                     onPressed: () => _deletePayment(payment.id),
                   ),
                 ],
@@ -221,7 +231,8 @@ class _ArchivedRecordsScreenState extends State<ArchivedRecordsScreen>
     final confirmed = await DbConfirmDialog.show(
       context,
       title: 'Delete customer permanently?',
-      message: 'This permanently deletes $name and all of their debt and payment records.',
+      message:
+          'This permanently deletes $name and all of their debt and payment records.',
       confirmLabel: 'Delete Permanently',
       isDanger: true,
     );

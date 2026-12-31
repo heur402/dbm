@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 import 'package:go_router/go_router.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart';
+
 import '../../constants/app_colors.dart';
 import '../../models/customer.dart';
 import '../../models/payment.dart';
@@ -54,8 +55,12 @@ class _RecordPaymentScreenState extends State<RecordPaymentScreen> {
   }
 
   Future<void> _load() async {
-    _customer = await context.read<CustomerProvider>().getById(widget.customerId);
-    _balance = await context.read<TransactionProvider>().getCustomerBalance(widget.customerId);
+    _customer = await context.read<CustomerProvider>().getById(
+      widget.customerId,
+    );
+    _balance = await context.read<TransactionProvider>().getCustomerBalance(
+      widget.customerId,
+    );
     if (mounted) setState(() => _loading = false);
   }
 
@@ -70,14 +75,19 @@ class _RecordPaymentScreenState extends State<RecordPaymentScreen> {
       return;
     }
     if (_enteredAmount > _balance) {
-      _showError('Amount cannot exceed the outstanding balance of ${Formatters.amount(_balance)}');
+      _showError(
+        'Amount cannot exceed the outstanding balance of ${Formatters.amount(_balance)}',
+      );
       return;
     }
 
-    final confirm = await DbConfirmDialog.show(context,
-        title: 'Record Payment',
-        message: 'Record payment of ${Formatters.amount(_enteredAmount)} from ${_customer!.name}?',
-        confirmLabel: 'Record Payment');
+    final confirm = await DbConfirmDialog.show(
+      context,
+      title: 'Record Payment',
+      message:
+          'Record payment of ${Formatters.amount(_enteredAmount)} from ${_customer!.name}?',
+      confirmLabel: 'Record Payment',
+    );
     if (!confirm) return;
 
     setState(() => _saving = true);
@@ -86,12 +96,17 @@ class _RecordPaymentScreenState extends State<RecordPaymentScreen> {
         customerId: widget.customerId,
         amount: _enteredAmount,
         method: _method,
-        externalReference: _refCtrl.text.trim().isEmpty ? null : _refCtrl.text.trim(),
+        externalReference: _refCtrl.text.trim().isEmpty
+            ? null
+            : _refCtrl.text.trim(),
         notes: _notesCtrl.text.trim().isEmpty ? null : _notesCtrl.text.trim(),
       );
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Payment recorded successfully'), backgroundColor: AppColors.success),
+          const SnackBar(
+            content: Text('Payment recorded successfully'),
+            backgroundColor: AppColors.success,
+          ),
         );
         context.pop();
       }
@@ -113,12 +128,19 @@ class _RecordPaymentScreenState extends State<RecordPaymentScreen> {
   @override
   Widget build(BuildContext context) {
     if (_loading) return const Scaffold(body: DbLoadingState());
-    if (_customer == null) return Scaffold(appBar: AppBar(), body: const DbErrorState(message: 'Customer not found'));
+    if (_customer == null)
+      return Scaffold(
+        appBar: AppBar(),
+        body: const DbErrorState(message: 'Customer not found'),
+      );
 
     return Scaffold(
       backgroundColor: AppColors.background,
       appBar: AppBar(
-        title: Text(context.tr('Record Payment'), style: GoogleFonts.inter(fontWeight: FontWeight.bold)),
+        title: Text(
+          context.tr('Record Payment'),
+          style: GoogleFonts.inter(fontWeight: FontWeight.bold),
+        ),
       ),
       body: ListView(
         padding: const EdgeInsets.all(16),
@@ -139,16 +161,38 @@ class _RecordPaymentScreenState extends State<RecordPaymentScreen> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text(_customer!.name, style: GoogleFonts.inter(fontWeight: FontWeight.bold, fontSize: 16)),
-                      Text(_customer!.phone, style: GoogleFonts.inter(fontSize: 13, color: AppColors.textSecondary)),
+                      Text(
+                        _customer!.name,
+                        style: GoogleFonts.inter(
+                          fontWeight: FontWeight.bold,
+                          fontSize: 16,
+                        ),
+                      ),
+                      Text(
+                        _customer!.phone,
+                        style: GoogleFonts.inter(
+                          fontSize: 13,
+                          color: AppColors.textSecondary,
+                        ),
+                      ),
                     ],
                   ),
                 ),
                 Column(
                   crossAxisAlignment: CrossAxisAlignment.end,
                   children: [
-                    Text(context.tr('Outstanding'), style: GoogleFonts.inter(fontSize: 11, color: AppColors.textSecondary)),
-                    DbAmountText(amount: _balance, color: AppColors.danger, fontSize: 16),
+                    Text(
+                      context.tr('Outstanding'),
+                      style: GoogleFonts.inter(
+                        fontSize: 11,
+                        color: AppColors.textSecondary,
+                      ),
+                    ),
+                    DbAmountText(
+                      amount: _balance,
+                      color: AppColors.danger,
+                      fontSize: 16,
+                    ),
                   ],
                 ),
               ],
@@ -157,7 +201,10 @@ class _RecordPaymentScreenState extends State<RecordPaymentScreen> {
           const SizedBox(height: 20),
 
           // Amount
-          Text(context.tr('Amount Received'), style: GoogleFonts.inter(fontSize: 15, fontWeight: FontWeight.w600)),
+          Text(
+            context.tr('Amount Received'),
+            style: GoogleFonts.inter(fontSize: 15, fontWeight: FontWeight.w600),
+          ),
           const SizedBox(height: 8),
           TextFormField(
             controller: _amountCtrl,
@@ -166,13 +213,31 @@ class _RecordPaymentScreenState extends State<RecordPaymentScreen> {
             style: GoogleFonts.inter(fontSize: 22, fontWeight: FontWeight.bold),
             decoration: InputDecoration(
               suffixText: 'RWF',
-              suffixStyle: GoogleFonts.inter(fontSize: 16, color: AppColors.textSecondary),
+              suffixStyle: GoogleFonts.inter(
+                fontSize: 16,
+                color: AppColors.textSecondary,
+              ),
               filled: true,
               fillColor: AppColors.surface,
-              border: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: const BorderSide(color: AppColors.divider)),
-              enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: const BorderSide(color: AppColors.divider)),
-              focusedBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: const BorderSide(color: AppColors.primary, width: 1.5)),
-              contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
+              border: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(12),
+                borderSide: const BorderSide(color: AppColors.divider),
+              ),
+              enabledBorder: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(12),
+                borderSide: const BorderSide(color: AppColors.divider),
+              ),
+              focusedBorder: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(12),
+                borderSide: const BorderSide(
+                  color: AppColors.primary,
+                  width: 1.5,
+                ),
+              ),
+              contentPadding: const EdgeInsets.symmetric(
+                horizontal: 16,
+                vertical: 16,
+              ),
             ),
           ),
           const SizedBox(height: 12),
@@ -180,9 +245,15 @@ class _RecordPaymentScreenState extends State<RecordPaymentScreen> {
           // Quick amounts
           Row(
             children: [
-              _QuickAmountBtn(label: 'Full Balance', onTap: () => _setAmount(_balance)),
+              _QuickAmountBtn(
+                label: 'Full Balance',
+                onTap: () => _setAmount(_balance),
+              ),
               const SizedBox(width: 8),
-              _QuickAmountBtn(label: 'Half', onTap: () => _setAmount((_balance / 2).round())),
+              _QuickAmountBtn(
+                label: 'Half',
+                onTap: () => _setAmount((_balance / 2).round()),
+              ),
               const SizedBox(width: 8),
               _QuickAmountBtn(label: 'Clear', onTap: () => _setAmount(0)),
             ],
@@ -190,14 +261,19 @@ class _RecordPaymentScreenState extends State<RecordPaymentScreen> {
           const SizedBox(height: 20),
 
           // Payment Method
-          Text(context.tr('Payment Method'), style: GoogleFonts.inter(fontSize: 15, fontWeight: FontWeight.w600)),
+          Text(
+            context.tr('Payment Method'),
+            style: GoogleFonts.inter(fontSize: 15, fontWeight: FontWeight.w600),
+          ),
           const SizedBox(height: 8),
           Row(
             children: PaymentMethod.values.map((m) {
               final selected = _method == m;
               return Expanded(
                 child: Padding(
-                  padding: EdgeInsets.only(right: m != PaymentMethod.bankTransfer ? 8 : 0),
+                  padding: EdgeInsets.only(
+                    right: m != PaymentMethod.bankTransfer ? 8 : 0,
+                  ),
                   child: GestureDetector(
                     onTap: () => setState(() => _method = m),
                     child: AnimatedContainer(
@@ -206,13 +282,33 @@ class _RecordPaymentScreenState extends State<RecordPaymentScreen> {
                       decoration: BoxDecoration(
                         color: selected ? AppColors.primary : AppColors.surface,
                         borderRadius: BorderRadius.circular(12),
-                        border: Border.all(color: selected ? AppColors.primary : AppColors.divider),
+                        border: Border.all(
+                          color: selected
+                              ? AppColors.primary
+                              : AppColors.divider,
+                        ),
                       ),
                       child: Column(
                         children: [
-                          Icon(_methodIcon(m), size: 20, color: selected ? Colors.white : AppColors.textSecondary),
+                          Icon(
+                            _methodIcon(m),
+                            size: 20,
+                            color: selected
+                                ? Colors.white
+                                : AppColors.textSecondary,
+                          ),
                           const SizedBox(height: 4),
-                          Text(context.tr(m.label), style: GoogleFonts.inter(fontSize: 11, fontWeight: FontWeight.w500, color: selected ? Colors.white : AppColors.textSecondary), textAlign: TextAlign.center),
+                          Text(
+                            context.tr(m.label),
+                            style: GoogleFonts.inter(
+                              fontSize: 11,
+                              fontWeight: FontWeight.w500,
+                              color: selected
+                                  ? Colors.white
+                                  : AppColors.textSecondary,
+                            ),
+                            textAlign: TextAlign.center,
+                          ),
                         ],
                       ),
                     ),
@@ -223,9 +319,18 @@ class _RecordPaymentScreenState extends State<RecordPaymentScreen> {
           ),
           const SizedBox(height: 16),
 
-          DbTextField(label: 'Reference (optional)', hint: 'e.g. MoMo transaction ID', controller: _refCtrl),
+          DbTextField(
+            label: 'Reference (optional)',
+            hint: 'e.g. MoMo transaction ID',
+            controller: _refCtrl,
+          ),
           const SizedBox(height: 12),
-          DbTextField(label: 'Notes (optional)', hint: 'Any notes...', controller: _notesCtrl, maxLines: 2),
+          DbTextField(
+            label: 'Notes (optional)',
+            hint: 'Any notes...',
+            controller: _notesCtrl,
+            maxLines: 2,
+          ),
           const SizedBox(height: 20),
 
           // Live balance preview
@@ -233,17 +338,31 @@ class _RecordPaymentScreenState extends State<RecordPaymentScreen> {
             Container(
               padding: const EdgeInsets.all(14),
               decoration: BoxDecoration(
-                color: _newBalance <= 0 ? AppColors.successLight : AppColors.primaryLight,
+                color: _newBalance <= 0
+                    ? AppColors.successLight
+                    : AppColors.primaryLight,
                 borderRadius: BorderRadius.circular(12),
-                border: Border.all(color: _newBalance <= 0 ? AppColors.success : AppColors.primary),
+                border: Border.all(
+                  color: _newBalance <= 0
+                      ? AppColors.success
+                      : AppColors.primary,
+                ),
               ),
               child: Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  Text(context.tr('New Remaining Balance:'), style: GoogleFonts.inter(fontSize: 14, fontWeight: FontWeight.w500)),
+                  Text(
+                    context.tr('New Remaining Balance:'),
+                    style: GoogleFonts.inter(
+                      fontSize: 14,
+                      fontWeight: FontWeight.w500,
+                    ),
+                  ),
                   DbAmountText(
                     amount: _newBalance < 0 ? 0 : _newBalance,
-                    color: _newBalance <= 0 ? AppColors.success : AppColors.primary,
+                    color: _newBalance <= 0
+                        ? AppColors.success
+                        : AppColors.primary,
                     fontSize: 15,
                   ),
                 ],
@@ -251,7 +370,11 @@ class _RecordPaymentScreenState extends State<RecordPaymentScreen> {
             ),
 
           const SizedBox(height: 24),
-          DbPrimaryButton(label: 'Record Payment', loading: _saving, onPressed: _save),
+          DbPrimaryButton(
+            label: 'Record Payment',
+            loading: _saving,
+            onPressed: _save,
+          ),
           const SizedBox(height: 16),
         ],
       ),
@@ -260,9 +383,12 @@ class _RecordPaymentScreenState extends State<RecordPaymentScreen> {
 
   IconData _methodIcon(PaymentMethod m) {
     switch (m) {
-      case PaymentMethod.cash: return Icons.payments_outlined;
-      case PaymentMethod.mobileMoney: return Icons.phone_android_outlined;
-      case PaymentMethod.bankTransfer: return Icons.account_balance_outlined;
+      case PaymentMethod.cash:
+        return Icons.payments_outlined;
+      case PaymentMethod.mobileMoney:
+        return Icons.phone_android_outlined;
+      case PaymentMethod.bankTransfer:
+        return Icons.account_balance_outlined;
     }
   }
 }
@@ -284,7 +410,10 @@ class _QuickAmountBtn extends StatelessWidget {
           padding: const EdgeInsets.symmetric(vertical: 10),
           minimumSize: Size.zero,
         ),
-        child: Text(context.tr(label), style: GoogleFonts.inter(fontSize: 12, fontWeight: FontWeight.w500)),
+        child: Text(
+          context.tr(label),
+          style: GoogleFonts.inter(fontSize: 12, fontWeight: FontWeight.w500),
+        ),
       ),
     );
   }

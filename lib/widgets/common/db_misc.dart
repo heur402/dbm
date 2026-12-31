@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
+
 import '../../constants/app_colors.dart';
 import '../../utils/localizations.dart';
 
@@ -8,14 +9,26 @@ class DbSectionHeader extends StatelessWidget {
   final String? actionLabel;
   final VoidCallback? onAction;
 
-  const DbSectionHeader({super.key, required this.title, this.actionLabel, this.onAction});
+  const DbSectionHeader({
+    super.key,
+    required this.title,
+    this.actionLabel,
+    this.onAction,
+  });
 
   @override
   Widget build(BuildContext context) {
     return Row(
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
       children: [
-        Text(context.tr(title), style: GoogleFonts.inter(fontSize: 16, fontWeight: FontWeight.w600, color: AppColors.textPrimary)),
+        Text(
+          context.tr(title),
+          style: GoogleFonts.inter(
+            fontSize: 16,
+            fontWeight: FontWeight.w600,
+            color: AppColors.textPrimary,
+          ),
+        ),
         if (actionLabel != null)
           TextButton(
             onPressed: onAction,
@@ -25,7 +38,13 @@ class DbSectionHeader extends StatelessWidget {
               minimumSize: Size.zero,
               tapTargetSize: MaterialTapTargetSize.shrinkWrap,
             ),
-            child: Text(context.tr(actionLabel!), style: GoogleFonts.inter(fontSize: 13, fontWeight: FontWeight.w600)),
+            child: Text(
+              context.tr(actionLabel!),
+              style: GoogleFonts.inter(
+                fontSize: 13,
+                fontWeight: FontWeight.w600,
+              ),
+            ),
           ),
       ],
     );
@@ -51,7 +70,11 @@ class DbAmountText extends StatelessWidget {
     final formatted = _format(amount);
     return Text(
       '$formatted RWF',
-      style: GoogleFonts.inter(fontSize: fontSize, fontWeight: fontWeight, color: color ?? AppColors.textPrimary),
+      style: GoogleFonts.inter(
+        fontSize: fontSize,
+        fontWeight: fontWeight,
+        color: color ?? AppColors.textPrimary,
+      ),
     );
   }
 
@@ -82,7 +105,8 @@ class DbConfirmDialog extends StatelessWidget {
     this.isDanger = false,
   });
 
-  static Future<bool> show(BuildContext context, {
+  static Future<bool> show(
+    BuildContext context, {
     required String title,
     required String message,
     String confirmLabel = 'Confirm',
@@ -90,7 +114,12 @@ class DbConfirmDialog extends StatelessWidget {
   }) async {
     final result = await showDialog<bool>(
       context: context,
-      builder: (_) => DbConfirmDialog(title: title, message: message, confirmLabel: confirmLabel, isDanger: isDanger),
+      builder: (_) => DbConfirmDialog(
+        title: title,
+        message: message,
+        confirmLabel: confirmLabel,
+        isDanger: isDanger,
+      ),
     );
     return result ?? false;
   }
@@ -99,12 +128,21 @@ class DbConfirmDialog extends StatelessWidget {
   Widget build(BuildContext context) {
     return AlertDialog(
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-      title: Text(context.tr(title), style: GoogleFonts.inter(fontWeight: FontWeight.w600)),
-      content: Text(context.tr(message), style: GoogleFonts.inter(fontSize: 14, color: AppColors.textSecondary)),
+      title: Text(
+        context.tr(title),
+        style: GoogleFonts.inter(fontWeight: FontWeight.w600),
+      ),
+      content: Text(
+        context.tr(message),
+        style: GoogleFonts.inter(fontSize: 14, color: AppColors.textSecondary),
+      ),
       actions: [
         TextButton(
           onPressed: () => Navigator.pop(context, false),
-          child: Text(context.tr('Cancel'), style: GoogleFonts.inter(color: AppColors.textSecondary)),
+          child: Text(
+            context.tr('Cancel'),
+            style: GoogleFonts.inter(color: AppColors.textSecondary),
+          ),
         ),
         ElevatedButton(
           onPressed: () => Navigator.pop(context, true),
@@ -112,9 +150,14 @@ class DbConfirmDialog extends StatelessWidget {
             backgroundColor: isDanger ? AppColors.danger : AppColors.primary,
             foregroundColor: Colors.white,
             elevation: 0,
-            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(8),
+            ),
           ),
-          child: Text(context.tr(confirmLabel), style: GoogleFonts.inter(fontWeight: FontWeight.w600)),
+          child: Text(
+            context.tr(confirmLabel),
+            style: GoogleFonts.inter(fontWeight: FontWeight.w600),
+          ),
         ),
       ],
     );
@@ -126,7 +169,12 @@ class DbChip extends StatelessWidget {
   final bool selected;
   final VoidCallback onTap;
 
-  const DbChip({super.key, required this.label, required this.selected, required this.onTap});
+  const DbChip({
+    super.key,
+    required this.label,
+    required this.selected,
+    required this.onTap,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -138,7 +186,9 @@ class DbChip extends StatelessWidget {
         decoration: BoxDecoration(
           color: selected ? AppColors.primary : AppColors.surface,
           borderRadius: BorderRadius.circular(20),
-          border: Border.all(color: selected ? AppColors.primary : AppColors.divider),
+          border: Border.all(
+            color: selected ? AppColors.primary : AppColors.divider,
+          ),
         ),
         child: Text(
           context.tr(label),
@@ -158,22 +208,40 @@ class CustomerAvatar extends StatelessWidget {
   final double size;
   final Color? color;
 
-  const CustomerAvatar({super.key, required this.initials, this.size = 44, this.color});
+  const CustomerAvatar({
+    super.key,
+    required this.initials,
+    this.size = 44,
+    this.color,
+  });
 
   @override
   Widget build(BuildContext context) {
     final colors = [
-      AppColors.primary, AppColors.secondary, const Color(0xFF6B46C1),
-      const Color(0xFF2D9CDB), const Color(0xFF27AE60), const Color(0xFFEB5757),
+      AppColors.primary,
+      AppColors.secondary,
+      const Color(0xFF6B46C1),
+      const Color(0xFF2D9CDB),
+      const Color(0xFF27AE60),
+      const Color(0xFFEB5757),
     ];
     final c = color ?? colors[initials.codeUnitAt(0) % colors.length];
     return Container(
       width: size,
       height: size,
-      decoration: BoxDecoration(color: c.withOpacity(0.15), shape: BoxShape.circle),
+      decoration: BoxDecoration(
+        color: c.withOpacity(0.15),
+        shape: BoxShape.circle,
+      ),
       child: Center(
-        child: Text(initials,
-            style: GoogleFonts.inter(fontSize: size * 0.35, fontWeight: FontWeight.bold, color: c)),
+        child: Text(
+          initials,
+          style: GoogleFonts.inter(
+            fontSize: size * 0.35,
+            fontWeight: FontWeight.bold,
+            color: c,
+          ),
+        ),
       ),
     );
   }

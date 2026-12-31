@@ -279,11 +279,11 @@ class MoreScreen extends StatelessWidget {
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(dialogContext, false),
-            child:             Text(dialogContext.tr('Cancel')),
+            child: Text(dialogContext.tr('Cancel')),
           ),
           TextButton(
             onPressed: () => Navigator.pop(dialogContext, true),
-            child:             Text(dialogContext.tr('Continue')),
+            child: Text(dialogContext.tr('Continue')),
           ),
         ],
       ),

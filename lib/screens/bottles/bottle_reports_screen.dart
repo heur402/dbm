@@ -95,7 +95,10 @@ class _BottleReportsScreenState extends State<BottleReportsScreen> {
                     labelText: context.tr('Reporting period'),
                   ),
                   items: [
-                    DropdownMenuItem(value: 'Today', child: Text(context.tr('Today'))),
+                    DropdownMenuItem(
+                      value: 'Today',
+                      child: Text(context.tr('Today')),
+                    ),
                     DropdownMenuItem(
                       value: 'This week',
                       child: Text(context.tr('This week')),
@@ -120,14 +123,18 @@ class _BottleReportsScreenState extends State<BottleReportsScreen> {
                       Expanded(
                         child: OutlinedButton(
                           onPressed: () => _pickRangeDate(isFrom: true),
-                          child: Text('${context.tr('From')} ${Formatters.date(_customFrom)}'),
+                          child: Text(
+                            '${context.tr('From')} ${Formatters.date(_customFrom)}',
+                          ),
                         ),
                       ),
                       const SizedBox(width: 8),
                       Expanded(
                         child: OutlinedButton(
                           onPressed: () => _pickRangeDate(isFrom: false),
-                          child: Text('${context.tr('To')} ${Formatters.date(_customTo)}'),
+                          child: Text(
+                            '${context.tr('To')} ${Formatters.date(_customTo)}',
+                          ),
                         ),
                       ),
                     ],
@@ -136,7 +143,9 @@ class _BottleReportsScreenState extends State<BottleReportsScreen> {
                 const SizedBox(height: 8),
                 DropdownButtonFormField<BottleClass?>(
                   initialValue: _classification,
-                  decoration: InputDecoration(labelText: context.tr('Bottle class')),
+                  decoration: InputDecoration(
+                    labelText: context.tr('Bottle class'),
+                  ),
                   items: [
                     const DropdownMenuItem<BottleClass?>(
                       value: null,
@@ -157,7 +166,9 @@ class _BottleReportsScreenState extends State<BottleReportsScreen> {
                       customers.any((customer) => customer.id == _customerId)
                       ? _customerId
                       : null,
-                  decoration: InputDecoration(labelText: context.tr('Customer')),
+                  decoration: InputDecoration(
+                    labelText: context.tr('Customer'),
+                  ),
                   items: [
                     const DropdownMenuItem<String?>(
                       value: null,

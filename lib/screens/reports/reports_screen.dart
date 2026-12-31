@@ -89,14 +89,18 @@ class _ReportsScreenState extends State<ReportsScreen> {
                     Expanded(
                       child: OutlinedButton(
                         onPressed: _pickFromDate,
-                        child: Text('${context.tr('From')}: ${Formatters.date(_from)}'),
+                        child: Text(
+                          '${context.tr('From')}: ${Formatters.date(_from)}',
+                        ),
                       ),
                     ),
                     const SizedBox(width: 8),
                     Expanded(
                       child: OutlinedButton(
                         onPressed: _pickToDate,
-                        child: Text('${context.tr('To')}: ${Formatters.date(_to)}'),
+                        child: Text(
+                          '${context.tr('To')}: ${Formatters.date(_to)}',
+                        ),
                       ),
                     ),
                   ],
@@ -123,7 +127,11 @@ class _ReportsScreenState extends State<ReportsScreen> {
             onTap: () => context.push(AppRoutes.bottleReports),
             trailing: Align(
               alignment: Alignment.centerLeft,
-              child: Text(context.tr('View bottle summaries, filter dates, and export PDF.')),
+              child: Text(
+                context.tr(
+                  'View bottle summaries, filter dates, and export PDF.',
+                ),
+              ),
             ),
           ),
         ],

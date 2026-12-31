@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart';
+
 import '../../constants/app_colors.dart';
 import '../../models/customer.dart';
 import '../../models/debt_transaction.dart';
@@ -52,8 +53,9 @@ class _AddDebtScreenState extends State<AddDebtScreen> {
     if (!mounted) return;
     Customer? selectedCustomer;
     if (widget.customerId != null) {
-      selectedCustomer =
-          await context.read<CustomerProvider>().getById(widget.customerId!);
+      selectedCustomer = await context.read<CustomerProvider>().getById(
+        widget.customerId!,
+      );
     }
     if (!mounted) return;
     setState(() {
@@ -98,24 +100,31 @@ class _AddDebtScreenState extends State<AddDebtScreen> {
       return;
     }
 
-    final confirm = await DbConfirmDialog.show(context,
-        title: 'Save Debt',
-        message: 'Record debt of ${Formatters.amount(_total)} for ${_selectedCustomer!.name}?',
-        confirmLabel: 'Save Debt');
+    final confirm = await DbConfirmDialog.show(
+      context,
+      title: 'Save Debt',
+      message:
+          'Record debt of ${Formatters.amount(_total)} for ${_selectedCustomer!.name}?',
+      confirmLabel: 'Save Debt',
+    );
     if (!confirm) return;
 
     setState(() => _saving = true);
     try {
-      final items = _cart.map((c) => DebtItem(
-        id: '',
-        debtTransactionId: '',
-        productId: c.product.id,
-        productName: c.product.name,
-        productUnit: c.product.unit,
-        pricePerUnit: c.product.pricePerUnit,
-        quantity: c.quantity,
-        subtotal: c.subtotal,
-      )).toList();
+      final items = _cart
+          .map(
+            (c) => DebtItem(
+              id: '',
+              debtTransactionId: '',
+              productId: c.product.id,
+              productName: c.product.name,
+              productUnit: c.product.unit,
+              pricePerUnit: c.product.pricePerUnit,
+              quantity: c.quantity,
+              subtotal: c.subtotal,
+            ),
+          )
+          .toList();
 
       await context.read<TransactionProvider>().recordDebt(
         customerId: _selectedCustomer!.id,
@@ -127,7 +136,10 @@ class _AddDebtScreenState extends State<AddDebtScreen> {
 
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Debt recorded successfully'), backgroundColor: AppColors.success),
+          const SnackBar(
+            content: Text('Debt recorded successfully'),
+            backgroundColor: AppColors.success,
+          ),
         );
         context.pop();
       }
@@ -151,7 +163,10 @@ class _AddDebtScreenState extends State<AddDebtScreen> {
     return Scaffold(
       backgroundColor: AppColors.background,
       appBar: AppBar(
-        title: Text(context.tr('New Debt'), style: GoogleFonts.inter(fontWeight: FontWeight.bold)),
+        title: Text(
+          context.tr('New Debt'),
+          style: GoogleFonts.inter(fontWeight: FontWeight.bold),
+        ),
       ),
       body: tariffProvider.loading
           ? const DbLoadingState()
@@ -183,25 +198,52 @@ class _AddDebtScreenState extends State<AddDebtScreen> {
                     onChanged: (v) => setState(() => _productQuery = v),
                     decoration: InputDecoration(
                       hintText: context.tr('Search for a product...'),
-                      prefixIcon: const Icon(Icons.search, color: AppColors.textSecondary),
+                      prefixIcon: const Icon(
+                        Icons.search,
+                        color: AppColors.textSecondary,
+                      ),
                       filled: true,
                       fillColor: AppColors.surface,
-                      border: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: const BorderSide(color: AppColors.divider)),
-                      enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: const BorderSide(color: AppColors.divider)),
-                      focusedBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: const BorderSide(color: AppColors.primary, width: 1.5)),
-                      contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+                      border: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(12),
+                        borderSide: const BorderSide(color: AppColors.divider),
+                      ),
+                      enabledBorder: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(12),
+                        borderSide: const BorderSide(color: AppColors.divider),
+                      ),
+                      focusedBorder: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(12),
+                        borderSide: const BorderSide(
+                          color: AppColors.primary,
+                          width: 1.5,
+                        ),
+                      ),
+                      contentPadding: const EdgeInsets.symmetric(
+                        horizontal: 16,
+                        vertical: 12,
+                      ),
                     ),
                   ),
                   const SizedBox(height: 8),
                   _ProductList(
-                    products: tariffProvider.getProducts(_selectedVersion!.id)
-                        .where((p) => _productQuery.isEmpty || p.name.toLowerCase().contains(_productQuery.toLowerCase()))
+                    products: tariffProvider
+                        .getProducts(_selectedVersion!.id)
+                        .where(
+                          (p) =>
+                              _productQuery.isEmpty ||
+                              p.name.toLowerCase().contains(
+                                _productQuery.toLowerCase(),
+                              ),
+                        )
                         .toList(),
                     cart: _cart,
                     onAdd: _addToCart,
                     onQuantityChange: (productId, quantity) {
                       setState(() {
-                        final item = _cart.firstWhere((c) => c.product.id == productId);
+                        final item = _cart.firstWhere(
+                          (c) => c.product.id == productId,
+                        );
                         item.quantity = quantity;
                       });
                     },
@@ -209,20 +251,36 @@ class _AddDebtScreenState extends State<AddDebtScreen> {
                 ] else
                   Container(
                     padding: const EdgeInsets.all(16),
-                    decoration: BoxDecoration(color: AppColors.surface, borderRadius: BorderRadius.circular(12), border: Border.all(color: AppColors.divider)),
-                    child: Text(context.tr('Select a tariff version first'), style: GoogleFonts.inter(color: AppColors.textSecondary, fontSize: 14)),
+                    decoration: BoxDecoration(
+                      color: AppColors.surface,
+                      borderRadius: BorderRadius.circular(12),
+                      border: Border.all(color: AppColors.divider),
+                    ),
+                    child: Text(
+                      context.tr('Select a tariff version first'),
+                      style: GoogleFonts.inter(
+                        color: AppColors.textSecondary,
+                        fontSize: 14,
+                      ),
+                    ),
                   ),
 
                 if (_cart.isNotEmpty) ...[
                   const SizedBox(height: 20),
                   _SectionLabel(number: '4', title: 'Selected Products'),
                   const SizedBox(height: 8),
-                  _CartSummary(cart: _cart, onRemove: _removeFromCart, onQtyChange: (id, qty) {
-                    setState(() {
-                      final item = _cart.firstWhere((c) => c.product.id == id);
-                      item.quantity = qty;
-                    });
-                  }),
+                  _CartSummary(
+                    cart: _cart,
+                    onRemove: _removeFromCart,
+                    onQtyChange: (id, qty) {
+                      setState(() {
+                        final item = _cart.firstWhere(
+                          (c) => c.product.id == id,
+                        );
+                        item.quantity = qty;
+                      });
+                    },
+                  ),
                   const SizedBox(height: 20),
                   _SectionLabel(number: '5', title: 'Summary'),
                   const SizedBox(height: 8),
@@ -242,7 +300,11 @@ class _AddDebtScreenState extends State<AddDebtScreen> {
                   maxLines: 2,
                 ),
                 const SizedBox(height: 24),
-                DbPrimaryButton(label: 'Save Debt', loading: _saving, onPressed: _save),
+                DbPrimaryButton(
+                  label: 'Save Debt',
+                  loading: _saving,
+                  onPressed: _save,
+                ),
                 const SizedBox(height: 16),
               ],
             ),
@@ -260,12 +322,28 @@ class _SectionLabel extends StatelessWidget {
     return Row(
       children: [
         Container(
-          width: 24, height: 24,
-          decoration: const BoxDecoration(color: AppColors.primary, shape: BoxShape.circle),
-          child: Center(child: Text(number, style: GoogleFonts.inter(color: Colors.white, fontSize: 12, fontWeight: FontWeight.bold))),
+          width: 24,
+          height: 24,
+          decoration: const BoxDecoration(
+            color: AppColors.primary,
+            shape: BoxShape.circle,
+          ),
+          child: Center(
+            child: Text(
+              number,
+              style: GoogleFonts.inter(
+                color: Colors.white,
+                fontSize: 12,
+                fontWeight: FontWeight.bold,
+              ),
+            ),
+          ),
         ),
         const SizedBox(width: 8),
-        Text(context.tr(title), style: GoogleFonts.inter(fontSize: 15, fontWeight: FontWeight.w600)),
+        Text(
+          context.tr(title),
+          style: GoogleFonts.inter(fontSize: 15, fontWeight: FontWeight.w600),
+        ),
       ],
     );
   }
@@ -282,19 +360,37 @@ class _CustomerSelector extends StatelessWidget {
     if (selected != null) {
       return Container(
         padding: const EdgeInsets.all(14),
-        decoration: BoxDecoration(color: AppColors.surface, borderRadius: BorderRadius.circular(12), border: Border.all(color: AppColors.primary)),
+        decoration: BoxDecoration(
+          color: AppColors.surface,
+          borderRadius: BorderRadius.circular(12),
+          border: Border.all(color: AppColors.primary),
+        ),
         child: Row(
           children: [
             CustomerAvatar(initials: selected!.initials, size: 36),
             const SizedBox(width: 10),
-            Expanded(child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(selected!.name, style: GoogleFonts.inter(fontWeight: FontWeight.w600)),
-                Text(selected!.phone, style: GoogleFonts.inter(fontSize: 12, color: AppColors.textSecondary)),
-              ],
-            )),
-            TextButton(onPressed: () => _showPicker(context), child: Text(context.tr('Change'))),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    selected!.name,
+                    style: GoogleFonts.inter(fontWeight: FontWeight.w600),
+                  ),
+                  Text(
+                    selected!.phone,
+                    style: GoogleFonts.inter(
+                      fontSize: 12,
+                      color: AppColors.textSecondary,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            TextButton(
+              onPressed: () => _showPicker(context),
+              child: Text(context.tr('Change')),
+            ),
           ],
         ),
       );
@@ -316,7 +412,9 @@ class _CustomerSelector extends StatelessWidget {
     showModalBottomSheet(
       context: context,
       isScrollControlled: true,
-      shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(20))),
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+      ),
       builder: (_) => _CustomerPickerSheet(onSelect: onSelect),
     );
   }
@@ -350,7 +448,14 @@ class _CustomerPickerSheetState extends State<_CustomerPickerSheet> {
       builder: (_, scrollCtrl) => Column(
         children: [
           const SizedBox(height: 8),
-          Container(width: 40, height: 4, decoration: BoxDecoration(color: AppColors.divider, borderRadius: BorderRadius.circular(2))),
+          Container(
+            width: 40,
+            height: 4,
+            decoration: BoxDecoration(
+              color: AppColors.divider,
+              borderRadius: BorderRadius.circular(2),
+            ),
+          ),
           Padding(
             padding: const EdgeInsets.all(16),
             child: TextField(
@@ -365,10 +470,25 @@ class _CustomerPickerSheetState extends State<_CustomerPickerSheet> {
                 prefixIcon: const Icon(Icons.search),
                 filled: true,
                 fillColor: AppColors.background,
-                border: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: const BorderSide(color: AppColors.divider)),
-                enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: const BorderSide(color: AppColors.divider)),
-                focusedBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: const BorderSide(color: AppColors.primary, width: 1.5)),
-                contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+                border: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(12),
+                  borderSide: const BorderSide(color: AppColors.divider),
+                ),
+                enabledBorder: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(12),
+                  borderSide: const BorderSide(color: AppColors.divider),
+                ),
+                focusedBorder: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(12),
+                  borderSide: const BorderSide(
+                    color: AppColors.primary,
+                    width: 1.5,
+                  ),
+                ),
+                contentPadding: const EdgeInsets.symmetric(
+                  horizontal: 16,
+                  vertical: 12,
+                ),
               ),
             ),
           ),
@@ -380,7 +500,10 @@ class _CustomerPickerSheetState extends State<_CustomerPickerSheet> {
                 final c = _results![i];
                 return ListTile(
                   leading: CustomerAvatar(initials: c.initials, size: 36),
-                  title: Text(c.name, style: GoogleFonts.inter(fontWeight: FontWeight.w600)),
+                  title: Text(
+                    c.name,
+                    style: GoogleFonts.inter(fontWeight: FontWeight.w600),
+                  ),
                   subtitle: Text(c.phone),
                   onTap: () {
                     widget.onSelect(c);
@@ -401,15 +524,28 @@ class _TariffSelector extends StatelessWidget {
   final TariffVersion? selected;
   final void Function(TariffVersion) onSelect;
 
-  const _TariffSelector({required this.versions, required this.selected, required this.onSelect});
+  const _TariffSelector({
+    required this.versions,
+    required this.selected,
+    required this.onSelect,
+  });
 
   @override
   Widget build(BuildContext context) {
     if (versions.isEmpty) {
       return Container(
         padding: const EdgeInsets.all(14),
-        decoration: BoxDecoration(color: AppColors.warningLight, borderRadius: BorderRadius.circular(12), border: Border.all(color: AppColors.warning)),
-        child: Text(context.tr('No tariff versions available. Create one in the Tariffs tab.'), style: GoogleFonts.inter(fontSize: 13, color: AppColors.warning)),
+        decoration: BoxDecoration(
+          color: AppColors.warningLight,
+          borderRadius: BorderRadius.circular(12),
+          border: Border.all(color: AppColors.warning),
+        ),
+        child: Text(
+          context.tr(
+            'No tariff versions available. Create one in the Tariffs tab.',
+          ),
+          style: GoogleFonts.inter(fontSize: 13, color: AppColors.warning),
+        ),
       );
     }
     return SingleChildScrollView(
@@ -423,18 +559,41 @@ class _TariffSelector extends StatelessWidget {
               onTap: () => onSelect(v),
               child: AnimatedContainer(
                 duration: const Duration(milliseconds: 150),
-                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 16,
+                  vertical: 10,
+                ),
                 decoration: BoxDecoration(
                   color: isSelected ? AppColors.primary : AppColors.surface,
                   borderRadius: BorderRadius.circular(12),
-                  border: Border.all(color: isSelected ? AppColors.primary : AppColors.divider),
+                  border: Border.all(
+                    color: isSelected ? AppColors.primary : AppColors.divider,
+                  ),
                 ),
                 child: Column(
                   children: [
-                    Text(context.tr('Version {number}', arguments: {'number': v.versionNumber}),
-                        style: GoogleFonts.inter(fontWeight: FontWeight.w600, color: isSelected ? Colors.white : AppColors.textPrimary)),
+                    Text(
+                      context.tr(
+                        'Version {number}',
+                        arguments: {'number': v.versionNumber},
+                      ),
+                      style: GoogleFonts.inter(
+                        fontWeight: FontWeight.w600,
+                        color: isSelected
+                            ? Colors.white
+                            : AppColors.textPrimary,
+                      ),
+                    ),
                     if (v.isActive)
-                      Text(context.tr('Active'), style: GoogleFonts.inter(fontSize: 11, color: isSelected ? Colors.white70 : AppColors.success)),
+                      Text(
+                        context.tr('Active'),
+                        style: GoogleFonts.inter(
+                          fontSize: 11,
+                          color: isSelected
+                              ? Colors.white70
+                              : AppColors.success,
+                        ),
+                      ),
                   ],
                 ),
               ),
@@ -464,8 +623,15 @@ class _ProductList extends StatelessWidget {
     if (products.isEmpty) {
       return Container(
         padding: const EdgeInsets.all(16),
-        decoration: BoxDecoration(color: AppColors.surface, borderRadius: BorderRadius.circular(12), border: Border.all(color: AppColors.divider)),
-        child: Text(context.tr('No products found'), style: GoogleFonts.inter(color: AppColors.textSecondary)),
+        decoration: BoxDecoration(
+          color: AppColors.surface,
+          borderRadius: BorderRadius.circular(12),
+          border: Border.all(color: AppColors.divider),
+        ),
+        child: Text(
+          context.tr('No products found'),
+          style: GoogleFonts.inter(color: AppColors.textSecondary),
+        ),
       );
     }
     return Column(
@@ -477,7 +643,9 @@ class _ProductList extends StatelessWidget {
           decoration: BoxDecoration(
             color: AppColors.surface,
             borderRadius: BorderRadius.circular(12),
-            border: Border.all(color: inCart != null ? AppColors.primary : AppColors.divider),
+            border: Border.all(
+              color: inCart != null ? AppColors.primary : AppColors.divider,
+            ),
           ),
           child: Row(
             children: [
@@ -485,28 +653,54 @@ class _ProductList extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(p.name, style: GoogleFonts.inter(fontWeight: FontWeight.w600, fontSize: 14)),
-                    Text('${Formatters.amount(p.pricePerUnit)} / ${p.unit}',
-                        style: GoogleFonts.inter(fontSize: 12, color: AppColors.textSecondary)),
+                    Text(
+                      p.name,
+                      style: GoogleFonts.inter(
+                        fontWeight: FontWeight.w600,
+                        fontSize: 14,
+                      ),
+                    ),
+                    Text(
+                      '${Formatters.amount(p.pricePerUnit)} / ${p.unit}',
+                      style: GoogleFonts.inter(
+                        fontSize: 12,
+                        color: AppColors.textSecondary,
+                      ),
+                    ),
                   ],
                 ),
               ),
               if (inCart != null)
                 Row(
                   children: [
-                    _QtyButton(icon: Icons.remove, onTap: () {
-                      if (inCart.quantity > 1) {
-                        onQuantityChange(inCart.product.id, inCart.quantity - 1);
-                      }
-                    }),
+                    _QtyButton(
+                      icon: Icons.remove,
+                      onTap: () {
+                        if (inCart.quantity > 1) {
+                          onQuantityChange(
+                            inCart.product.id,
+                            inCart.quantity - 1,
+                          );
+                        }
+                      },
+                    ),
                     SizedBox(
                       width: 40,
-                      child: Text('${inCart.quantity}', textAlign: TextAlign.center,
-                          style: GoogleFonts.inter(fontWeight: FontWeight.bold)),
+                      child: Text(
+                        '${inCart.quantity}',
+                        textAlign: TextAlign.center,
+                        style: GoogleFonts.inter(fontWeight: FontWeight.bold),
+                      ),
                     ),
-                    _QtyButton(icon: Icons.add, onTap: () {
-                      onQuantityChange(inCart.product.id, inCart.quantity + 1);
-                    }),
+                    _QtyButton(
+                      icon: Icons.add,
+                      onTap: () {
+                        onQuantityChange(
+                          inCart.product.id,
+                          inCart.quantity + 1,
+                        );
+                      },
+                    ),
                   ],
                 )
               else
@@ -514,7 +708,10 @@ class _ProductList extends StatelessWidget {
                   onTap: () => onAdd(p),
                   child: Container(
                     padding: const EdgeInsets.all(6),
-                    decoration: const BoxDecoration(color: AppColors.primary, shape: BoxShape.circle),
+                    decoration: const BoxDecoration(
+                      color: AppColors.primary,
+                      shape: BoxShape.circle,
+                    ),
                     child: const Icon(Icons.add, size: 18, color: Colors.white),
                   ),
                 ),
@@ -536,8 +733,12 @@ class _QtyButton extends StatelessWidget {
     return GestureDetector(
       onTap: onTap,
       child: Container(
-        width: 32, height: 32,
-        decoration: BoxDecoration(color: AppColors.primaryLight, borderRadius: BorderRadius.circular(8)),
+        width: 32,
+        height: 32,
+        decoration: BoxDecoration(
+          color: AppColors.primaryLight,
+          borderRadius: BorderRadius.circular(8),
+        ),
         child: Icon(icon, size: 16, color: AppColors.primary),
       ),
     );
@@ -549,36 +750,66 @@ class _CartSummary extends StatelessWidget {
   final void Function(String) onRemove;
   final void Function(String, double) onQtyChange;
 
-  const _CartSummary({required this.cart, required this.onRemove, required this.onQtyChange});
+  const _CartSummary({
+    required this.cart,
+    required this.onRemove,
+    required this.onQtyChange,
+  });
 
   @override
   Widget build(BuildContext context) {
     return Container(
-      decoration: BoxDecoration(color: AppColors.surface, borderRadius: BorderRadius.circular(16), border: Border.all(color: AppColors.divider)),
+      decoration: BoxDecoration(
+        color: AppColors.surface,
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: AppColors.divider),
+      ),
       child: Column(
-        children: cart.map((item) => Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
-          child: Row(
-            children: [
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
+        children: cart
+            .map(
+              (item) => Padding(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 14,
+                  vertical: 10,
+                ),
+                child: Row(
                   children: [
-                    Text(item.product.name, style: GoogleFonts.inter(fontWeight: FontWeight.w600, fontSize: 13)),
-                    Text('${Formatters.amountCompact(item.product.pricePerUnit)} × ${item.quantity} ${item.product.unit}',
-                        style: GoogleFonts.inter(fontSize: 12, color: AppColors.textSecondary)),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            item.product.name,
+                            style: GoogleFonts.inter(
+                              fontWeight: FontWeight.w600,
+                              fontSize: 13,
+                            ),
+                          ),
+                          Text(
+                            '${Formatters.amountCompact(item.product.pricePerUnit)} × ${item.quantity} ${item.product.unit}',
+                            style: GoogleFonts.inter(
+                              fontSize: 12,
+                              color: AppColors.textSecondary,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                    DbAmountText(amount: item.subtotal, fontSize: 13),
+                    const SizedBox(width: 8),
+                    GestureDetector(
+                      onTap: () => onRemove(item.product.id),
+                      child: const Icon(
+                        Icons.close,
+                        size: 18,
+                        color: AppColors.textSecondary,
+                      ),
+                    ),
                   ],
                 ),
               ),
-              DbAmountText(amount: item.subtotal, fontSize: 13),
-              const SizedBox(width: 8),
-              GestureDetector(
-                onTap: () => onRemove(item.product.id),
-                child: const Icon(Icons.close, size: 18, color: AppColors.textSecondary),
-              ),
-            ],
-          ),
-        )).toList(),
+            )
+            .toList(),
       ),
     );
   }
@@ -590,7 +821,12 @@ class _DebtSummary extends StatelessWidget {
   final List<_CartItem> cart;
   final int total;
 
-  const _DebtSummary({required this.customer, required this.version, required this.cart, required this.total});
+  const _DebtSummary({
+    required this.customer,
+    required this.version,
+    required this.cart,
+    required this.total,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -605,26 +841,69 @@ class _DebtSummary extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           if (customer != null)
-            Text(context.tr('Customer: {name}', arguments: {'name': customer!.name}), style: GoogleFonts.inter(fontSize: 13, fontWeight: FontWeight.w500)),
-          if (version != null)
-            Text(context.tr('Tariff: Version {number}', arguments: {'number': version!.versionNumber}), style: GoogleFonts.inter(fontSize: 13, color: AppColors.textSecondary)),
-          const SizedBox(height: 8),
-          ...cart.map((c) => Padding(
-            padding: const EdgeInsets.symmetric(vertical: 2),
-            child: Row(
-              children: [
-                Expanded(child: Text('${c.product.name}: ${c.quantity} ${c.product.unit} × ${Formatters.amountCompact(c.product.pricePerUnit)}',
-                    style: GoogleFonts.inter(fontSize: 13))),
-                Text(Formatters.amountCompact(c.subtotal), style: GoogleFonts.inter(fontSize: 13, fontWeight: FontWeight.w500)),
-              ],
+            Text(
+              context.tr(
+                'Customer: {name}',
+                arguments: {'name': customer!.name},
+              ),
+              style: GoogleFonts.inter(
+                fontSize: 13,
+                fontWeight: FontWeight.w500,
+              ),
             ),
-          )),
+          if (version != null)
+            Text(
+              context.tr(
+                'Tariff: Version {number}',
+                arguments: {'number': version!.versionNumber},
+              ),
+              style: GoogleFonts.inter(
+                fontSize: 13,
+                color: AppColors.textSecondary,
+              ),
+            ),
+          const SizedBox(height: 8),
+          ...cart.map(
+            (c) => Padding(
+              padding: const EdgeInsets.symmetric(vertical: 2),
+              child: Row(
+                children: [
+                  Expanded(
+                    child: Text(
+                      '${c.product.name}: ${c.quantity} ${c.product.unit} × ${Formatters.amountCompact(c.product.pricePerUnit)}',
+                      style: GoogleFonts.inter(fontSize: 13),
+                    ),
+                  ),
+                  Text(
+                    Formatters.amountCompact(c.subtotal),
+                    style: GoogleFonts.inter(
+                      fontSize: 13,
+                      fontWeight: FontWeight.w500,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
           const Divider(height: 16),
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Text(context.tr('TOTAL'), style: GoogleFonts.inter(fontWeight: FontWeight.bold, fontSize: 15)),
-              Text(Formatters.amount(total), style: GoogleFonts.inter(fontWeight: FontWeight.bold, fontSize: 18, color: AppColors.danger)),
+              Text(
+                context.tr('TOTAL'),
+                style: GoogleFonts.inter(
+                  fontWeight: FontWeight.bold,
+                  fontSize: 15,
+                ),
+              ),
+              Text(
+                Formatters.amount(total),
+                style: GoogleFonts.inter(
+                  fontWeight: FontWeight.bold,
+                  fontSize: 18,
+                  color: AppColors.danger,
+                ),
+              ),
             ],
           ),
         ],

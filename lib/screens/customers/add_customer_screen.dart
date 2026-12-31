@@ -72,7 +72,10 @@ class _AddCustomerScreenState extends State<AddCustomerScreen> {
         ));
         if (mounted) {
           ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(content: Text(context.tr('Customer updated successfully'), backgroundColor: AppColors.success),
+            SnackBar(
+              content: Text(context.tr('Customer updated successfully')),
+              backgroundColor: AppColors.success,
+            ),
           );
           context.pop();
         }
@@ -85,7 +88,10 @@ class _AddCustomerScreenState extends State<AddCustomerScreen> {
         );
         if (mounted) {
           ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(content: Text(context.tr('Customer added successfully'), backgroundColor: AppColors.success),
+            SnackBar(
+              content: Text(context.tr('Customer added successfully')),
+              backgroundColor: AppColors.success,
+            ),
           );
           context.pushReplacement('${AppRoutes.customers}/${customer.id}');
         }

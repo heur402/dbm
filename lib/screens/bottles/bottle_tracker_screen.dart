@@ -143,9 +143,11 @@ class _BottleTrackerScreenState extends State<BottleTrackerScreen> {
                       ),
                       const SizedBox(width: 8),
                       IconButton(
-                        tooltip: context.tr(_highestFirst
-                            ? 'Sort highest outstanding first'
-                            : 'Sort lowest outstanding first'),
+                        tooltip: context.tr(
+                          _highestFirst
+                              ? 'Sort highest outstanding first'
+                              : 'Sort lowest outstanding first',
+                        ),
                         onPressed: () =>
                             setState(() => _highestFirst = !_highestFirst),
                         icon: Icon(
@@ -155,7 +157,11 @@ class _BottleTrackerScreenState extends State<BottleTrackerScreen> {
                           color: AppColors.primary,
                         ),
                       ),
-                      Text(context.tr(_highestFirst ? 'Highest first' : 'Lowest first')),
+                      Text(
+                        context.tr(
+                          _highestFirst ? 'Highest first' : 'Lowest first',
+                        ),
+                      ),
                     ],
                   ),
                 ),
@@ -259,7 +265,9 @@ class _BottleCustomerCard extends StatelessWidget {
                             : context.tr(
                                 'Last activity {date}',
                                 arguments: {
-                                  'date': Formatters.date(summary.latestTransaction!),
+                                  'date': Formatters.date(
+                                    summary.latestTransaction!,
+                                  ),
                                 },
                               ),
                         style: GoogleFonts.inter(

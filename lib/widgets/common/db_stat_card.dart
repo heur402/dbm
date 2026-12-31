@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
+
 import '../../constants/app_colors.dart';
 import '../../utils/localizations.dart';
 
@@ -40,13 +41,22 @@ class DbStatCard extends StatelessWidget {
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
               Flexible(
-                child: Text(context.tr(title),
-                    style: GoogleFonts.inter(fontSize: 13, color: AppColors.textSecondary, fontWeight: FontWeight.w500),
-                    overflow: TextOverflow.ellipsis),
+                child: Text(
+                  context.tr(title),
+                  style: GoogleFonts.inter(
+                    fontSize: 13,
+                    color: AppColors.textSecondary,
+                    fontWeight: FontWeight.w500,
+                  ),
+                  overflow: TextOverflow.ellipsis,
+                ),
               ),
               Container(
                 padding: const EdgeInsets.all(6),
-                decoration: BoxDecoration(color: lightColor, borderRadius: BorderRadius.circular(8)),
+                decoration: BoxDecoration(
+                  color: lightColor,
+                  borderRadius: BorderRadius.circular(8),
+                ),
                 child: Icon(icon, size: 16, color: accentColor),
               ),
             ],
@@ -55,15 +65,24 @@ class DbStatCard extends StatelessWidget {
           FittedBox(
             fit: BoxFit.scaleDown,
             alignment: Alignment.centerLeft,
-            child: Text(value,
-                style: GoogleFonts.inter(
-                    fontSize: isLargeText ? 16 : 20,
-                    fontWeight: FontWeight.bold,
-                    color: AppColors.textPrimary)),
+            child: Text(
+              value,
+              style: GoogleFonts.inter(
+                fontSize: isLargeText ? 16 : 20,
+                fontWeight: FontWeight.bold,
+                color: AppColors.textPrimary,
+              ),
+            ),
           ),
           if (caption != null) ...[
             const SizedBox(height: 4),
-            Text(context.tr(caption!), style: GoogleFonts.inter(fontSize: 12, color: AppColors.textSecondary)),
+            Text(
+              context.tr(caption!),
+              style: GoogleFonts.inter(
+                fontSize: 12,
+                color: AppColors.textSecondary,
+              ),
+            ),
           ],
         ],
       ),

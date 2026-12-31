@@ -172,11 +172,10 @@ class _HomeScreenState extends State<HomeScreen> {
                   DbStatCard(
                     title: context.tr('Total Debt'),
                     value: Formatters.amountCompact(txn.totalDebt),
-                    caption:
-                        context.tr(
-                          'Across {count} customers',
-                          arguments: {'count': customers.activeCustomers.length},
-                        ),
+                    caption: context.tr(
+                      'Across {count} customers',
+                      arguments: {'count': customers.activeCustomers.length},
+                    ),
                     icon: Icons.trending_up,
                     accentColor: AppColors.danger,
                     lightColor: AppColors.dangerLight,

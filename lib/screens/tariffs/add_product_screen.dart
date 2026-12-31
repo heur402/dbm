@@ -12,11 +12,7 @@ class AddProductScreen extends StatefulWidget {
   final String versionId;
   final String? productId;
 
-  const AddProductScreen({
-    super.key,
-    required this.versionId,
-    this.productId,
-  });
+  const AddProductScreen({super.key, required this.versionId, this.productId});
 
   @override
   State<AddProductScreen> createState() => _AddProductScreenState();
@@ -59,7 +55,9 @@ class _AddProductScreenState extends State<AddProductScreen> {
     final isEdit = widget.productId != null;
     return Scaffold(
       backgroundColor: AppColors.background,
-      appBar: AppBar(title: Text(context.tr(isEdit ? 'Edit Product' : 'Add Product'))),
+      appBar: AppBar(
+        title: Text(context.tr(isEdit ? 'Edit Product' : 'Add Product')),
+      ),
       body: Form(
         key: _formKey,
         child: ListView(
@@ -69,16 +67,18 @@ class _AddProductScreenState extends State<AddProductScreen> {
               label: 'Product name',
               hint: 'e.g. Sugar',
               controller: _name,
-              validator: (value) =>
-                  value == null || value.trim().isEmpty ? context.tr('Enter a product name') : null,
+              validator: (value) => value == null || value.trim().isEmpty
+                  ? context.tr('Enter a product name')
+                  : null,
             ),
             const SizedBox(height: 16),
             DbTextField(
               label: 'Unit',
               hint: 'kg, litre, piece, bag...',
               controller: _unit,
-              validator: (value) =>
-                  value == null || value.trim().isEmpty ? context.tr('Enter a unit') : null,
+              validator: (value) => value == null || value.trim().isEmpty
+                  ? context.tr('Enter a unit')
+                  : null,
             ),
             const SizedBox(height: 16),
             DbTextField(
@@ -88,7 +88,8 @@ class _AddProductScreenState extends State<AddProductScreen> {
               keyboardType: TextInputType.number,
               validator: (value) {
                 final price = int.tryParse(value ?? '');
-                if (price == null || price <= 0) return context.tr('Enter a valid price');
+                if (price == null || price <= 0)
+                  return context.tr('Enter a valid price');
                 return null;
               },
               suffix: const Padding(
@@ -97,7 +98,10 @@ class _AddProductScreenState extends State<AddProductScreen> {
               ),
             ),
             const SizedBox(height: 24),
-            DbPrimaryButton(label: isEdit ? 'Save Changes' : 'Add Product', onPressed: _save),
+            DbPrimaryButton(
+              label: isEdit ? 'Save Changes' : 'Add Product',
+              onPressed: _save,
+            ),
           ],
         ),
       ),
@@ -116,13 +120,15 @@ class _AddProductScreenState extends State<AddProductScreen> {
         pricePerUnit: price,
       );
     } else {
-      await tariff.updateProduct(Product(
-        id: widget.productId!,
-        tariffVersionId: widget.versionId,
-        name: _name.text.trim(),
-        unit: _unit.text.trim(),
-        pricePerUnit: price,
-      ));
+      await tariff.updateProduct(
+        Product(
+          id: widget.productId!,
+          tariffVersionId: widget.versionId,
+          name: _name.text.trim(),
+          unit: _unit.text.trim(),
+          pricePerUnit: price,
+        ),
+      );
     }
     if (!mounted) return;
     Navigator.of(context).pop();

@@ -37,10 +37,10 @@ class DbLocalizations {
     'Search for a product...': 'Shakisha igicuruzwa...',
     'No customers yet': 'Nta bakiriya barimo',
     'No customers found': 'Nta bakiriya babonetse',
-    'Add your first customer to get started.': 'Ongeraho umukiriya wa mbere kugira ngo utangire.',
+    'Add your first customer to get started.':
+        'Ongeraho umukiriya wa mbere kugira ngo utangire.',
     'Welcome to DBM': 'Murakaza neza muri DBM',
-    'Your professional debt management system.\nStart by adding your first customer.':
-        'Porogaramu igufasha gucunga amadeni.\nTangirira ku kongeramo umukiriya wa mbere.',
+    'Your professional debt management system.\nStart by adding your first customer.': 'Porogaramu igufasha gucunga amadeni.\nTangirira ku kongeramo umukiriya wa mbere.',
     'Add Your First Customer': 'Ongeraho umukiriya wa mbere',
     'Across {count} customers': 'Ku bakiriya {count}',
     'All time': 'Kuva yatangira',
@@ -123,9 +123,12 @@ class DbLocalizations {
     'Number of bottles': 'Umubare w\'amacupa',
     'No outstanding bottles': 'Nta macupa asigaye',
     'Show all customers': 'Erekana abakiriya bose',
-    'Includes customers with no bottles due': 'Harimo n\'abakiriya badafite amacupa asigaye',
-    'Customers with bottles due will appear here.': 'Abakiriya bafite amacupa asigaye bazagaragara hano.',
-    'Add a customer first, or change your search.': 'Banza wongeremo umukiriya cyangwa uhindure ibyo washakishije.',
+    'Includes customers with no bottles due':
+        'Harimo n\'abakiriya badafite amacupa asigaye',
+    'Customers with bottles due will appear here.':
+        'Abakiriya bafite amacupa asigaye bazagaragara hano.',
+    'Add a customer first, or change your search.':
+        'Banza wongeremo umukiriya cyangwa uhindure ibyo washakishije.',
     'No bottle activity': 'Nta bikorwa by\'amacupa',
     'No bottle activity yet': 'Nta bikorwa by\'amacupa birimo',
     'Loading bottle records...': 'Turimo gufungura amakuru y\'amacupa...',
@@ -142,11 +145,11 @@ class DbLocalizations {
     'Add a short note': 'Ongeraho ibisobanuro bigufi',
     'Confirm Return': 'Emeza ko amacupa yagaruwe',
     'Confirm Bottles Given': 'Emeza amacupa yatanzwe',
-    'Record bottles returned by a customer.': 'Andika amacupa umukiriya yagaruye.',
+    'Record bottles returned by a customer.':
+        'Andika amacupa umukiriya yagaruye.',
     'Record the bottle classes and quantities given to a customer.':
         'Andika ubwoko n\'umubare w\'amacupa uhawe umukiriya.',
-    'This customer could not be found. Return to the bottle list and select an active customer.':
-        'Uyu mukiriya ntiyabonetse. Subira ku rutonde rw\'amacupa uhitemo umukiriya ukora.',
+    'This customer could not be found. Return to the bottle list and select an active customer.': 'Uyu mukiriya ntiyabonetse. Subira ku rutonde rw\'amacupa uhitemo umukiriya ukora.',
     'Preparing bottle movement...': 'Turimo gutegura igikorwa cy\'amacupa...',
     'Archived Records': 'Ibyabitswe',
     'Debts': 'Amadeni',
@@ -172,8 +175,7 @@ class DbLocalizations {
         'Fungura DBM, urebe ahabanza kandi usobanukirwe n\'incamake.',
     'Add, edit, view, and manage customer records.':
         'Ongeraho, hindura, urebe kandi ucunge amakuru y\'abakiriya.',
-    'Create and manage product or service tariffs.':
-        'Kora kandi ucunge urutonde rw\'ibiciro by\'ibicuruzwa cyangwa serivisi.',
+    'Create and manage product or service tariffs.': 'Kora kandi ucunge urutonde rw\'ibiciro by\'ibicuruzwa cyangwa serivisi.',
     'Select a customer, add products, quantities, and save.':
         'Hitamo umukiriya, wongeremo ibicuruzwa n\'ingano, hanyuma ubike.',
     'Record payments and understand balances.':
@@ -201,9 +203,11 @@ class DbLocalizations {
     'New Remaining Balance:': 'Amafaranga asigaye:',
     'Debt History': 'Amateka y\'amadeni',
     'No debts recorded': 'Nta madeni yanditswe',
-    'Debt transactions will appear here.': 'Amadeni yanditswe azagaragara hano.',
+    'Debt transactions will appear here.':
+        'Amadeni yanditswe azagaragara hano.',
     'No payments yet': 'Nta bwishyu burimo',
-    'Payment records will appear here.': 'Ubwishyu bwanditswe buzagaragara hano.',
+    'Payment records will appear here.':
+        'Ubwishyu bwanditswe buzagaragara hano.',
     'Add Debt': 'Ongeraho ideni',
     'Payment': 'Ubwishyu',
     'Statement PDF': 'Raporo ya PDF',
