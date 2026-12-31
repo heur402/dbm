@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart';
+
 import '../../constants/app_colors.dart';
 import '../../models/customer.dart';
 import '../../providers/customer_provider.dart';
@@ -36,7 +37,9 @@ class _AddCustomerScreenState extends State<AddCustomerScreen> {
   }
 
   Future<void> _loadExisting() async {
-    final c = await context.read<CustomerProvider>().getById(widget.customerId!);
+    final c = await context.read<CustomerProvider>().getById(
+      widget.customerId!,
+    );
     if (c != null && mounted) {
       setState(() {
         _existing = c;
@@ -63,13 +66,19 @@ class _AddCustomerScreenState extends State<AddCustomerScreen> {
     try {
       final provider = context.read<CustomerProvider>();
       if (_isEdit && _existing != null) {
-        await provider.updateCustomer(_existing!.copyWith(
-          name: _nameCtrl.text.trim(),
-          phone: _phoneCtrl.text.trim(),
-          address: _addressCtrl.text.trim().isEmpty ? null : _addressCtrl.text.trim(),
-          notes: _notesCtrl.text.trim().isEmpty ? null : _notesCtrl.text.trim(),
-          updatedAt: DateTime.now(),
-        ));
+        await provider.updateCustomer(
+          _existing!.copyWith(
+            name: _nameCtrl.text.trim(),
+            phone: _phoneCtrl.text.trim(),
+            address: _addressCtrl.text.trim().isEmpty
+                ? null
+                : _addressCtrl.text.trim(),
+            notes: _notesCtrl.text.trim().isEmpty
+                ? null
+                : _notesCtrl.text.trim(),
+            updatedAt: DateTime.now(),
+          ),
+        );
         if (mounted) {
           ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(
@@ -83,7 +92,9 @@ class _AddCustomerScreenState extends State<AddCustomerScreen> {
         final customer = await provider.addCustomer(
           name: _nameCtrl.text.trim(),
           phone: _phoneCtrl.text.trim(),
-          address: _addressCtrl.text.trim().isEmpty ? null : _addressCtrl.text.trim(),
+          address: _addressCtrl.text.trim().isEmpty
+              ? null
+              : _addressCtrl.text.trim(),
           notes: _notesCtrl.text.trim().isEmpty ? null : _notesCtrl.text.trim(),
         );
         if (mounted) {
@@ -99,7 +110,10 @@ class _AddCustomerScreenState extends State<AddCustomerScreen> {
     } catch (e) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Error: $e'), backgroundColor: AppColors.danger),
+          SnackBar(
+            content: Text('Error: $e'),
+            backgroundColor: AppColors.danger,
+          ),
         );
       }
     } finally {
@@ -112,8 +126,10 @@ class _AddCustomerScreenState extends State<AddCustomerScreen> {
     return Scaffold(
       backgroundColor: AppColors.background,
       appBar: AppBar(
-        title: Text(context.tr(_isEdit ? 'Edit Customer' : 'Add Customer'),
-            style: GoogleFonts.inter(fontWeight: FontWeight.bold)),
+        title: Text(
+          context.tr(_isEdit ? 'Edit Customer' : 'Add Customer'),
+          style: GoogleFonts.inter(fontWeight: FontWeight.bold),
+        ),
       ),
       body: Form(
         key: _formKey,
@@ -125,7 +141,9 @@ class _AddCustomerScreenState extends State<AddCustomerScreen> {
               hint: 'Enter customer full name',
               controller: _nameCtrl,
               textInputAction: TextInputAction.next,
-              validator: (v) => (v == null || v.trim().isEmpty) ? context.tr('Name is required') : null,
+              validator: (v) => (v == null || v.trim().isEmpty)
+                  ? context.tr('Name is required')
+                  : null,
             ),
             const SizedBox(height: 16),
             DbTextField(
@@ -134,7 +152,9 @@ class _AddCustomerScreenState extends State<AddCustomerScreen> {
               controller: _phoneCtrl,
               keyboardType: TextInputType.phone,
               textInputAction: TextInputAction.next,
-              validator: (v) => (v == null || v.trim().isEmpty) ? context.tr('Phone number is required') : null,
+              validator: (v) => (v == null || v.trim().isEmpty)
+                  ? context.tr('Phone number is required')
+                  : null,
             ),
             const SizedBox(height: 16),
             DbTextField(

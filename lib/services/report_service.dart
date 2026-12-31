@@ -9,9 +9,17 @@ import '../models/debt_transaction.dart';
 import '../models/payment.dart';
 import '../models/bottle_transaction.dart';
 import '../utils/formatters.dart';
+import '../utils/localizations.dart';
 import '../models/tariff.dart';
 
 class ReportService {
+  ReportService({this.language = 'en'});
+
+  final String language;
+
+  String _t(String value) =>
+      DbLocalizations.translate(value, language: language);
+
   Future<pw.MemoryImage> _loadLogo() async {
     final image = await rootBundle.load('assets/branding/dbm_logo.png');
     return pw.MemoryImage(
@@ -24,7 +32,7 @@ class ReportService {
     required Uint8List bytes,
   }) async {
     final uri = await FilePicker.saveFile(
-      dialogTitle: 'Save DBM PDF',
+      dialogTitle: _t('Save DBM PDF'),
       fileName: fileName,
       mimeType: 'application/pdf',
       bytes: bytes,
@@ -56,14 +64,14 @@ class ReportService {
                   ),
                 ),
                 pw.Text(
-                  title,
+                  _t(title),
                   style: pw.TextStyle(
                     fontSize: 16,
                     fontWeight: pw.FontWeight.bold,
                   ),
                 ),
                 pw.Text(
-                  'Generated: ${Formatters.dateTime(DateTime.now())}',
+                  '${_t('Generated')}: ${Formatters.dateTime(DateTime.now())}',
                   style: const pw.TextStyle(
                     fontSize: 9,
                     color: PdfColors.grey700,
@@ -79,8 +87,8 @@ class ReportService {
   );
 
   pw.Widget _table(List<List<String>> rows) => pw.Table.fromTextArray(
-    headers: rows.first,
-    data: rows.skip(1).toList(),
+    headers: rows.first.map(_t).toList(),
+    data: rows.skip(1).map((row) => row.map(_t).toList()).toList(),
     headerStyle: pw.TextStyle(
       fontWeight: pw.FontWeight.bold,
       color: PdfColors.white,
@@ -547,7 +555,7 @@ class ReportService {
     margin: const pw.EdgeInsets.only(bottom: 6),
     child: pw.Row(
       mainAxisAlignment: pw.MainAxisAlignment.spaceBetween,
-      children: [pw.Text(label), pw.Text(Formatters.amount(amount))],
+      children: [pw.Text(_t(label)), pw.Text(Formatters.amount(amount))],
     ),
   );
 }

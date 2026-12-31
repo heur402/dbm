@@ -67,15 +67,16 @@ class _CustomerAccountScreenState extends State<CustomerAccountScreen>
     if (_customer == null) return;
     final now = DateTime.now();
     final from = DateTime(now.year, now.month - 1, now.day);
-    await ReportService().previewCustomerStatement(
-      businessName: context.read<SettingsProvider>().businessName,
-      customer: _customer!,
-      from: from,
-      to: now,
-      debts: _debts,
-      payments: _payments,
-      openingBalance: _balance - (_totalDebt - _totalPaid),
-    );
+    await ReportService(language: context.read<SettingsProvider>().language)
+        .previewCustomerStatement(
+          businessName: context.read<SettingsProvider>().businessName,
+          customer: _customer!,
+          from: from,
+          to: now,
+          debts: _debts,
+          payments: _payments,
+          openingBalance: _balance - (_totalDebt - _totalPaid),
+        );
   }
 
   Future<void> _saveStatement() async {
@@ -83,15 +84,18 @@ class _CustomerAccountScreenState extends State<CustomerAccountScreen>
     try {
       final now = DateTime.now();
       final from = DateTime(now.year, now.month - 1, now.day);
-      final bytes = await ReportService().buildCustomerStatement(
-        businessName: context.read<SettingsProvider>().businessName,
-        customer: _customer!,
-        from: from,
-        to: now,
-        debts: _debts,
-        payments: _payments,
-        openingBalance: _balance - (_totalDebt - _totalPaid),
-      );
+      final bytes =
+          await ReportService(
+            language: context.read<SettingsProvider>().language,
+          ).buildCustomerStatement(
+            businessName: context.read<SettingsProvider>().businessName,
+            customer: _customer!,
+            from: from,
+            to: now,
+            debts: _debts,
+            payments: _payments,
+            openingBalance: _balance - (_totalDebt - _totalPaid),
+          );
       final path = await ReportService().savePdf(
         fileName:
             'DBM_statement_${_customer!.name.replaceAll(RegExp(r'[^A-Za-z0-9]'), '_')}.pdf',

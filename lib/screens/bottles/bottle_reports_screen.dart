@@ -29,7 +29,8 @@ class _BottleReportsScreenState extends State<BottleReportsScreen> {
   String? _customerId;
   DateTime _customFrom = DateTime.now().subtract(const Duration(days: 30));
   DateTime _customTo = DateTime.now();
-  final ReportService _reports = ReportService();
+  ReportService get _reports =>
+      ReportService(language: context.read<SettingsProvider>().language);
 
   @override
   void initState() {

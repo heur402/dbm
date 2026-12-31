@@ -228,11 +228,12 @@ class _TariffsScreenState extends State<TariffsScreen> {
     final active = tariff.activeVersion;
     if (active == null) return;
     try {
-      await ReportService().previewTariff(
-        businessName: context.read<SettingsProvider>().businessName,
-        version: active,
-        products: tariff.getProducts(active.id),
-      );
+      await ReportService(language: context.read<SettingsProvider>().language)
+          .previewTariff(
+            businessName: context.read<SettingsProvider>().businessName,
+            version: active,
+            products: tariff.getProducts(active.id),
+          );
     } catch (error) {
       if (!context.mounted) return;
       ScaffoldMessenger.of(
@@ -246,11 +247,14 @@ class _TariffsScreenState extends State<TariffsScreen> {
     final active = tariff.activeVersion;
     if (active == null) return;
     try {
-      final bytes = await ReportService().buildTariff(
-        businessName: context.read<SettingsProvider>().businessName,
-        version: active,
-        products: tariff.getProducts(active.id),
-      );
+      final bytes =
+          await ReportService(
+            language: context.read<SettingsProvider>().language,
+          ).buildTariff(
+            businessName: context.read<SettingsProvider>().businessName,
+            version: active,
+            products: tariff.getProducts(active.id),
+          );
       final path = await ReportService().savePdf(
         fileName: 'DBM_tariff_v${active.versionNumber}.pdf',
         bytes: bytes,

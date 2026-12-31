@@ -27,7 +27,8 @@ class _ReportsScreenState extends State<ReportsScreen> {
   DateTime _from = DateTime.now().subtract(const Duration(days: 30));
   DateTime _to = DateTime.now();
   String? _selectedCustomerId;
-  final _reportService = ReportService();
+  ReportService get _reportService =>
+      ReportService(language: context.read<SettingsProvider>().language);
 
   @override
   Widget build(BuildContext context) {
