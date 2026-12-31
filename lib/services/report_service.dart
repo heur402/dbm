@@ -7,6 +7,7 @@ import 'package:flutter/services.dart';
 import '../models/customer.dart';
 import '../models/debt_transaction.dart';
 import '../models/payment.dart';
+import '../models/bottle_transaction.dart';
 import '../utils/formatters.dart';
 import '../models/tariff.dart';
 
@@ -457,6 +458,72 @@ class ReportService {
           _statRow('Total debt', debtTotal),
           _statRow('Total paid', paidTotal),
           _statRow('Remaining balance', openingBalance + debtTotal - paidTotal),
+        ],
+        footer: (context) => pw.Align(
+          alignment: pw.Alignment.centerRight,
+          child: pw.Text(
+            'Page ${context.pageNumber} of ${context.pagesCount}',
+            style: const pw.TextStyle(fontSize: 9, color: PdfColors.grey700),
+          ),
+        ),
+      ),
+    );
+    return pdf.save();
+  }
+
+  Future<Uint8List> buildBottleReport({
+    required String businessName,
+    required String title,
+    required String period,
+    required List<List<String>> summaryRows,
+    required List<BottleTransaction> transactions,
+    required Map<String, String> customerNames,
+  }) async {
+    final logo = await _loadLogo();
+    final pdf = pw.Document();
+    final movementRows = <List<String>>[
+      ['Type', 'Customer', 'Classification', 'Qty', 'Date', 'Details'],
+    ];
+    for (final transaction in transactions) {
+      for (final item in transaction.items) {
+        movementRows.add([
+          transaction.type.label,
+          customerNames[transaction.customerId] ?? 'Customer',
+          item.bottleClass.label,
+          '${item.quantity}',
+          Formatters.dateTime(transaction.transactionDate),
+          transaction.notes ?? '',
+        ]);
+      }
+    }
+
+    pdf.addPage(
+      pw.MultiPage(
+        pageFormat: PdfPageFormat.a4,
+        margin: const pw.EdgeInsets.all(32),
+        build: (_) => [
+          _brandHeader(businessName, title, logo),
+          pw.Text(
+            'Reporting period: $period',
+            style: pw.TextStyle(fontWeight: pw.FontWeight.bold),
+          ),
+          pw.SizedBox(height: 14),
+          pw.Text(
+            'Bottle summary',
+            style: pw.TextStyle(fontWeight: pw.FontWeight.bold),
+          ),
+          pw.SizedBox(height: 6),
+          _table(summaryRows),
+          pw.SizedBox(height: 16),
+          pw.Text(
+            'Bottle transaction history',
+            style: pw.TextStyle(fontWeight: pw.FontWeight.bold),
+          ),
+          pw.SizedBox(height: 6),
+          if (transactions.isEmpty)
+            pw.Text('No bottle transactions in this reporting period.')
+          else
+            _table(movementRows),
         ],
         footer: (context) => pw.Align(
           alignment: pw.Alignment.centerRight,

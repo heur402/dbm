@@ -4,6 +4,7 @@ import 'package:printing/printing.dart';
 
 import '../../constants/app_colors.dart';
 import '../../models/bottle_transaction.dart';
+import '../../models/customer.dart';
 import '../../providers/bottle_provider.dart';
 import '../../providers/customer_provider.dart';
 import '../../providers/settings_provider.dart';
@@ -211,7 +212,7 @@ class _BottleReportsScreenState extends State<BottleReportsScreen> {
 
   Widget _classSummaryCard({
     required BottleClass bottleClass,
-    required List<dynamic> customers,
+    required List<Customer> customers,
     required Map<String, BottleCustomerSummary> summaries,
     required List<BottleTransaction> periodTransactions,
     required String? customerFilter,
@@ -374,7 +375,7 @@ class _BottleReportsScreenState extends State<BottleReportsScreen> {
     DateTime to,
     List<BottleTransaction> transactions,
     Map<String, String> customerNames,
-    List<dynamic> customers,
+    List<Customer> customers,
     Map<String, BottleCustomerSummary> summaries,
   ) async {
     try {
@@ -397,7 +398,7 @@ class _BottleReportsScreenState extends State<BottleReportsScreen> {
     DateTime to,
     List<BottleTransaction> transactions,
     Map<String, String> customerNames,
-    List<dynamic> customers,
+    List<Customer> customers,
     Map<String, BottleCustomerSummary> summaries,
   ) async {
     try {
@@ -432,7 +433,7 @@ class _BottleReportsScreenState extends State<BottleReportsScreen> {
     DateTime to,
     List<BottleTransaction> transactions,
     Map<String, String> customerNames,
-    List<dynamic> customers,
+    List<Customer> customers,
     Map<String, BottleCustomerSummary> summaries,
   ) {
     final selectedClasses = _classification == null
