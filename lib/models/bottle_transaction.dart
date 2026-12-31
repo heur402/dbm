@@ -76,6 +76,39 @@ class BottleCustomerSummary {
     this.latestTransaction,
   });
 
+  factory BottleCustomerSummary.fromTransactions({
+    required String customerId,
+    required Iterable<BottleTransaction> transactions,
+  }) {
+    final totals = {
+      for (final bottleClass in BottleClass.values) bottleClass: [0, 0],
+    };
+    DateTime? latest;
+    for (final transaction in transactions) {
+      if (transaction.customerId != customerId) continue;
+      if (latest == null || transaction.transactionDate.isAfter(latest)) {
+        latest = transaction.transactionDate;
+      }
+      for (final item in transaction.items) {
+        final totalsForClass = totals[item.bottleClass]!;
+        totalsForClass[transaction.type == BottleMovementType.given ? 0 : 1] +=
+            item.quantity;
+      }
+    }
+
+    return BottleCustomerSummary(
+      customerId: customerId,
+      balances: Map.unmodifiable({
+        for (final bottleClass in BottleClass.values)
+          bottleClass: BottleClassBalance(
+            given: totals[bottleClass]![0],
+            returned: totals[bottleClass]![1],
+          ),
+      }),
+      latestTransaction: latest,
+    );
+  }
+
   int get given =>
       balances.values.fold(0, (total, balance) => total + balance.given);
   int get returned =>

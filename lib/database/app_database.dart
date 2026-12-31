@@ -146,6 +146,14 @@ class AppDatabase {
         FOREIGN KEY (transaction_id) REFERENCES bottle_transactions(id)
       )
     ''');
+    await db.execute('''
+      CREATE INDEX IF NOT EXISTS idx_bottle_transactions_customer_date
+      ON bottle_transactions(customer_id, transaction_date)
+    ''');
+    await db.execute('''
+      CREATE INDEX IF NOT EXISTS idx_bottle_items_transaction_class
+      ON bottle_transaction_items(transaction_id, bottle_class)
+    ''');
   }
 
   Future<void> close() async {
