@@ -26,7 +26,14 @@ class AppDatabase {
 
   Future<Database> _initDb() async {
     final path = join(await getDatabasesPath(), 'dbm.db');
-    return openDatabase(path, version: 1, onCreate: _onCreate);
+    return openDatabase(
+      path,
+      version: 2,
+      onCreate: _onCreate,
+      onUpgrade: (db, oldVersion, newVersion) async {
+        if (oldVersion < 2) await _createBottleTables(db);
+      },
+    );
   }
 
   Future<void> _onCreate(Database db, int version) async {
@@ -115,6 +122,30 @@ class AppDatabase {
       'is_active': 1,
       'created_at': DateTime.now().toIso8601String(),
     });
+    await _createBottleTables(db);
+  }
+
+  Future<void> _createBottleTables(DatabaseExecutor db) async {
+    await db.execute('''
+      CREATE TABLE bottle_transactions (
+        id TEXT PRIMARY KEY,
+        customer_id TEXT NOT NULL,
+        movement_type TEXT NOT NULL CHECK (movement_type IN ('given', 'returned')),
+        transaction_date TEXT NOT NULL,
+        created_at TEXT NOT NULL,
+        notes TEXT,
+        FOREIGN KEY (customer_id) REFERENCES customers(id)
+      )
+    ''');
+    await db.execute('''
+      CREATE TABLE bottle_transaction_items (
+        id TEXT PRIMARY KEY,
+        transaction_id TEXT NOT NULL,
+        bottle_class TEXT NOT NULL CHECK (bottle_class IN ('bralirwa', 'skol', 'unclassified')),
+        quantity INTEGER NOT NULL CHECK (quantity > 0),
+        FOREIGN KEY (transaction_id) REFERENCES bottle_transactions(id)
+      )
+    ''');
   }
 
   Future<void> close() async {

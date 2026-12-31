@@ -6,6 +6,7 @@ import 'package:provider/provider.dart';
 
 import 'constants/app_theme.dart';
 import 'providers/customer_provider.dart';
+import 'providers/bottle_provider.dart';
 import 'providers/settings_provider.dart';
 import 'providers/tariff_provider.dart';
 import 'providers/transaction_provider.dart';
@@ -31,6 +32,7 @@ class MyApp extends StatelessWidget {
         ChangeNotifierProvider(create: (_) => CustomerProvider()),
         ChangeNotifierProvider(create: (_) => TariffProvider()),
         ChangeNotifierProvider(create: (_) => TransactionProvider()),
+        ChangeNotifierProvider(create: (_) => BottleProvider()),
       ],
       child: MaterialApp.router(
         title: 'DBM',

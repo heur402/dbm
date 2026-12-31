@@ -12,6 +12,10 @@ import '../screens/customers/add_debt_screen.dart';
 import '../screens/customers/record_payment_screen.dart';
 import '../screens/more/support_screen.dart';
 import '../screens/more/archived_records_screen.dart';
+import '../screens/bottles/bottle_tracker_screen.dart';
+import '../screens/bottles/bottle_customer_screen.dart';
+import '../screens/bottles/bottle_movement_screen.dart';
+import '../screens/bottles/bottle_reports_screen.dart';
 
 class AppRoutes {
   static const home = '/';
@@ -29,6 +33,10 @@ class AppRoutes {
   static const archivedRecords = '/more/archived';
   static const support = '/more/support';
   static const supportTopic = '/more/support/topic';
+  static const bottles = '/bottles';
+  static const bottleCustomer = '/bottles/customer/:id';
+  static const bottleMovement = '/bottles/movement';
+  static const bottleReports = '/bottles/reports';
 }
 
 final appRouter = GoRouter(
@@ -42,6 +50,8 @@ final appRouter = GoRouter(
         GoRoute(path: AppRoutes.tariffs, builder: (c, s) => const TariffsScreen()),
         GoRoute(path: AppRoutes.reports, builder: (c, s) => const ReportsScreen()),
         GoRoute(path: AppRoutes.more, builder: (c, s) => const MoreScreen()),
+        GoRoute(path: AppRoutes.bottles, builder: (c, s) => const BottleTrackerScreen()),
+        GoRoute(path: AppRoutes.bottleReports, builder: (c, s) => const BottleReportsScreen()),
         GoRoute(
           path: AppRoutes.archivedRecords,
           builder: (c, s) => const ArchivedRecordsScreen(),
@@ -54,6 +64,19 @@ final appRouter = GoRouter(
           path: AppRoutes.supportTopic,
           builder: (c, s) => SupportTopicScreen(
             title: Uri.decodeComponent(s.uri.queryParameters['title'] ?? 'Help'),
+          ),
+          GoRoute(
+            path: AppRoutes.bottleCustomer,
+            builder: (c, s) => BottleCustomerScreen(customerId: s.pathParameters['id']!),
+          ),
+          GoRoute(
+            path: AppRoutes.bottleMovement,
+            builder: (c, s) => BottleMovementScreen(
+              customerId: s.uri.queryParameters['customerId'],
+              type: s.uri.queryParameters['type'] == 'returned'
+                  ? BottleMovementType.returned
+                  : BottleMovementType.given,
+            ),
           ),
         ),
       ],
@@ -105,7 +128,7 @@ class _MainShellState extends State<MainShell> {
     AppRoutes.customers,
     AppRoutes.tariffs,
     AppRoutes.reports,
-    AppRoutes.more,
+    AppRoutes.bottles,
   ];
 
   @override
@@ -147,7 +170,7 @@ class _MainShellState extends State<MainShell> {
                 BottomNavigationBarItem(icon: Icon(Icons.people_outline), activeIcon: Icon(Icons.people), label: 'Customers'),
                 BottomNavigationBarItem(icon: Icon(Icons.local_offer_outlined), activeIcon: Icon(Icons.local_offer), label: 'Tariffs'),
                 BottomNavigationBarItem(icon: Icon(Icons.bar_chart_outlined), activeIcon: Icon(Icons.bar_chart), label: 'Reports'),
-                BottomNavigationBarItem(icon: Icon(Icons.grid_view_outlined), activeIcon: Icon(Icons.grid_view), label: 'More'),
+                BottomNavigationBarItem(icon: Icon(Icons.liquor_outlined), activeIcon: Icon(Icons.liquor), label: 'Bottles'),
               ],
             ),
           ),
