@@ -103,8 +103,13 @@ class _AddDebtScreenState extends State<AddDebtScreen> {
     final confirm = await DbConfirmDialog.show(
       context,
       title: 'Save Debt',
-      message:
-          'Record debt of ${Formatters.amount(_total)} for ${_selectedCustomer!.name}?',
+      message: context.trCurrent(
+        'Record debt of {amount} for {name}?',
+        arguments: {
+          'amount': Formatters.amount(_total),
+          'name': _selectedCustomer!.name,
+        },
+      ),
       confirmLabel: 'Save Debt',
     );
     if (!confirm) return;

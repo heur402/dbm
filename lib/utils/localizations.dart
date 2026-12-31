@@ -254,4 +254,11 @@ extension DbLocalizationContext on BuildContext {
         language: watch<SettingsProvider>().language,
         arguments: arguments,
       );
+
+  String trCurrent(String value, {Map<String, Object?> arguments = const {}}) =>
+      DbLocalizations.translate(
+        value,
+        language: read<SettingsProvider>().language,
+        arguments: arguments,
+      );
 }

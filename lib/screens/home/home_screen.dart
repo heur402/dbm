@@ -447,7 +447,10 @@ class _RecentActivity extends StatelessWidget {
         (d) => _Activity(
           icon: Icons.add_card_outlined,
           color: AppColors.danger,
-          title: 'Debt recorded for ${_customerName(d.customerId)}',
+          title: context.tr(
+            'Debt recorded for {name}',
+            arguments: {'name': _customerName(d.customerId)},
+          ),
           amount: d.totalAmount,
           date: d.createdAt,
           isDebt: true,
@@ -457,7 +460,10 @@ class _RecentActivity extends StatelessWidget {
         (p) => _Activity(
           icon: Icons.payments_outlined,
           color: AppColors.success,
-          title: 'Payment from ${_customerName(p.customerId)}',
+          title: context.tr(
+            'Payment from {name}',
+            arguments: {'name': _customerName(p.customerId)},
+          ),
           amount: p.amount,
           date: p.createdAt,
           isDebt: false,

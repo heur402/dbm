@@ -104,7 +104,7 @@ class _BottleMovementScreenState extends State<BottleMovementScreen> {
                 if (widget.customerId != null &&
                     !_loadingCustomer &&
                     _customer == null)
-                  const Padding(
+                  Padding(
                     padding: EdgeInsets.only(top: 8),
                     child: Text(
                       context.tr(
@@ -213,7 +213,7 @@ class _BottleMovementScreenState extends State<BottleMovementScreen> {
               Expanded(
                 child: DropdownButtonFormField<BottleClass>(
                   initialValue: entry.bottleClass,
-                  decoration: const InputDecoration(
+                  decoration: InputDecoration(
                     labelText: context.tr('Bottle class'),
                     isDense: true,
                   ),
@@ -409,7 +409,7 @@ class _BottleMovementScreenState extends State<BottleMovementScreen> {
     });
     final confirmed = await DbConfirmDialog.show(
       context,
-      title: context.tr(
+      title: context.trCurrent(
         _isReturn ? 'Confirm bottle return' : 'Confirm bottles given',
       ),
       message: '${_customer!.name}\n\n$description',
@@ -450,7 +450,7 @@ class _BottleMovementScreenState extends State<BottleMovementScreen> {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text(
-            context.tr(
+            context.trCurrent(
               _isReturn ? 'Bottle return recorded.' : 'Bottles given recorded.',
             ),
           ),

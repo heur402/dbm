@@ -148,7 +148,7 @@ class _BottleReportsScreenState extends State<BottleReportsScreen> {
                     labelText: context.tr('Bottle class'),
                   ),
                   items: [
-                    const DropdownMenuItem<BottleClass?>(
+                    DropdownMenuItem<BottleClass?>(
                       value: null,
                       child: Text(context.tr('All classifications')),
                     ),
@@ -171,7 +171,7 @@ class _BottleReportsScreenState extends State<BottleReportsScreen> {
                     labelText: context.tr('Customer'),
                   ),
                   items: [
-                    const DropdownMenuItem<String?>(
+                    DropdownMenuItem<String?>(
                       value: null,
                       child: Text(context.tr('All customers')),
                     ),

@@ -126,7 +126,7 @@ class _BottleTrackerScreenState extends State<BottleTrackerScreen> {
                             isDense: true,
                           ),
                           items: [
-                            const DropdownMenuItem<BottleClass?>(
+                            DropdownMenuItem<BottleClass?>(
                               value: null,
                               child: Text(context.tr('All classes')),
                             ),

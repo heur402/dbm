@@ -84,8 +84,13 @@ class _RecordPaymentScreenState extends State<RecordPaymentScreen> {
     final confirm = await DbConfirmDialog.show(
       context,
       title: 'Record Payment',
-      message:
-          'Record payment of ${Formatters.amount(_enteredAmount)} from ${_customer!.name}?',
+      message: context.trCurrent(
+        'Record payment of {amount} from {name}?',
+        arguments: {
+          'amount': Formatters.amount(_enteredAmount),
+          'name': _customer!.name,
+        },
+      ),
       confirmLabel: 'Record Payment',
     );
     if (!confirm) return;

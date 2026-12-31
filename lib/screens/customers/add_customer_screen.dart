@@ -82,7 +82,7 @@ class _AddCustomerScreenState extends State<AddCustomerScreen> {
         if (mounted) {
           ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(
-              content: Text(context.tr('Customer updated successfully')),
+              content: Text(context.trCurrent('Customer updated successfully')),
               backgroundColor: AppColors.success,
             ),
           );
@@ -100,7 +100,7 @@ class _AddCustomerScreenState extends State<AddCustomerScreen> {
         if (mounted) {
           ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(
-              content: Text(context.tr('Customer added successfully')),
+              content: Text(context.trCurrent('Customer added successfully')),
               backgroundColor: AppColors.success,
             ),
           );
@@ -142,7 +142,7 @@ class _AddCustomerScreenState extends State<AddCustomerScreen> {
               controller: _nameCtrl,
               textInputAction: TextInputAction.next,
               validator: (v) => (v == null || v.trim().isEmpty)
-                  ? context.tr('Name is required')
+                  ? context.trCurrent('Name is required')
                   : null,
             ),
             const SizedBox(height: 16),
@@ -153,7 +153,7 @@ class _AddCustomerScreenState extends State<AddCustomerScreen> {
               keyboardType: TextInputType.phone,
               textInputAction: TextInputAction.next,
               validator: (v) => (v == null || v.trim().isEmpty)
-                  ? context.tr('Phone number is required')
+                  ? context.trCurrent('Phone number is required')
                   : null,
             ),
             const SizedBox(height: 16),

@@ -105,7 +105,7 @@ class _CustomerAccountScreenState extends State<CustomerAccountScreen>
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text(
-            context.tr(
+            context.trCurrent(
               path == null
                   ? 'PDF save was cancelled'
                   : 'Statement PDF saved successfully',
@@ -117,7 +117,7 @@ class _CustomerAccountScreenState extends State<CustomerAccountScreen>
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text('${context.tr('Could not save statement')}: $error'),
+          content: Text('${context.trCurrent('Could not save statement')}: $error'),
         ),
       );
     }

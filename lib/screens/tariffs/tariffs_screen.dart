@@ -181,7 +181,7 @@ class _TariffsScreenState extends State<TariffsScreen> {
                             ),
                             children: [
                               if (tariff.getProducts(version.id).isEmpty)
-                                const ListTile(
+                                ListTile(
                                   title: Text(
                                     context.tr('No products in this version'),
                                   ),
@@ -219,7 +219,7 @@ class _TariffsScreenState extends State<TariffsScreen> {
     await context.read<TariffProvider>().createNewVersion();
     if (!context.mounted) return;
     ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text(context.tr('New tariff version created'))),
+      SnackBar(content: Text(context.trCurrent('New tariff version created'))),
     );
   }
 
