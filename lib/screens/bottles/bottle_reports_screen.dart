@@ -1,3 +1,5 @@
+import 'dart:typed_data';
+
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:printing/printing.dart';
@@ -10,7 +12,6 @@ import '../../providers/customer_provider.dart';
 import '../../providers/settings_provider.dart';
 import '../../services/report_service.dart';
 import '../../utils/formatters.dart';
-import '../../widgets/common/db_misc.dart';
 import '../../widgets/common/db_states.dart';
 
 class BottleReportsScreen extends StatefulWidget {
@@ -68,7 +69,7 @@ class _BottleReportsScreenState extends State<BottleReportsScreen> {
               padding: const EdgeInsets.all(16),
               children: [
                 DropdownButtonFormField<String>(
-                  value: _period,
+                  initialValue: _period,
                   decoration: const InputDecoration(
                     labelText: 'Reporting period',
                   ),
@@ -113,7 +114,7 @@ class _BottleReportsScreenState extends State<BottleReportsScreen> {
                 ],
                 const SizedBox(height: 8),
                 DropdownButtonFormField<BottleClass?>(
-                  value: _classification,
+                  initialValue: _classification,
                   decoration: const InputDecoration(labelText: 'Bottle class'),
                   items: [
                     const DropdownMenuItem<BottleClass?>(
@@ -131,7 +132,11 @@ class _BottleReportsScreenState extends State<BottleReportsScreen> {
                 ),
                 const SizedBox(height: 8),
                 DropdownButtonFormField<String?>(
-                  value: _customerId,
+                  initialValue: customers.any(
+                    (customer) => customer.id == _customerId,
+                  )
+                      ? _customerId
+                      : null,
                   decoration: const InputDecoration(labelText: 'Customer'),
                   items: [
                     const DropdownMenuItem<String?>(

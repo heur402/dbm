@@ -175,7 +175,7 @@ class _BottleMovementScreenState extends State<BottleMovementScreen> {
             children: [
               Expanded(
                 child: DropdownButtonFormField<BottleClass>(
-                  value: entry.bottleClass,
+                  initialValue: entry.bottleClass,
                   decoration: const InputDecoration(
                     labelText: 'Bottle class',
                     isDense: true,

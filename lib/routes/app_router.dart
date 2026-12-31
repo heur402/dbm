@@ -163,7 +163,11 @@ class _MainShellState extends State<MainShell> {
   @override
   Widget build(BuildContext context) {
     final location = GoRouterState.of(context).uri.path;
-    final currentIndex = _routes.indexWhere((route) => location == route);
+    final currentIndex = _routes.indexWhere(
+      (route) =>
+          location == route ||
+          (route != AppRoutes.home && location.startsWith('$route/')),
+    );
     if (currentIndex >= 0 && currentIndex != _currentIndex) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
         if (mounted && _currentIndex != currentIndex) {
