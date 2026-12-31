@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import '../../constants/app_colors.dart';
+import '../../utils/localizations.dart';
 
 class DbTextField extends StatelessWidget {
   final String label;
@@ -53,8 +54,8 @@ class DbTextField extends StatelessWidget {
       focusNode: focusNode,
       textInputAction: textInputAction,
       decoration: InputDecoration(
-        labelText: label,
-        hintText: hint,
+        labelText: context.tr(label),
+        hintText: hint == null ? null : context.tr(hint!),
         suffixIcon: suffix,
         prefixIcon: prefix,
         filled: true,

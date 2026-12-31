@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import '../../constants/app_colors.dart';
+import '../../utils/localizations.dart';
 
 class DbSectionHeaderWidget extends StatelessWidget {
   final String title;
@@ -14,7 +15,7 @@ class DbSectionHeaderWidget extends StatelessWidget {
     return Row(
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
       children: [
-        Text(title,
+        Text(context.tr(title),
             style: GoogleFonts.inter(fontSize: 16, fontWeight: FontWeight.w600, color: AppColors.textPrimary)),
         if (actionLabel != null)
           TextButton(
@@ -25,7 +26,7 @@ class DbSectionHeaderWidget extends StatelessWidget {
               minimumSize: Size.zero,
               tapTargetSize: MaterialTapTargetSize.shrinkWrap,
             ),
-            child: Text(actionLabel!,
+            child: Text(context.tr(actionLabel!),
                 style: GoogleFonts.inter(fontSize: 13, fontWeight: FontWeight.w600, color: AppColors.primary)),
           ),
       ],

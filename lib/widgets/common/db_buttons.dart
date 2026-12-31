@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import '../../constants/app_colors.dart';
+import '../../utils/localizations.dart';
 
 class DbPrimaryButton extends StatelessWidget {
   final String label;
@@ -29,7 +30,7 @@ class DbPrimaryButton extends StatelessWidget {
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   if (icon != null) ...[Icon(icon, size: 18), const SizedBox(width: 8)],
-                  Text(label, style: GoogleFonts.inter(fontSize: 15, fontWeight: FontWeight.w600)),
+                  Text(context.tr(label), style: GoogleFonts.inter(fontSize: 15, fontWeight: FontWeight.w600)),
                 ],
               ),
       ),
@@ -60,7 +61,7 @@ class DbSecondaryButton extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           children: [
             if (icon != null) ...[Icon(icon, size: 18), const SizedBox(width: 8)],
-            Text(label, style: GoogleFonts.inter(fontSize: 15, fontWeight: FontWeight.w600)),
+            Text(context.tr(label), style: GoogleFonts.inter(fontSize: 15, fontWeight: FontWeight.w600)),
           ],
         ),
       ),
@@ -87,7 +88,7 @@ class DbDangerButton extends StatelessWidget {
           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
           elevation: 0,
         ),
-        child: Text(label, style: GoogleFonts.inter(fontSize: 15, fontWeight: FontWeight.w600)),
+        child: Text(context.tr(label), style: GoogleFonts.inter(fontSize: 15, fontWeight: FontWeight.w600)),
       ),
     );
   }

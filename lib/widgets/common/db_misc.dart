@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import '../../constants/app_colors.dart';
+import '../../utils/localizations.dart';
 
 class DbSectionHeader extends StatelessWidget {
   final String title;
@@ -14,7 +15,7 @@ class DbSectionHeader extends StatelessWidget {
     return Row(
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
       children: [
-        Text(title, style: GoogleFonts.inter(fontSize: 16, fontWeight: FontWeight.w600, color: AppColors.textPrimary)),
+        Text(context.tr(title), style: GoogleFonts.inter(fontSize: 16, fontWeight: FontWeight.w600, color: AppColors.textPrimary)),
         if (actionLabel != null)
           TextButton(
             onPressed: onAction,
@@ -24,7 +25,7 @@ class DbSectionHeader extends StatelessWidget {
               minimumSize: Size.zero,
               tapTargetSize: MaterialTapTargetSize.shrinkWrap,
             ),
-            child: Text(actionLabel!, style: GoogleFonts.inter(fontSize: 13, fontWeight: FontWeight.w600)),
+            child: Text(context.tr(actionLabel!), style: GoogleFonts.inter(fontSize: 13, fontWeight: FontWeight.w600)),
           ),
       ],
     );
@@ -98,12 +99,12 @@ class DbConfirmDialog extends StatelessWidget {
   Widget build(BuildContext context) {
     return AlertDialog(
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-      title: Text(title, style: GoogleFonts.inter(fontWeight: FontWeight.w600)),
-      content: Text(message, style: GoogleFonts.inter(fontSize: 14, color: AppColors.textSecondary)),
+      title: Text(context.tr(title), style: GoogleFonts.inter(fontWeight: FontWeight.w600)),
+      content: Text(context.tr(message), style: GoogleFonts.inter(fontSize: 14, color: AppColors.textSecondary)),
       actions: [
         TextButton(
           onPressed: () => Navigator.pop(context, false),
-          child: Text('Cancel', style: GoogleFonts.inter(color: AppColors.textSecondary)),
+          child: Text(context.tr('Cancel'), style: GoogleFonts.inter(color: AppColors.textSecondary)),
         ),
         ElevatedButton(
           onPressed: () => Navigator.pop(context, true),
@@ -113,7 +114,7 @@ class DbConfirmDialog extends StatelessWidget {
             elevation: 0,
             shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
           ),
-          child: Text(confirmLabel, style: GoogleFonts.inter(fontWeight: FontWeight.w600)),
+          child: Text(context.tr(confirmLabel), style: GoogleFonts.inter(fontWeight: FontWeight.w600)),
         ),
       ],
     );
@@ -140,7 +141,7 @@ class DbChip extends StatelessWidget {
           border: Border.all(color: selected ? AppColors.primary : AppColors.divider),
         ),
         child: Text(
-          label,
+          context.tr(label),
           style: GoogleFonts.inter(
             fontSize: 13,
             fontWeight: FontWeight.w500,

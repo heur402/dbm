@@ -17,6 +17,7 @@ import '../../providers/tariff_provider.dart';
 import '../../providers/transaction_provider.dart';
 import '../../widgets/common/db_text_field.dart';
 import '../../routes/app_router.dart';
+import '../../utils/localizations.dart';
 
 class MoreScreen extends StatelessWidget {
   const MoreScreen({super.key});
@@ -26,7 +27,7 @@ class MoreScreen extends StatelessWidget {
     final settings = context.watch<SettingsProvider>();
     return Scaffold(
       backgroundColor: AppColors.background,
-      appBar: AppBar(title: const Text('More')),
+      appBar: AppBar(title: Text(context.tr('More'))),
       body: ListView(
         padding: const EdgeInsets.all(16),
         children: [
@@ -52,12 +53,12 @@ class MoreScreen extends StatelessWidget {
               _SettingsTile(
                 icon: Icons.language_outlined,
                 title: 'Language',
-                value: 'English',
-                onTap: () => _showInfo(
-                  context,
-                  'Language',
-                  'English is the language currently available in DBM.',
+                value: context.tr(
+                  settings.language == SettingsProvider.kinyarwanda
+                      ? 'Kinyarwanda'
+                      : 'English',
                 ),
+                onTap: () => _selectLanguage(context, settings),
               ),
             ],
           ),
@@ -131,6 +132,35 @@ class MoreScreen extends StatelessWidget {
     );
   }
 
+  Future<void> _selectLanguage(
+    BuildContext context,
+    SettingsProvider settings,
+  ) async {
+    final selected = await showDialog<String>(
+      context: context,
+      builder: (dialogContext) => SimpleDialog(
+        title: Text(dialogContext.tr('Select language')),
+        children: [
+          for (final option in const [
+            (SettingsProvider.kinyarwanda, 'Kinyarwanda'),
+            (SettingsProvider.english, 'English'),
+          ])
+            SimpleDialogOption(
+              onPressed: () => Navigator.pop(dialogContext, option.$1),
+              child: Row(
+                children: [
+                  Expanded(child: Text(dialogContext.tr(option.$2))),
+                  if (settings.language == option.$1)
+                    const Icon(Icons.check, color: AppColors.primary),
+                ],
+              ),
+            ),
+        ],
+      ),
+    );
+    if (selected != null) await settings.setLanguage(selected);
+  }
+
   Future<void> _editBusinessName(
     BuildContext context,
     SettingsProvider settings,
@@ -139,17 +169,20 @@ class MoreScreen extends StatelessWidget {
     final result = await showDialog<String>(
       context: context,
       builder: (dialogContext) => AlertDialog(
-        title: const Text('Business name'),
-        content: DbTextField(label: 'Business name', controller: controller),
+        title: Text(dialogContext.tr('Business name')),
+        content: DbTextField(
+          label: dialogContext.tr('Business name'),
+          controller: controller,
+        ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(dialogContext),
-            child: const Text('Cancel'),
+            child: Text(dialogContext.tr('Cancel')),
           ),
           TextButton(
             onPressed: () =>
                 Navigator.pop(dialogContext, controller.text.trim()),
-            child: const Text('Save'),
+            child: Text(dialogContext.tr('Save')),
           ),
         ],
       ),
@@ -175,7 +208,7 @@ class MoreScreen extends StatelessWidget {
     final selected = await showDialog<String>(
       context: context,
       builder: (dialogContext) => SimpleDialog(
-        title: const Text('Date format'),
+        title: Text(dialogContext.tr('Date format')),
         children: [
           for (final option in const {
             'dd MMM yyyy': 'DD MMM YYYY  (30 Dec 2026)',
@@ -201,12 +234,12 @@ class MoreScreen extends StatelessWidget {
       showDialog<void>(
         context: context,
         builder: (dialogContext) => AlertDialog(
-          title: Text(title),
-          content: Text(message),
+          title: Text(dialogContext.tr(title)),
+          content: Text(dialogContext.tr(message)),
           actions: [
             TextButton(
               onPressed: () => Navigator.pop(dialogContext),
-              child: const Text('Close'),
+              child: Text(dialogContext.tr('Close')),
             ),
           ],
         ),
@@ -246,11 +279,11 @@ class MoreScreen extends StatelessWidget {
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(dialogContext, false),
-            child: const Text('Cancel'),
+            child:             Text(dialogContext.tr('Cancel')),
           ),
           TextButton(
             onPressed: () => Navigator.pop(dialogContext, true),
-            child: const Text('Continue'),
+            child:             Text(dialogContext.tr('Continue')),
           ),
         ],
       ),
@@ -275,7 +308,7 @@ class MoreScreen extends StatelessWidget {
       ]);
       if (!context.mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Backup restored successfully')),
+        SnackBar(content: Text(context.tr('Backup restored successfully'))),
       );
     } catch (error) {
       if (!context.mounted) return;
@@ -299,7 +332,7 @@ class _SettingsSection extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            title,
+            context.tr(title),
             style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
           ),
           const SizedBox(height: 8),
@@ -340,9 +373,9 @@ class _SettingsTile extends StatelessWidget {
     return ListTile(
       onTap: onTap,
       leading: Icon(icon, color: AppColors.primary),
-      title: Text(title),
+      title: Text(context.tr(title)),
       subtitle: Text(
-        value,
+        context.tr(value),
         style: const TextStyle(color: AppColors.textSecondary, fontSize: 12),
       ),
       trailing: onTap == null ? null : const Icon(Icons.chevron_right),
