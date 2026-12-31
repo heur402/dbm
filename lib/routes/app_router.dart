@@ -18,6 +18,7 @@ import '../screens/bottles/bottle_customer_screen.dart';
 import '../screens/bottles/bottle_movement_screen.dart';
 import '../screens/bottles/bottle_reports_screen.dart';
 import '../models/bottle_transaction.dart';
+import '../utils/localizations.dart';
 
 class AppRoutes {
   static const home = '/';
@@ -201,31 +202,31 @@ class _MainShellState extends State<MainShell> {
                 fontWeight: FontWeight.w600,
               ),
               unselectedLabelStyle: const TextStyle(fontSize: 11),
-              items: const [
+              items: [
                 BottomNavigationBarItem(
                   icon: Icon(Icons.home_outlined),
                   activeIcon: Icon(Icons.home),
-                  label: 'Home',
+                  label: context.tr('Home'),
                 ),
                 BottomNavigationBarItem(
                   icon: Icon(Icons.people_outline),
                   activeIcon: Icon(Icons.people),
-                  label: 'Customers',
+                  label: context.tr('Customers'),
                 ),
                 BottomNavigationBarItem(
                   icon: Icon(Icons.local_offer_outlined),
                   activeIcon: Icon(Icons.local_offer),
-                  label: 'Tariffs',
+                  label: context.tr('Tariffs'),
                 ),
                 BottomNavigationBarItem(
                   icon: Icon(Icons.bar_chart_outlined),
                   activeIcon: Icon(Icons.bar_chart),
-                  label: 'Reports',
+                  label: context.tr('Reports'),
                 ),
                 BottomNavigationBarItem(
                   icon: Icon(Icons.liquor_outlined),
                   activeIcon: Icon(Icons.liquor),
-                  label: 'Bottles',
+                  label: context.tr('Bottle Tracker'),
                 ),
               ],
             ),

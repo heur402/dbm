@@ -10,6 +10,7 @@ import '../../providers/settings_provider.dart';
 import '../../providers/transaction_provider.dart';
 import '../../routes/app_router.dart';
 import '../../utils/formatters.dart';
+import '../../utils/localizations.dart';
 import '../../widgets/common/db_misc.dart';
 import '../../widgets/common/db_stat_card.dart';
 import '../../widgets/common/db_states.dart';
@@ -78,7 +79,7 @@ class _HomeScreenState extends State<HomeScreen> {
           ),
           IconButton(
             icon: const Icon(Icons.liquor_outlined),
-            tooltip: 'Bottle tracker',
+            tooltip: context.tr('Bottle Tracker'),
             onPressed: () => context.go(AppRoutes.bottles),
           ),
         ],
@@ -87,7 +88,7 @@ class _HomeScreenState extends State<HomeScreen> {
         onRefresh: _load,
         color: AppColors.primary,
         child: customers.loading || txn.loading
-            ? const DbLoadingState(message: 'Loading your dashboard...')
+            ? DbLoadingState(message: context.tr('Loading your dashboard...'))
             : hasData
             ? _buildDashboard(context, settings, customers, txn)
             : _buildWelcome(context),
@@ -102,9 +103,11 @@ class _HomeScreenState extends State<HomeScreen> {
         height: MediaQuery.of(context).size.height - 200,
         child: DbEmptyState(
           icon: Icons.store_outlined,
-          title: 'Welcome to DBM',
-          subtitle: 'Your professional debt management system.\nStart by adding your first customer.',
-          actionLabel: 'Add Your First Customer',
+          title: context.tr('Welcome to DBM'),
+          subtitle: context.tr(
+            'Your professional debt management system.\nStart by adding your first customer.',
+          ),
+          actionLabel: context.tr('Add Your First Customer'),
           onAction: () => context.push(AppRoutes.addCustomer),
         ),
       ),
@@ -128,7 +131,7 @@ class _HomeScreenState extends State<HomeScreen> {
         children: [
           // Greeting
           Text(
-            '${Formatters.greeting()},',
+            '${context.tr(Formatters.greeting())},',
             style: GoogleFonts.inter(
               fontSize: 14,
               color: AppColors.textSecondary,
@@ -167,34 +170,37 @@ class _HomeScreenState extends State<HomeScreen> {
                 childAspectRatio: cardWidth / cardHeight,
                 children: [
                   DbStatCard(
-                    title: 'Total Debt',
+                    title: context.tr('Total Debt'),
                     value: Formatters.amountCompact(txn.totalDebt),
                     caption:
-                        'Across ${customers.activeCustomers.length} customers',
+                        context.tr(
+                          'Across {count} customers',
+                          arguments: {'count': customers.activeCustomers.length},
+                        ),
                     icon: Icons.trending_up,
                     accentColor: AppColors.danger,
                     lightColor: AppColors.dangerLight,
                   ),
                   DbStatCard(
-                    title: 'Total Paid',
+                    title: context.tr('Total Paid'),
                     value: Formatters.amountCompact(txn.totalPaid),
-                    caption: 'All time',
+                    caption: context.tr('All time'),
                     icon: Icons.check_circle_outline,
                     accentColor: AppColors.success,
                     lightColor: AppColors.successLight,
                   ),
                   DbStatCard(
-                    title: 'Remaining',
+                    title: context.tr('Remaining'),
                     value: Formatters.amountCompact(txn.remainingBalance),
-                    caption: 'Outstanding',
+                    caption: context.tr('Outstanding'),
                     icon: Icons.account_balance_wallet_outlined,
                     accentColor: AppColors.primary,
                     lightColor: AppColors.primaryLight,
                   ),
                   DbStatCard(
-                    title: 'Customers',
+                    title: context.tr('Customers'),
                     value: '${customers.activeCustomers.length}',
-                    caption: 'Active',
+                    caption: context.tr('Active'),
                     icon: Icons.people_outline,
                     accentColor: AppColors.secondary,
                     lightColor: AppColors.secondaryLight,
@@ -206,7 +212,7 @@ class _HomeScreenState extends State<HomeScreen> {
           const SizedBox(height: 24),
 
           // Quick Actions
-          DbSectionHeaderWidget(title: 'Quick Actions'),
+          DbSectionHeaderWidget(title: context.tr('Quick Actions')),
           const SizedBox(height: 12),
           GridView.count(
             crossAxisCount: 2,
@@ -218,19 +224,19 @@ class _HomeScreenState extends State<HomeScreen> {
             children: [
               _QuickAction(
                 icon: Icons.person_add_outlined,
-                label: 'Add Customer',
+                label: context.tr('Add Customer'),
                 color: AppColors.primary,
                 onTap: () => context.push(AppRoutes.addCustomer),
               ),
               _QuickAction(
                 icon: Icons.add_card_outlined,
-                label: 'New Debt',
+                label: context.tr('New Debt'),
                 color: AppColors.danger,
                 onTap: () => context.push(AppRoutes.addDebt),
               ),
               _QuickAction(
                 icon: Icons.payments_outlined,
-                label: 'Record Payment',
+                label: context.tr('Record Payment'),
                 color: AppColors.success,
                 onTap: () {
                   if (customers.activeCustomers.isNotEmpty) {
@@ -242,7 +248,7 @@ class _HomeScreenState extends State<HomeScreen> {
               ),
               _QuickAction(
                 icon: Icons.bar_chart_outlined,
-                label: 'Reports',
+                label: context.tr('Reports'),
                 color: AppColors.secondary,
                 onTap: () => context.go(AppRoutes.reports),
               ),
@@ -354,8 +360,8 @@ class _OutstandingCustomersState extends State<_OutstandingCustomers> {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         DbSectionHeaderWidget(
-          title: 'Outstanding Balances',
-          actionLabel: 'See All',
+          title: context.tr('Outstanding Balances'),
+          actionLabel: context.tr('See All'),
           onAction: () => context.go(AppRoutes.customers),
         ),
         const SizedBox(height: 12),
@@ -463,7 +469,7 @@ class _RecentActivity extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        DbSectionHeaderWidget(title: 'Recent Activity'),
+        DbSectionHeaderWidget(title: context.tr('Recent Activity')),
         const SizedBox(height: 12),
         Container(
           decoration: BoxDecoration(
