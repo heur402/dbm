@@ -76,7 +76,10 @@ class _RecordPaymentScreenState extends State<RecordPaymentScreen> {
     }
     if (_enteredAmount > _balance) {
       _showError(
-        'Amount cannot exceed the outstanding balance of ${Formatters.amount(_balance)}',
+        context.trCurrent(
+          'Amount cannot exceed the outstanding balance of {amount}',
+          arguments: {'amount': Formatters.amount(_balance)},
+        ),
       );
       return;
     }
@@ -109,14 +112,16 @@ class _RecordPaymentScreenState extends State<RecordPaymentScreen> {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(
-            content: Text('Payment recorded successfully'),
+            content: Text(context.trCurrent('Payment recorded successfully')),
             backgroundColor: AppColors.success,
           ),
         );
         context.pop();
       }
     } catch (e) {
-      _showError('Failed to save: $e');
+      _showError(
+        context.trCurrent('Failed to save: {error}', arguments: {'error': e}),
+      );
     } finally {
       if (mounted) setState(() => _saving = false);
     }
@@ -124,7 +129,10 @@ class _RecordPaymentScreenState extends State<RecordPaymentScreen> {
 
   void _showError(String msg) {
     ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text(msg), backgroundColor: AppColors.danger),
+      SnackBar(
+        content: Text(context.trCurrent(msg)),
+        backgroundColor: AppColors.danger,
+      ),
     );
   }
 

@@ -142,14 +142,16 @@ class _AddDebtScreenState extends State<AddDebtScreen> {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(
-            content: Text('Debt recorded successfully'),
+            content: Text(context.trCurrent('Debt recorded successfully')),
             backgroundColor: AppColors.success,
           ),
         );
         context.pop();
       }
     } catch (e) {
-      _showError('Failed to save: $e');
+      _showError(
+        context.trCurrent('Failed to save: {error}', arguments: {'error': e}),
+      );
     } finally {
       if (mounted) setState(() => _saving = false);
     }
@@ -157,7 +159,10 @@ class _AddDebtScreenState extends State<AddDebtScreen> {
 
   void _showError(String msg) {
     ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text(msg), backgroundColor: AppColors.danger),
+      SnackBar(
+        content: Text(context.trCurrent(msg)),
+        backgroundColor: AppColors.danger,
+      ),
     );
   }
 
