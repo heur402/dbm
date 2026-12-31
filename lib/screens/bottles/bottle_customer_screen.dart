@@ -46,6 +46,7 @@ class BottleCustomerScreen extends StatelessWidget {
               customerId: customerId,
               customerName: customer.name,
               customerPhone: customer.phone,
+              customerInitials: customer.initials,
             ),
       bottomNavigationBar: customer == null
           ? null
@@ -83,18 +84,21 @@ class _CustomerBottleDetails extends StatelessWidget {
   final String customerId;
   final String customerName;
   final String customerPhone;
+  final String customerInitials;
 
   const _CustomerBottleDetails({
     required this.customerId,
     required this.customerName,
     required this.customerPhone,
+    required this.customerInitials,
   });
 
   @override
   Widget build(BuildContext context) {
     final provider = context.watch<BottleProvider>();
     final summary = provider.summaryForCustomer(customerId);
-    final transactions = provider.transactionsForCustomer(customerId);
+    final transactions = provider.transactionsForCustomer(customerId)
+      ..sort((a, b) => a.transactionDate.compareTo(b.transactionDate));
 
     return ListView(
       padding: const EdgeInsets.fromLTRB(16, 16, 16, 24),
@@ -105,12 +109,7 @@ class _CustomerBottleDetails extends StatelessWidget {
             padding: const EdgeInsets.all(16),
             child: Row(
               children: [
-                CustomerAvatar(
-                  initials: customerName.trim().isEmpty
-                      ? '?'
-                      : customerName.trim()[0].toUpperCase(),
-                  size: 52,
-                ),
+                CustomerAvatar(initials: customerInitials, size: 52),
                 const SizedBox(width: 14),
                 Expanded(
                   child: Column(
