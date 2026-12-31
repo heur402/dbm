@@ -1,0 +1,498 @@
+import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
+import 'package:printing/printing.dart';
+
+import '../../constants/app_colors.dart';
+import '../../models/bottle_transaction.dart';
+import '../../providers/bottle_provider.dart';
+import '../../providers/customer_provider.dart';
+import '../../providers/settings_provider.dart';
+import '../../services/report_service.dart';
+import '../../utils/formatters.dart';
+import '../../widgets/common/db_misc.dart';
+import '../../widgets/common/db_states.dart';
+
+class BottleReportsScreen extends StatefulWidget {
+  final String? customerId;
+  const BottleReportsScreen({super.key, this.customerId});
+
+  @override
+  State<BottleReportsScreen> createState() => _BottleReportsScreenState();
+}
+
+class _BottleReportsScreenState extends State<BottleReportsScreen> {
+  String _period = 'This month';
+  BottleClass? _classification;
+  String? _customerId;
+  DateTime _customFrom = DateTime.now().subtract(const Duration(days: 30));
+  DateTime _customTo = DateTime.now();
+  final ReportService _reports = ReportService();
+
+  @override
+  void initState() {
+    super.initState();
+    _customerId = widget.customerId;
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final bottles = context.watch<BottleProvider>();
+    final customers = context.watch<CustomerProvider>().activeCustomers;
+    final range = _range();
+    final rangeTransactions = bottles.transactions.where((transaction) {
+      final date = transaction.transactionDate;
+      final insideRange =
+          !date.isBefore(range.$1) && date.isBefore(range.$2);
+      final matchesCustomer =
+          _customerId == null || transaction.customerId == _customerId;
+      final matchesClass = _classification == null ||
+          transaction.items.any((item) => item.bottleClass == _classification);
+      return insideRange && matchesCustomer && matchesClass;
+    }).toList();
+    final customerNames = {
+      for (final customer in customers) customer.id: customer.name,
+    };
+    final currentSummaries = {
+      for (final customer in customers)
+        customer.id: bottles.summaryForCustomer(customer.id),
+    };
+
+    return Scaffold(
+      backgroundColor: AppColors.background,
+      appBar: AppBar(title: const Text('Bottle Reports')),
+      body: bottles.loading
+          ? const DbLoadingState(message: 'Preparing bottle report...')
+          : ListView(
+              padding: const EdgeInsets.all(16),
+              children: [
+                DropdownButtonFormField<String>(
+                  value: _period,
+                  decoration: const InputDecoration(labelText: 'Reporting period'),
+                  items: const [
+                    DropdownMenuItem(value: 'Today', child: Text('Today')),
+                    DropdownMenuItem(value: 'This week', child: Text('This week')),
+                    DropdownMenuItem(value: 'This month', child: Text('This month')),
+                    DropdownMenuItem(value: 'Custom', child: Text('Custom range')),
+                  ],
+                  onChanged: (value) {
+                    if (value != null) setState(() => _period = value);
+                  },
+                ),
+                if (_period == 'Custom') ...[
+                  const SizedBox(height: 8),
+                  Row(
+                    children: [
+                      Expanded(
+                        child: OutlinedButton(
+                          onPressed: () => _pickRangeDate(isFrom: true),
+                          child: Text('From ${Formatters.date(_customFrom)}'),
+                        ),
+                      ),
+                      const SizedBox(width: 8),
+                      Expanded(
+                        child: OutlinedButton(
+                          onPressed: () => _pickRangeDate(isFrom: false),
+                          child: Text('To ${Formatters.date(_customTo)}'),
+                        ),
+                      ),
+                    ],
+                  ),
+                ],
+                const SizedBox(height: 8),
+                DropdownButtonFormField<BottleClass?>(
+                  value: _classification,
+                  decoration: const InputDecoration(labelText: 'Bottle class'),
+                  items: [
+                    const DropdownMenuItem<BottleClass?>(
+                      value: null,
+                      child: Text('All classifications'),
+                    ),
+                    ...BottleClass.values.map(
+                      (bottleClass) => DropdownMenuItem<BottleClass?>(
+                        value: bottleClass,
+                        child: Text(bottleClass.label),
+                      ),
+                    ),
+                  ],
+                  onChanged: (value) => setState(() => _classification = value),
+                ),
+                const SizedBox(height: 8),
+                DropdownButtonFormField<String?>(
+                  value: _customerId,
+                  decoration: const InputDecoration(labelText: 'Customer'),
+                  items: [
+                    const DropdownMenuItem<String?>(
+                      value: null,
+                      child: Text('All customers'),
+                    ),
+                    ...customers.map(
+                      (customer) => DropdownMenuItem<String?>(
+                        value: customer.id,
+                        child: Text(customer.name),
+                      ),
+                    ),
+                  ],
+                  onChanged: (value) => setState(() => _customerId = value),
+                ),
+                const SizedBox(height: 16),
+                Text(
+                  'Summary · ${Formatters.date(range.$1)} – ${Formatters.date(range.$2.subtract(const Duration(days: 1)))}',
+                  style: const TextStyle(
+                    fontSize: 14,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+                const SizedBox(height: 8),
+                for (final bottleClass in BottleClass.values)
+                  if (_classification == null ||
+                      _classification == bottleClass)
+                    _classSummaryCard(
+                      bottleClass: bottleClass,
+                      customers: customers,
+                      summaries: currentSummaries,
+                      periodTransactions: rangeTransactions,
+                      customerFilter: _customerId,
+                    ),
+                const SizedBox(height: 12),
+                Text(
+                  'Activity (${rangeTransactions.length} transactions)',
+                  style: const TextStyle(
+                    fontSize: 16,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+                const SizedBox(height: 8),
+                if (rangeTransactions.isEmpty)
+                  const DbEmptyState(
+                    icon: Icons.receipt_long_outlined,
+                    title: 'No bottle activity in this period',
+                  )
+                else
+                  for (final transaction in rangeTransactions)
+                    _transactionTile(transaction, customerNames),
+                const SizedBox(height: 12),
+                Row(
+                  children: [
+                    Expanded(
+                      child: OutlinedButton.icon(
+                        onPressed: () => _previewReport(
+                          range.$1,
+                          range.$2,
+                          rangeTransactions,
+                          customerNames,
+                          customers,
+                          currentSummaries,
+                        ),
+                        icon: const Icon(Icons.print_outlined),
+                        label: const Text('Preview / Print PDF'),
+                      ),
+                    ),
+                    const SizedBox(width: 8),
+                    Expanded(
+                      child: ElevatedButton.icon(
+                        onPressed: () => _saveReport(
+                          range.$1,
+                          range.$2,
+                          rangeTransactions,
+                          customerNames,
+                          customers,
+                          currentSummaries,
+                        ),
+                        icon: const Icon(Icons.picture_as_pdf_outlined),
+                        label: const Text('Save PDF'),
+                      ),
+                    ),
+                  ],
+                ),
+              ],
+            ),
+    );
+  }
+
+  Widget _classSummaryCard({
+    required BottleClass bottleClass,
+    required List<dynamic> customers,
+    required Map<String, BottleCustomerSummary> summaries,
+    required List<BottleTransaction> periodTransactions,
+    required String? customerFilter,
+  }) {
+    var givenInPeriod = 0;
+    var returnedInPeriod = 0;
+    for (final transaction in periodTransactions) {
+      for (final item in transaction.items.where(
+        (item) => item.bottleClass == bottleClass,
+      )) {
+        if (transaction.type == BottleMovementType.given) {
+          givenInPeriod += item.quantity;
+        } else {
+          returnedInPeriod += item.quantity;
+        }
+      }
+    }
+
+    final scopedCustomers = customerFilter == null
+        ? customers
+        : customers.where((customer) => customer.id == customerFilter);
+    final outstanding = scopedCustomers.fold<int>(
+      0,
+      (total, customer) =>
+          total + (summaries[customer.id]?.outstandingFor(bottleClass) ?? 0),
+    );
+    final holdingCustomers = scopedCustomers
+        .where(
+          (customer) =>
+              (summaries[customer.id]?.outstandingFor(bottleClass) ?? 0) > 0,
+        )
+        .length;
+
+    return Card(
+      margin: const EdgeInsets.only(bottom: 8),
+      child: Padding(
+        padding: const EdgeInsets.all(14),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              bottleClass.label,
+              style: const TextStyle(
+                fontSize: 15,
+                fontWeight: FontWeight.w600,
+                color: AppColors.primary,
+              ),
+            ),
+            const SizedBox(height: 10),
+            Row(
+              children: [
+                _ReportValue(label: 'Given in period', value: givenInPeriod),
+                _ReportValue(label: 'Returned', value: returnedInPeriod),
+                _ReportValue(label: 'Outstanding', value: outstanding),
+                _ReportValue(label: 'Customers holding', value: holdingCustomers),
+              ],
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _transactionTile(
+    BottleTransaction transaction,
+    Map<String, String> customerNames,
+  ) =>
+      Card(
+        margin: const EdgeInsets.only(bottom: 6),
+        child: ListTile(
+          leading: Icon(
+            transaction.type == BottleMovementType.given
+                ? Icons.north_east
+                : Icons.south_west,
+            color: transaction.type == BottleMovementType.given
+                ? AppColors.danger
+                : AppColors.success,
+          ),
+          title: Text(
+            customerNames[transaction.customerId] ?? 'Customer',
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+          ),
+          subtitle: Text(
+            '${transaction.type.label} · ${transaction.items.map((item) => '${item.bottleClass.label}: ${item.quantity}').join(', ')}',
+          ),
+          trailing: Text(
+            Formatters.date(transaction.transactionDate),
+            style: const TextStyle(fontSize: 11),
+          ),
+        ),
+      );
+
+  Widget _ReportValue({required String label, required int value}) =>
+      Expanded(
+        child: Column(
+          children: [
+            Text(
+              '$value',
+              style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 16),
+            ),
+            Text(
+              label,
+              textAlign: TextAlign.center,
+              style: const TextStyle(
+                color: AppColors.textSecondary,
+                fontSize: 10,
+              ),
+            ),
+          ],
+        ),
+      );
+
+  (DateTime, DateTime) _range() {
+    final now = DateTime.now();
+    switch (_period) {
+      case 'Today':
+        final start = DateTime(now.year, now.month, now.day);
+        return (start, start.add(const Duration(days: 1)));
+      case 'This week':
+        final today = DateTime(now.year, now.month, now.day);
+        final start = today.subtract(Duration(days: today.weekday - 1));
+        return (start, start.add(const Duration(days: 7)));
+      case 'Custom':
+        final start =
+            DateTime(_customFrom.year, _customFrom.month, _customFrom.day);
+        final end = DateTime(
+          _customTo.year,
+          _customTo.month,
+          _customTo.day,
+        ).add(const Duration(days: 1));
+        return (start, end);
+      default:
+        final start = DateTime(now.year, now.month);
+        return (start, DateTime(now.year, now.month + 1));
+    }
+  }
+
+  Future<void> _pickRangeDate({required bool isFrom}) async {
+    final date = await showDatePicker(
+      context: context,
+      initialDate: isFrom ? _customFrom : _customTo,
+      firstDate: DateTime(2000),
+      lastDate: DateTime.now(),
+    );
+    if (date == null || !mounted) return;
+    setState(() {
+      if (isFrom) {
+        _customFrom = date;
+        if (_customTo.isBefore(date)) _customTo = date;
+      } else {
+        _customTo = date;
+        if (_customFrom.isAfter(date)) _customFrom = date;
+      }
+    });
+  }
+
+  Future<void> _previewReport(
+    DateTime from,
+    DateTime to,
+    List<BottleTransaction> transactions,
+    Map<String, String> customerNames,
+    List<dynamic> customers,
+    Map<String, BottleCustomerSummary> summaries,
+  ) async {
+    try {
+      final bytes = await _buildPdf(
+        from,
+        to,
+        transactions,
+        customerNames,
+        customers,
+        summaries,
+      );
+      await Printing.layoutPdf(onLayout: (_) => bytes);
+    } catch (error) {
+      _showError('Could not create bottle report: $error');
+    }
+  }
+
+  Future<void> _saveReport(
+    DateTime from,
+    DateTime to,
+    List<BottleTransaction> transactions,
+    Map<String, String> customerNames,
+    List<dynamic> customers,
+    Map<String, BottleCustomerSummary> summaries,
+  ) async {
+    try {
+      final bytes = await _buildPdf(
+        from,
+        to,
+        transactions,
+        customerNames,
+        customers,
+        summaries,
+      );
+      final path = await _reports.savePdf(
+        fileName:
+            'DBM_bottle_report_${Formatters.dateForFile(from)}_${Formatters.dateForFile(to.subtract(const Duration(days: 1)))}.pdf',
+        bytes: bytes,
+      );
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(path == null
+              ? 'PDF save was cancelled'
+              : 'Bottle report PDF saved.'),
+        ),
+      );
+    } catch (error) {
+      _showError('Could not save bottle report: $error');
+    }
+  }
+
+  Future<Uint8List> _buildPdf(
+    DateTime from,
+    DateTime to,
+    List<BottleTransaction> transactions,
+    Map<String, String> customerNames,
+    List<dynamic> customers,
+    Map<String, BottleCustomerSummary> summaries,
+  ) {
+    final selectedClasses = _classification == null
+        ? BottleClass.values
+        : [_classification!];
+    final summaryRows = <List<String>>[
+      ['Class', 'Given (period)', 'Returned (period)', 'Outstanding', 'Holding'],
+    ];
+    for (final bottleClass in selectedClasses) {
+      var given = 0;
+      var returned = 0;
+      for (final transaction in transactions) {
+        for (final item in transaction.items.where(
+          (item) => item.bottleClass == bottleClass,
+        )) {
+          if (transaction.type == BottleMovementType.given) {
+            given += item.quantity;
+          } else {
+            returned += item.quantity;
+          }
+        }
+      }
+      final scopedCustomers = _customerId == null
+          ? customers
+          : customers.where((customer) => customer.id == _customerId);
+      final outstanding = scopedCustomers.fold<int>(
+        0,
+        (total, customer) =>
+            total +
+            (summaries[customer.id]?.outstandingFor(bottleClass) ?? 0),
+      );
+      final holding = scopedCustomers
+          .where(
+            (customer) =>
+                (summaries[customer.id]?.outstandingFor(bottleClass) ?? 0) > 0,
+          )
+          .length;
+      summaryRows.add([
+        bottleClass.label,
+        '$given',
+        '$returned',
+        '$outstanding',
+        '$holding',
+      ]);
+    }
+    final name = _customerId == null ? null : customerNames[_customerId!];
+    final title = name == null ? 'Bottle Movement Report' : '$name Bottle Statement';
+    return _reports.buildBottleReport(
+      businessName: context.read<SettingsProvider>().businessName,
+      title: title,
+      period: '${Formatters.date(from)} – ${Formatters.date(to.subtract(const Duration(days: 1)))}',
+      summaryRows: summaryRows,
+      transactions: transactions,
+      customerNames: customerNames,
+    );
+  }
+
+  void _showError(String message) {
+    if (!mounted) return;
+    ScaffoldMessenger.of(context)
+        .showSnackBar(SnackBar(content: Text(message)));
+  }
+}
