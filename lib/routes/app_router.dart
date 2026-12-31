@@ -52,7 +52,12 @@ final appRouter = GoRouter(
         GoRoute(path: AppRoutes.reports, builder: (c, s) => const ReportsScreen()),
         GoRoute(path: AppRoutes.more, builder: (c, s) => const MoreScreen()),
         GoRoute(path: AppRoutes.bottles, builder: (c, s) => const BottleTrackerScreen()),
-        GoRoute(path: AppRoutes.bottleReports, builder: (c, s) => const BottleReportsScreen()),
+        GoRoute(
+          path: AppRoutes.bottleReports,
+          builder: (c, s) => BottleReportsScreen(
+            customerId: s.uri.queryParameters['customerId'],
+          ),
+        ),
         GoRoute(
           path: AppRoutes.archivedRecords,
           builder: (c, s) => const ArchivedRecordsScreen(),
@@ -66,21 +71,22 @@ final appRouter = GoRouter(
           builder: (c, s) => SupportTopicScreen(
             title: Uri.decodeComponent(s.uri.queryParameters['title'] ?? 'Help'),
           ),
-          GoRoute(
-            path: AppRoutes.bottleCustomer,
-            builder: (c, s) => BottleCustomerScreen(customerId: s.pathParameters['id']!),
-          ),
-          GoRoute(
-            path: AppRoutes.bottleMovement,
-            builder: (c, s) => BottleMovementScreen(
-              customerId: s.uri.queryParameters['customerId'],
-              type: s.uri.queryParameters['type'] == 'returned'
-                  ? BottleMovementType.returned
-                  : BottleMovementType.given,
-            ),
-          ),
         ),
       ],
+    ),
+    GoRoute(
+      path: AppRoutes.bottleCustomer,
+      builder: (c, s) =>
+          BottleCustomerScreen(customerId: s.pathParameters['id']!),
+    ),
+    GoRoute(
+      path: AppRoutes.bottleMovement,
+      builder: (c, s) => BottleMovementScreen(
+        customerId: s.uri.queryParameters['customerId'],
+        type: s.uri.queryParameters['type'] == 'returned'
+            ? BottleMovementType.returned
+            : BottleMovementType.given,
+      ),
     ),
     GoRoute(path: AppRoutes.addCustomer, builder: (c, s) => const AddCustomerScreen()),
     GoRoute(

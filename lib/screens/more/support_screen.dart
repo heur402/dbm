@@ -18,6 +18,7 @@ class SupportScreen extends StatelessWidget {
       const _HelpTopic('Understanding Reports', Icons.bar_chart_outlined, 'Review daily totals and customer statements.'),
       const _HelpTopic('Generating PDF Documents', Icons.picture_as_pdf_outlined, 'Preview, save, print, and share documents.'),
       const _HelpTopic('Managing Archived Records', Icons.archive_outlined, 'Restore or permanently delete archived records.'),
+      const _HelpTopic('Tracking Bottles', Icons.liquor_outlined, 'Record bottles given to customers and track returns.'),
       const _HelpTopic('Data Management and Backup', Icons.backup_outlined, 'Create backups and restore local data safely.'),
       const _HelpTopic('Application Settings', Icons.settings_outlined, 'Configure the business name and preferences.'),
     ];
@@ -108,6 +109,13 @@ class SupportTopicScreen extends StatelessWidget {
       'Review customers, debts, or payments in their tabs.',
       'Tap restore to return a record to its original section.',
       'Permanent deletion requires confirmation and cannot be undone.',
+    ],
+    'Tracking Bottles': [
+      'Open Bottles from the bottom navigation or the bottle shortcut on Home.',
+      'Tap Give Bottles, choose a customer, then enter quantities by bottle class.',
+      'Open a customer to review their bottle balances and activity history.',
+      'Tap Return Bottles and enter the returned quantities. DBM prevents returning more than is owed.',
+      'Open Bottle Reports to filter by date, class, or customer, then preview or save a PDF.',
     ],
     'Data Management and Backup': [
       'Open More and choose Backup to create a shareable database backup.',

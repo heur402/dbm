@@ -46,6 +46,16 @@ class CustomerRepository {
     final db = await _db;
     await db.transaction((txn) async {
       await txn.delete(
+        'bottle_transaction_items',
+        where: 'transaction_id IN (SELECT id FROM bottle_transactions WHERE customer_id = ?)',
+        whereArgs: [id],
+      );
+      await txn.delete(
+        'bottle_transactions',
+        where: 'customer_id = ?',
+        whereArgs: [id],
+      );
+      await txn.delete(
         'debt_items',
         where: 'debt_transaction_id IN (SELECT id FROM debt_transactions WHERE customer_id = ?)',
         whereArgs: [id],

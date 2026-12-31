@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 
 import '../../utils/formatters.dart';
@@ -11,6 +12,7 @@ import '../../providers/customer_provider.dart';
 import '../../providers/settings_provider.dart';
 import '../../providers/transaction_provider.dart';
 import '../../services/report_service.dart';
+import '../../routes/app_router.dart';
 
 class ReportsScreen extends StatefulWidget {
   const ReportsScreen({super.key});
@@ -107,6 +109,19 @@ class _ReportsScreenState extends State<ReportsScreen> {
                         : _saveCustomerStatement,
                     icon: const Icon(Icons.save_alt_outlined),
                     label: const Text('Save customer statement PDF'),
+                  ),
+                ),
+                const SizedBox(height: 12),
+                _ReportCard(
+                  icon: Icons.liquor_outlined,
+                  title: 'Bottle Reports',
+                  subtitle: 'Bottle activity by customer and classification',
+                  onTap: () => context.push(AppRoutes.bottleReports),
+                  trailing: const Align(
+                    alignment: Alignment.centerLeft,
+                    child: Text(
+                      'View bottle summaries, filter dates, and export PDF.',
+                    ),
                   ),
                 ),
               ],

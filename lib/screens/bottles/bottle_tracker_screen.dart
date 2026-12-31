@@ -151,7 +151,7 @@ class _BottleTrackerScreenState extends State<BottleTrackerScreen> {
                           color: AppColors.primary,
                         ),
                       ),
-                      const Text('Highest first'),
+                      Text(_highestFirst ? 'Highest first' : 'Lowest first'),
                     ],
                   ),
                 ),
