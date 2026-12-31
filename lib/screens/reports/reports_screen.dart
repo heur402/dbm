@@ -207,14 +207,24 @@ class _ReportsScreenState extends State<ReportsScreen> {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text(
-            path == null ? 'PDF save was cancelled' : 'PDF saved successfully',
+            path == null
+                ? context.trCurrent('PDF save was cancelled')
+                : context.trCurrent('PDF saved successfully'),
           ),
         ),
       );
     } catch (error) {
       if (!mounted) return;
-      ScaffoldMessenger.of(context)
-          .showSnackBar(SnackBar(content: Text('Could not save PDF: $error')));
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            context.trCurrent(
+              'Could not save PDF: {error}',
+              arguments: {'error': error},
+            ),
+          ),
+        ),
+      );
     }
   }
 
@@ -255,15 +265,24 @@ class _ReportsScreenState extends State<ReportsScreen> {
         SnackBar(
           content: Text(
             path == null
-                ? 'PDF save was cancelled'
-                : 'Customer statement PDF saved successfully',
+                ? context.trCurrent('PDF save was cancelled')
+                : context.trCurrent(
+                    'Customer statement PDF saved successfully',
+                  ),
           ),
         ),
       );
     } catch (error) {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Could not save customer statement: $error')),
+        SnackBar(
+          content: Text(
+            context.trCurrent(
+              'Could not save customer statement: {error}',
+              arguments: {'error': error},
+            ),
+          ),
+        ),
       );
     }
   }
@@ -271,17 +290,17 @@ class _ReportsScreenState extends State<ReportsScreen> {
   Future<_CustomerStatementData?> _loadCustomerStatementData() async {
     final customerId = _selectedCustomerId;
     if (customerId == null) {
-      ScaffoldMessenger.of(
-        context,
-      ).showSnackBar(const SnackBar(content: Text('Select a customer first')));
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(context.trCurrent('Select a customer first'))),
+      );
       return null;
     }
     final customer = await context.read<CustomerProvider>().getById(customerId);
     if (!mounted) return null;
     if (customer == null) {
-      ScaffoldMessenger.of(
-        context,
-      ).showSnackBar(const SnackBar(content: Text('Customer was not found')));
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(context.trCurrent('Customer was not found'))),
+      );
       return null;
     }
 

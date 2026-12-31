@@ -1,4 +1,6 @@
+import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:dbm/providers/settings_provider.dart';
@@ -46,5 +48,27 @@ void main() {
       ),
       'Ku bakiriya 8',
     );
+  });
+
+  testWidgets('changing language updates visible text immediately', (
+    tester,
+  ) async {
+    final settings = SettingsProvider();
+    await settings.load();
+    await tester.pumpWidget(
+      ChangeNotifierProvider.value(
+        value: settings,
+        child: MaterialApp(
+          home: Builder(
+            builder: (context) => Scaffold(body: Text(context.tr('Customers'))),
+          ),
+        ),
+      ),
+    );
+
+    expect(find.text('Abakiriya'), findsOneWidget);
+    await settings.setLanguage(SettingsProvider.english);
+    await tester.pump();
+    expect(find.text('Customers'), findsOneWidget);
   });
 }

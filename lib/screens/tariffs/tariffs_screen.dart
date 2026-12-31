@@ -236,9 +236,16 @@ class _TariffsScreenState extends State<TariffsScreen> {
           );
     } catch (error) {
       if (!context.mounted) return;
-      ScaffoldMessenger.of(
-        context,
-      ).showSnackBar(SnackBar(content: Text('Could not generate PDF: $error')));
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            context.trCurrent(
+              'Could not generate PDF: {error}',
+              arguments: {'error': error},
+            ),
+          ),
+        ),
+      );
     }
   }
 
@@ -264,15 +271,23 @@ class _TariffsScreenState extends State<TariffsScreen> {
         SnackBar(
           content: Text(
             path == null
-                ? 'PDF save was cancelled'
-                : 'Tariff PDF saved successfully',
+                ? context.trCurrent('PDF save was cancelled')
+                : context.trCurrent('Tariff PDF saved successfully'),
           ),
         ),
       );
     } catch (error) {
       if (!context.mounted) return;
-      ScaffoldMessenger.of(context)
-          .showSnackBar(SnackBar(content: Text('Could not save PDF: $error')));
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            context.trCurrent(
+              'Could not save PDF: {error}',
+              arguments: {'error': error},
+            ),
+          ),
+        ),
+      );
     }
   }
 }
