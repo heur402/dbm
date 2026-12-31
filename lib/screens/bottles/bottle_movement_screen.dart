@@ -8,7 +8,6 @@ import '../../models/bottle_transaction.dart';
 import '../../models/customer.dart';
 import '../../providers/bottle_provider.dart';
 import '../../providers/customer_provider.dart';
-import '../../routes/app_router.dart';
 import '../../widgets/common/db_misc.dart';
 import '../../widgets/common/db_text_field.dart';
 
@@ -32,6 +31,7 @@ class _BottleMovementScreenState extends State<BottleMovementScreen> {
   final TextEditingController _notesController = TextEditingController();
   DateTime _date = DateTime.now();
   bool _saving = false;
+  bool _loadingCustomer = false;
   String? _error;
 
   bool get _isReturn => widget.type == BottleMovementType.returned;
@@ -43,8 +43,14 @@ class _BottleMovementScreenState extends State<BottleMovementScreen> {
   }
 
   Future<void> _loadCustomer(String id) async {
+    if (mounted) setState(() => _loadingCustomer = true);
     final customer = await context.read<CustomerProvider>().getById(id);
-    if (mounted) setState(() => _customer = customer);
+    if (mounted) {
+      setState(() {
+        _customer = customer;
+        _loadingCustomer = false;
+      });
+    }
   }
 
   @override
@@ -85,6 +91,7 @@ class _BottleMovementScreenState extends State<BottleMovementScreen> {
           _CustomerField(
             customer: _customer,
             enabled: widget.customerId == null && !_isReturn,
+            loading: _loadingCustomer,
             onTap: widget.customerId == null && !_isReturn
                 ? () => _chooseCustomer(customers.activeCustomers)
                 : null,
@@ -401,11 +408,13 @@ class _BottleEntry {
 class _CustomerField extends StatelessWidget {
   final Customer? customer;
   final bool enabled;
+  final bool loading;
   final VoidCallback? onTap;
 
   const _CustomerField({
     required this.customer,
     required this.enabled,
+    required this.loading,
     required this.onTap,
   });
 
@@ -422,8 +431,15 @@ class _CustomerField extends StatelessWidget {
           ),
           title: Text(customer?.name ?? 'Select a customer'),
           subtitle: Text(customer?.phone ?? 'Choose from saved DBM customers'),
-          trailing:
-              enabled ? const Icon(Icons.chevron_right) : null,
+          trailing: loading
+              ? const SizedBox(
+                  width: 18,
+                  height: 18,
+                  child: CircularProgressIndicator(strokeWidth: 2),
+                )
+              : enabled
+                  ? const Icon(Icons.chevron_right)
+                  : null,
         ),
       );
 }
