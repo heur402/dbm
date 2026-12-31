@@ -141,7 +141,7 @@ class _AddDebtScreenState extends State<AddDebtScreen> {
 
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
+          SnackBar(
             content: Text(context.trCurrent('Debt recorded successfully')),
             backgroundColor: AppColors.success,
           ),

@@ -21,7 +21,8 @@ class SettingsProvider extends ChangeNotifier {
     final prefs = await SharedPreferences.getInstance();
     _businessName = prefs.getString(_keyBusinessName) ?? 'My Business';
     _dateFormat = prefs.getString(_keyDateFormat) ?? 'dd MMM yyyy';
-    _language = prefs.getString(_keyLanguage) ?? kinyarwanda;
+    final savedLanguage = prefs.getString(_keyLanguage);
+    _language = savedLanguage == english ? english : kinyarwanda;
     Formatters.setDatePattern(_dateFormat);
     notifyListeners();
   }

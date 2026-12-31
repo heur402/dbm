@@ -259,12 +259,23 @@ class MoreScreen extends StatelessWidget {
       await File(dbPath).copy(backupPath);
       if (!context.mounted) return;
       await SharePlus.instance.share(
-        ShareParams(files: [XFile(backupPath)], text: 'DBM database backup'),
+        ShareParams(
+          files: [XFile(backupPath)],
+          text: context.trCurrent('DBM database backup'),
+        ),
       );
     } catch (error) {
       if (!context.mounted) return;
-      ScaffoldMessenger.of(context)
-          .showSnackBar(SnackBar(content: Text('Backup failed: $error')));
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            context.trCurrent(
+              'Backup failed: {error}',
+              arguments: {'error': error},
+            ),
+          ),
+        ),
+      );
     } finally {
       await AppDatabase.instance.database;
     }
@@ -308,12 +319,22 @@ class MoreScreen extends StatelessWidget {
       ]);
       if (!context.mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(context.tr('Backup restored successfully'))),
+        SnackBar(
+          content: Text(context.trCurrent('Backup restored successfully')),
+        ),
       );
     } catch (error) {
       if (!context.mounted) return;
-      ScaffoldMessenger.of(context)
-          .showSnackBar(SnackBar(content: Text('Restore failed: $error')));
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            context.trCurrent(
+              'Restore failed: {error}',
+              arguments: {'error': error},
+            ),
+          ),
+        ),
+      );
     }
   }
 }

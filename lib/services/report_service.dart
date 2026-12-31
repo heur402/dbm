@@ -281,10 +281,8 @@ class ReportService {
         build: (_) => [
           _brandHeader(businessName, 'Tariff Document', logo),
           pw.Text(
-            _t('Tariff: Version {number}').replaceAll(
-              '{number}',
-              '${version.versionNumber}',
-            ),
+            _t('Tariff: Version {number}')
+                .replaceAll('{number}', '${version.versionNumber}'),
             style: pw.TextStyle(fontWeight: pw.FontWeight.bold),
           ),
           pw.Text('${_t('Created')}: ${Formatters.date(version.createdAt)}'),
@@ -535,9 +533,7 @@ class ReportService {
     ];
     for (final transaction in transactions) {
       final details = transaction.items
-          .map(
-            (item) => '${_t(item.bottleClass.label)}: ${item.quantity}',
-          )
+          .map((item) => '${_t(item.bottleClass.label)}: ${item.quantity}')
           .join(', ');
       movementRows.add([
         Formatters.dateTime(transaction.transactionDate),

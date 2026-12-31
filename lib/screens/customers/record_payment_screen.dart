@@ -111,7 +111,7 @@ class _RecordPaymentScreenState extends State<RecordPaymentScreen> {
       );
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
+          SnackBar(
             content: Text(context.trCurrent('Payment recorded successfully')),
             backgroundColor: AppColors.success,
           ),

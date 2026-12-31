@@ -196,6 +196,7 @@ class _BottleReportsScreenState extends State<BottleReportsScreen> {
                 for (final bottleClass in BottleClass.values)
                   if (_classification == null || _classification == bottleClass)
                     _classSummaryCard(
+                      context: context,
                       bottleClass: bottleClass,
                       customers: customers,
                       summaries: currentSummaries,
@@ -203,6 +204,7 @@ class _BottleReportsScreenState extends State<BottleReportsScreen> {
                       customerFilter: _customerId,
                     ),
                 _overallSummaryCard(
+                  context: context,
                   customers: customers,
                   summaries: currentSummaries,
                   periodTransactions: rangeTransactions,
@@ -224,7 +226,7 @@ class _BottleReportsScreenState extends State<BottleReportsScreen> {
                   )
                 else
                   for (final transaction in rangeTransactions)
-                    _transactionTile(transaction, customerNames),
+                    _transactionTile(context, transaction, customerNames),
                 const SizedBox(height: 12),
                 Row(
                   children: [
@@ -265,6 +267,7 @@ class _BottleReportsScreenState extends State<BottleReportsScreen> {
   }
 
   Widget _classSummaryCard({
+    required BuildContext context,
     required BottleClass bottleClass,
     required List<Customer> customers,
     required Map<String, BottleCustomerSummary> summaries,
@@ -308,7 +311,7 @@ class _BottleReportsScreenState extends State<BottleReportsScreen> {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(
-              bottleClass.label,
+              context.tr(bottleClass.label),
               style: const TextStyle(
                 fontSize: 15,
                 fontWeight: FontWeight.w600,
@@ -318,10 +321,23 @@ class _BottleReportsScreenState extends State<BottleReportsScreen> {
             const SizedBox(height: 10),
             Row(
               children: [
-                _reportValue(label: 'Given in period', value: givenInPeriod),
-                _reportValue(label: 'Returned', value: returnedInPeriod),
-                _reportValue(label: 'Outstanding', value: outstanding),
                 _reportValue(
+                  context: context,
+                  label: 'Given in period',
+                  value: givenInPeriod,
+                ),
+                _reportValue(
+                  context: context,
+                  label: 'Returned',
+                  value: returnedInPeriod,
+                ),
+                _reportValue(
+                  context: context,
+                  label: 'Outstanding',
+                  value: outstanding,
+                ),
+                _reportValue(
+                  context: context,
                   label: 'Customers holding',
                   value: holdingCustomers,
                 ),
@@ -334,6 +350,7 @@ class _BottleReportsScreenState extends State<BottleReportsScreen> {
   }
 
   Widget _overallSummaryCard({
+    required BuildContext context,
     required List<Customer> customers,
     required Map<String, BottleCustomerSummary> summaries,
     required List<BottleTransaction> periodTransactions,
@@ -380,17 +397,30 @@ class _BottleReportsScreenState extends State<BottleReportsScreen> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const Text(
-              'Overall totals',
+            Text(
+              context.tr('Overall totals'),
               style: TextStyle(fontWeight: FontWeight.w600),
             ),
             const SizedBox(height: 10),
             Row(
               children: [
-                _reportValue(label: 'Given in period', value: given),
-                _reportValue(label: 'Returned', value: returned),
-                _reportValue(label: 'Outstanding', value: outstanding),
                 _reportValue(
+                  context: context,
+                  label: 'Given in period',
+                  value: given,
+                ),
+                _reportValue(
+                  context: context,
+                  label: 'Returned',
+                  value: returned,
+                ),
+                _reportValue(
+                  context: context,
+                  label: 'Outstanding',
+                  value: outstanding,
+                ),
+                _reportValue(
+                  context: context,
                   label: 'Customers holding',
                   value: holdingCustomers,
                 ),
@@ -403,6 +433,7 @@ class _BottleReportsScreenState extends State<BottleReportsScreen> {
   }
 
   Widget _transactionTile(
+    BuildContext context,
     BottleTransaction transaction,
     Map<String, String> customerNames,
   ) => Card(
@@ -417,12 +448,12 @@ class _BottleReportsScreenState extends State<BottleReportsScreen> {
             : AppColors.success,
       ),
       title: Text(
-        customerNames[transaction.customerId] ?? 'Customer',
+        customerNames[transaction.customerId] ?? context.tr('Customer'),
         maxLines: 1,
         overflow: TextOverflow.ellipsis,
       ),
       subtitle: Text(
-        '${transaction.type.label} · ${transaction.items.map((item) => '${item.bottleClass.label}: ${item.quantity}').join(', ')}',
+        '${context.tr(transaction.type.label)} · ${transaction.items.map((item) => '${context.tr(item.bottleClass.label)}: ${item.quantity}').join(', ')}',
       ),
       trailing: Text(
         Formatters.date(transaction.transactionDate),
@@ -431,7 +462,11 @@ class _BottleReportsScreenState extends State<BottleReportsScreen> {
     ),
   );
 
-  Widget _reportValue({required String label, required int value}) => Expanded(
+  Widget _reportValue({
+    required BuildContext context,
+    required String label,
+    required int value,
+  }) => Expanded(
     child: Column(
       children: [
         Text(
@@ -439,7 +474,7 @@ class _BottleReportsScreenState extends State<BottleReportsScreen> {
           style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 16),
         ),
         Text(
-          label,
+          context.tr(label),
           textAlign: TextAlign.center,
           style: const TextStyle(color: AppColors.textSecondary, fontSize: 10),
         ),
@@ -513,7 +548,12 @@ class _BottleReportsScreenState extends State<BottleReportsScreen> {
       );
       await Printing.layoutPdf(onLayout: (_) => bytes);
     } catch (error) {
-      _showError('Could not create bottle report: $error');
+      _showError(
+        context.trCurrent(
+          'Could not create bottle report: {error}',
+          arguments: {'error': error},
+        ),
+      );
     }
   }
 
@@ -544,13 +584,18 @@ class _BottleReportsScreenState extends State<BottleReportsScreen> {
         SnackBar(
           content: Text(
             path == null
-                ? 'PDF save was cancelled'
-                : 'Bottle report PDF saved.',
+                ? context.trCurrent('PDF save was cancelled')
+                : context.trCurrent('Bottle report PDF saved.'),
           ),
         ),
       );
     } catch (error) {
-      _showError('Could not save bottle report: $error');
+      _showError(
+        context.trCurrent(
+          'Could not save bottle report: {error}',
+          arguments: {'error': error},
+        ),
+      );
     }
   }
 
