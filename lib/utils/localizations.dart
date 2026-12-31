@@ -254,7 +254,8 @@ class DbLocalizations {
     'Preparing bottle report...': 'Turimo gutegura raporo y\'amacupa...',
     'transactions': 'ibikorwa',
     'Preview / Print PDF': 'Reba / Sohora PDF',
-    'No bottle activity in this period': 'Nta bikorwa by\'amacupa muri iki gihe',
+    'No bottle activity in this period':
+        'Nta bikorwa by\'amacupa muri iki gihe',
     'View bottle summaries, filter dates, and export PDF.':
         'Reba incamake y\'amacupa, hitamo amatariki kandi ukore PDF.',
     'Given in period': 'Yatanzwe muri iki gihe',
@@ -311,13 +312,10 @@ class DbLocalizations {
     'Returned (period)': 'Yagaruwe (iki gihe)',
     'Holding': 'Ayafite',
     'Tariff v{number}': 'Ibiciro v{number}',
-    'DBM currently records and displays all amounts in Rwandan francs (RWF).':
-        'DBM ibika kandi ikerekana amafaranga yose mu mafaranga y\'u Rwanda (RWF).',
+    'DBM currently records and displays all amounts in Rwandan francs (RWF).': 'DBM ibika kandi ikerekana amafaranga yose mu mafaranga y\'u Rwanda (RWF).',
     'Device local time': 'Igihe cya telefoni',
-    'Dates use your device local time. Set your device timezone to Africa/Kigali for Kigali business time.':
-        'Amatariki akoresha igihe cya telefoni. Shyiraho Africa/Kigali kugira ngo ukoreshe igihe cy\'i Kigali.',
-    'DBM is an offline-first debt management system. Version 1.0.0':
-        'DBM ni porogaramu icunga amadeni kandi ikora idakeneye interineti. Verisiyo 1.0.0',
+    'Dates use your device local time. Set your device timezone to Africa/Kigali for Kigali business time.': 'Amatariki akoresha igihe cya telefoni. Shyiraho Africa/Kigali kugira ngo ukoreshe igihe cy\'i Kigali.',
+    'DBM is an offline-first debt management system. Version 1.0.0': 'DBM ni porogaramu icunga amadeni kandi ikora idakeneye interineti. Verisiyo 1.0.0',
     'Record debt of {amount} for {name}?':
         'Andika ideni rya {amount} rya {name}?',
     'Record payment of {amount} from {name}?':

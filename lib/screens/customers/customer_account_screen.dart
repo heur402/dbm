@@ -117,7 +117,9 @@ class _CustomerAccountScreenState extends State<CustomerAccountScreen>
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text('${context.trCurrent('Could not save statement')}: $error'),
+          content: Text(
+            '${context.trCurrent('Could not save statement')}: $error',
+          ),
         ),
       );
     }
