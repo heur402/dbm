@@ -123,7 +123,7 @@ class ReportService {
           _brandHeader(businessName, 'Daily Business Report', logo),
           pw.SizedBox(height: 8),
           pw.Text(
-            'Reporting date: ${Formatters.date(date)}',
+            '${_t('Reporting date')}: ${Formatters.date(date)}',
             style: pw.TextStyle(fontWeight: pw.FontWeight.bold),
           ),
           pw.SizedBox(height: 20),
@@ -132,12 +132,12 @@ class ReportService {
           _statRow('Outstanding for selected day', debtTotal - paidTotal),
           pw.Divider(),
           pw.Text(
-            'Debt transactions',
+            _t('Debt transactions'),
             style: pw.TextStyle(fontWeight: pw.FontWeight.bold),
           ),
           pw.SizedBox(height: 8),
           if (debts.isEmpty)
-            pw.Text('No debts recorded.')
+            pw.Text(_t('No debts recorded.'))
           else
             _table([
               ['Reference', 'Time', 'Amount'],
@@ -151,12 +151,12 @@ class ReportService {
             ]),
           pw.SizedBox(height: 12),
           pw.Text(
-            'Payment transactions',
+            _t('Payment transactions'),
             style: pw.TextStyle(fontWeight: pw.FontWeight.bold),
           ),
           pw.SizedBox(height: 8),
           if (payments.isEmpty)
-            pw.Text('No payments recorded.')
+            pw.Text(_t('No payments recorded.'))
           else
             _table([
               ['Reference', 'Time', 'Amount'],
@@ -172,7 +172,14 @@ class ReportService {
         footer: (context) => pw.Align(
           alignment: pw.Alignment.centerRight,
           child: pw.Text(
-            'Page ${context.pageNumber} of ${context.pagesCount}',
+            DbLocalizations.translate(
+              'Page {page} of {pages}',
+              language: language,
+              arguments: {
+                'page': context.pageNumber,
+                'pages': context.pagesCount,
+              },
+            ),
             style: const pw.TextStyle(fontSize: 9, color: PdfColors.grey700),
           ),
         ),
@@ -197,19 +204,19 @@ class ReportService {
         margin: const pw.EdgeInsets.all(32),
         build: (_) => [
           _brandHeader(businessName, 'Daily Business Report', logo),
-          pw.Text('Reporting date: ${Formatters.date(date)}'),
+          pw.Text('${_t('Reporting date')}: ${Formatters.date(date)}'),
           pw.SizedBox(height: 16),
           _statRow('New debts', debtTotal),
           _statRow('Payments received', paidTotal),
           _statRow('Outstanding for selected day', debtTotal - paidTotal),
           pw.Divider(),
           pw.Text(
-            'Debt transactions',
+            _t('Debt transactions'),
             style: pw.TextStyle(fontWeight: pw.FontWeight.bold),
           ),
           pw.SizedBox(height: 6),
           if (debts.isEmpty)
-            pw.Text('No debts recorded.')
+            pw.Text(_t('No debts recorded.'))
           else
             _table([
               ['Reference', 'Time', 'Amount'],
@@ -223,12 +230,12 @@ class ReportService {
             ]),
           pw.SizedBox(height: 12),
           pw.Text(
-            'Payment transactions',
+            _t('Payment transactions'),
             style: pw.TextStyle(fontWeight: pw.FontWeight.bold),
           ),
           pw.SizedBox(height: 6),
           if (payments.isEmpty)
-            pw.Text('No payments recorded.')
+            pw.Text(_t('No payments recorded.'))
           else
             _table([
               ['Reference', 'Time', 'Amount'],
@@ -244,7 +251,14 @@ class ReportService {
         footer: (context) => pw.Align(
           alignment: pw.Alignment.centerRight,
           child: pw.Text(
-            'Page ${context.pageNumber} of ${context.pagesCount}',
+            DbLocalizations.translate(
+              'Page {page} of {pages}',
+              language: language,
+              arguments: {
+                'page': context.pageNumber,
+                'pages': context.pagesCount,
+              },
+            ),
             style: const pw.TextStyle(fontSize: 9, color: PdfColors.grey700),
           ),
         ),
@@ -267,13 +281,16 @@ class ReportService {
         build: (_) => [
           _brandHeader(businessName, 'Tariff Document', logo),
           pw.Text(
-            'Tariff: Version ${version.versionNumber}',
+            _t('Tariff: Version {number}').replaceAll(
+              '{number}',
+              '${version.versionNumber}',
+            ),
             style: pw.TextStyle(fontWeight: pw.FontWeight.bold),
           ),
-          pw.Text('Created: ${Formatters.date(version.createdAt)}'),
+          pw.Text('${_t('Created')}: ${Formatters.date(version.createdAt)}'),
           pw.SizedBox(height: 16),
           if (products.isEmpty)
-            pw.Text('No products are available in this tariff.')
+            pw.Text(_t('No products are available in this tariff.'))
           else
             _table([
               ['Product / Service', 'Unit', 'Price'],
@@ -289,7 +306,14 @@ class ReportService {
         footer: (context) => pw.Align(
           alignment: pw.Alignment.centerRight,
           child: pw.Text(
-            'Page ${context.pageNumber} of ${context.pagesCount}',
+            DbLocalizations.translate(
+              'Page {page} of {pages}',
+              language: language,
+              arguments: {
+                'page': context.pageNumber,
+                'pages': context.pagesCount,
+              },
+            ),
             style: const pw.TextStyle(fontSize: 9, color: PdfColors.grey700),
           ),
         ),
@@ -340,12 +364,12 @@ class ReportService {
           pw.SizedBox(height: 16),
           _statRow('Opening balance', openingBalance),
           pw.Text(
-            'Debt history',
+            _t('Debt history'),
             style: pw.TextStyle(fontWeight: pw.FontWeight.bold),
           ),
           pw.SizedBox(height: 6),
           if (debts.isEmpty)
-            pw.Text('No debts in this period.')
+            pw.Text(_t('No debts in this period.'))
           else
             _table([
               ['Date', 'Reference', 'Amount'],
@@ -359,12 +383,12 @@ class ReportService {
             ]),
           pw.SizedBox(height: 10),
           pw.Text(
-            'Payment history',
+            _t('Payment history'),
             style: pw.TextStyle(fontWeight: pw.FontWeight.bold),
           ),
           pw.SizedBox(height: 6),
           if (payments.isEmpty)
-            pw.Text('No payments in this period.')
+            pw.Text(_t('No payments in this period.'))
           else
             _table([
               ['Date', 'Reference', 'Amount'],
@@ -384,7 +408,14 @@ class ReportService {
         footer: (context) => pw.Align(
           alignment: pw.Alignment.centerRight,
           child: pw.Text(
-            'Page ${context.pageNumber} of ${context.pagesCount}',
+            DbLocalizations.translate(
+              'Page {page} of {pages}',
+              language: language,
+              arguments: {
+                'page': context.pageNumber,
+                'pages': context.pagesCount,
+              },
+            ),
             style: const pw.TextStyle(fontSize: 9, color: PdfColors.grey700),
           ),
         ),
@@ -422,16 +453,18 @@ class ReportService {
           pw.Text(customer.phone),
           if (customer.address != null) pw.Text(customer.address!),
           pw.SizedBox(height: 10),
-          pw.Text('Period: ${Formatters.date(from)} - ${Formatters.date(to)}'),
+          pw.Text(
+            '${_t('Period')}: ${Formatters.date(from)} - ${Formatters.date(to)}',
+          ),
           pw.SizedBox(height: 12),
           _statRow('Opening balance', openingBalance),
           pw.Text(
-            'Debt history',
+            _t('Debt history'),
             style: pw.TextStyle(fontWeight: pw.FontWeight.bold),
           ),
           pw.SizedBox(height: 6),
           if (debts.isEmpty)
-            pw.Text('No debts in this period.')
+            pw.Text(_t('No debts in this period.'))
           else
             _table([
               ['Date', 'Reference', 'Amount'],
@@ -445,12 +478,12 @@ class ReportService {
             ]),
           pw.SizedBox(height: 12),
           pw.Text(
-            'Payment history',
+            _t('Payment history'),
             style: pw.TextStyle(fontWeight: pw.FontWeight.bold),
           ),
           pw.SizedBox(height: 6),
           if (payments.isEmpty)
-            pw.Text('No payments in this period.')
+            pw.Text(_t('No payments in this period.'))
           else
             _table([
               ['Date', 'Reference', 'Amount'],
@@ -470,7 +503,14 @@ class ReportService {
         footer: (context) => pw.Align(
           alignment: pw.Alignment.centerRight,
           child: pw.Text(
-            'Page ${context.pageNumber} of ${context.pagesCount}',
+            DbLocalizations.translate(
+              'Page {page} of {pages}',
+              language: language,
+              arguments: {
+                'page': context.pageNumber,
+                'pages': context.pagesCount,
+              },
+            ),
             style: const pw.TextStyle(fontSize: 9, color: PdfColors.grey700),
           ),
         ),
@@ -495,11 +535,13 @@ class ReportService {
     ];
     for (final transaction in transactions) {
       final details = transaction.items
-          .map((item) => '${item.bottleClass.label}: ${item.quantity}')
+          .map(
+            (item) => '${_t(item.bottleClass.label)}: ${item.quantity}',
+          )
           .join(', ');
       movementRows.add([
         Formatters.dateTime(transaction.transactionDate),
-        customerNames[transaction.customerId] ?? 'Customer',
+        customerNames[transaction.customerId] ?? _t('Customer'),
         transaction.type.label,
         transaction.notes?.isNotEmpty == true
             ? '$details; ${transaction.notes}'
@@ -514,7 +556,7 @@ class ReportService {
         build: (_) => [
           _brandHeader(businessName, title, logo),
           pw.Text(
-            'Reporting period: $period',
+            '${_t('Reporting period')}: $period',
             style: pw.TextStyle(fontWeight: pw.FontWeight.bold),
           ),
           if (customerDetails != null) ...[
@@ -523,26 +565,33 @@ class ReportService {
           ],
           pw.SizedBox(height: 14),
           pw.Text(
-            'Bottle summary',
+            _t('Bottle summary'),
             style: pw.TextStyle(fontWeight: pw.FontWeight.bold),
           ),
           pw.SizedBox(height: 6),
           _table(summaryRows),
           pw.SizedBox(height: 16),
           pw.Text(
-            'Bottle transaction history',
+            _t('Bottle transaction history'),
             style: pw.TextStyle(fontWeight: pw.FontWeight.bold),
           ),
           pw.SizedBox(height: 6),
           if (transactions.isEmpty)
-            pw.Text('No bottle transactions in this reporting period.')
+            pw.Text(_t('No bottle transactions in this reporting period.'))
           else
             _table(movementRows),
         ],
         footer: (context) => pw.Align(
           alignment: pw.Alignment.centerRight,
           child: pw.Text(
-            'Page ${context.pageNumber} of ${context.pagesCount}',
+            DbLocalizations.translate(
+              'Page {page} of {pages}',
+              language: language,
+              arguments: {
+                'page': context.pageNumber,
+                'pages': context.pagesCount,
+              },
+            ),
             style: const pw.TextStyle(fontSize: 9, color: PdfColors.grey700),
           ),
         ),

@@ -192,6 +192,82 @@ class DbLocalizations {
         'Kora kopi y\'amakuru kandi uyasubizeho mu buryo bwizewe.',
     'Configure the business name and preferences.':
         'Hindura izina ry\'ubucuruzi n\'ibyo ukunda.',
+    'Open DBM and wait for your dashboard to load.':
+        'Fungura DBM utegereze ko ahabanza hafunguka.',
+    'Use the bottom navigation to open Home, Customers, Tariffs, Reports, or More.':
+        'Koresha utubuto two hasi ufungure Ahabanza, Abakiriya, Tarifu, Raporo cyangwa Ibindi.',
+    'Use the dashboard cards to see debt, payment, outstanding, and customer totals.':
+        'Reba ku makarita yo ahabanza kugira ngo umenye amadeni, ubwishyu, asigaye n\'abakiriya.',
+    'Open Customers and tap the person-add button.':
+        'Fungura Abakiriya ukande ku kimenyetso cyo kongeraho umuntu.',
+    'Enter the customer name and phone number.':
+        'Andika izina n\'nimero ya telefoni by\'umukiriya.',
+    'Open a customer to view, edit, add debts, record payments, or archive their record.':
+        'Fungura umukiriya kugira ngo urebe cyangwa uhindure amakuru, wongere ideni, wandike ubwishyu cyangwa ubike amakuru ye.',
+    'Open Tariffs to view the active tariff and products.':
+        'Fungura Tarifu kugira ngo urebe urutonde rw\'ibiciro n\'ibicuruzwa bikora.',
+    'Tap Add product to add a product or service and set its price.':
+        'Kanda Ongeraho igicuruzwa kugira ngo wongeremo igicuruzwa cyangwa serivisi n\'igiciro cyabyo.',
+    'Use Create New Version to keep older prices while preparing a new tariff.':
+        'Koresha Kora urutonde rushya kugira ngo ubike ibiciro byabanje ukore urundi rutonde.',
+    'Open a customer account or tap New Debt.':
+        'Fungura konti y\'umukiriya cyangwa ukande ideni rishya.',
+    'Select the customer and the tariff version.':
+        'Hitamo umukiriya n\'urutonde rw\'ibiciro.',
+    'Tap add beside products, then use plus or minus to change quantities.':
+        'Kanda kongeraho iruhande rw\'ibicuruzwa, ukoresheho kongera cyangwa kugabanya ingano.',
+    'Review the total and tap Save Debt.':
+        'Reba igiteranyo ukande Bika ideni.',
+    'Open the customer account and tap Payment.':
+        'Fungura konti y\'umukiriya ukande Ubwishyu.',
+    'Enter the amount and optional payment details.':
+        'Andika amafaranga n\'andi makuru y\'ubwishyu niba ahari.',
+    'Confirm the payment; the balance and dashboard update automatically.':
+        'Emeza ubwishyu; amafaranga asigaye n\'ahabanza birivugurura.',
+    'Open Reports and choose a daily report date.':
+        'Fungura Raporo uhitemo itariki ya raporo y\'umunsi.',
+    'Review debt totals, payments received, and transaction references.':
+        'Reba igiteranyo cy\'amadeni, ubwishyu bwakiriwe na nomero z\'ibikorwa.',
+    'For a customer statement, select the customer and date range.':
+        'Kugira ngo ubone raporo y\'umukiriya, hitamo umukiriya n\'igihe.',
+    'Open the tariff, report, or customer statement screen.':
+        'Fungura urutonde rw\'ibiciro, raporo cyangwa raporo y\'umukiriya.',
+    'Tap the PDF or Print action and preview the document.':
+        'Kanda PDF cyangwa Sohora urebe inyandiko mbere.',
+    'Use Android print services to print or use Save to Documents.':
+        'Koresha uburyo bwo gusohora bwa Android cyangwa Bika mu nyandiko.',
+    'Share the PDF using the Android share menu when available.':
+        'Sangiza abandi PDF ukoresheje uburyo bwo gusangiza bwa Android.',
+    'Open More, then choose Archived records.':
+        'Fungura Ibindi, uhitemo Ibyabitswe.',
+    'Review customers, debts, or payments in their tabs.':
+        'Reba abakiriya, amadeni cyangwa ubwishyu mu mapaji yabyo.',
+    'Tap restore to return a record to its original section.':
+        'Kanda Subizaho kugira ngo usubize amakuru aho yari ari.',
+    'Permanent deletion requires confirmation and cannot be undone.':
+        'Gusiba burundu bisaba kubyemeza kandi ntibishobora gusubizwa.',
+    'Open Bottles from the bottom navigation or the bottle shortcut on Home.':
+        'Fungura Amacupa ukoresheje utubuto two hasi cyangwa akamenyetso k\'amacupa kuri Ahabanza.',
+    'Tap Give Bottles, choose a customer, then enter quantities by bottle class.':
+        'Kanda Tanga amacupa, uhitemo umukiriya, wandike umubare kuri buri bwoko.',
+    'Open a customer to review their bottle balances and activity history.':
+        'Fungura umukiriya urebe amacupa asigaye n\'amateka y\'ibikorwa.',
+    'Tap Return Bottles and enter the returned quantities. DBM prevents returning more than is owed.':
+        'Kanda Subiza amacupa wandike ayagaruwe. DBM ntiyemera gusubiza arenze ayo umukiriya afitiye ideni.',
+    'Open Bottle Reports to filter by date, class, or customer, then preview or save a PDF.':
+        'Fungura Raporo z\'amacupa uhitemo itariki, ubwoko cyangwa umukiriya, hanyuma urebe cyangwa ubike PDF.',
+    'Open More and choose Backup to create a shareable database backup.':
+        'Fungura Ibindi uhitemo Kora kopi y\'amakuru kugira ngo uyisangize abandi.',
+    'Store the backup in a safe place.':
+        'Bika kopi y\'amakuru ahantu hatekanye.',
+    'Use Restore only when you intend to replace current local data.':
+        'Koresha Subizaho gusa igihe ushaka gusimbuza amakuru ari muri telefoni.',
+    'Open More to view business settings.':
+        'Fungura Ibindi urebe igenamiterere ry\'ubucuruzi.',
+    'Tap Business name to update the name printed on documents.':
+        'Kanda Izina ry\'ubucuruzi uhindure izina rigaragara ku nyandiko.',
+    'Review archive and support options from the same screen.':
+        'Reba uburyo bwo kubika amakuru n\'ubufasha kuri iyi paji.',
     'Amount Received': 'Amafaranga yakiriwe',
     'Payment Method': 'Uburyo bwo kwishyura',
     'Full Balance': 'Amafaranga yose asigaye',
@@ -336,6 +412,33 @@ class DbLocalizations {
         'Raporo y\'amacupa ntiyabitswe: {error}',
     'Could not create bottle report: {error}':
         'Raporo y\'amacupa ntiyakozwe: {error}',
+    'Delete customer permanently?': 'Siba umukiriya burundu?',
+    'This permanently deletes {name} and all of their debt and payment records.':
+        'Ibi bisiba burundu {name} n\'amadeni yose n\'ubwishyu bwe.',
+    'Delete debt permanently?': 'Siba ideni burundu?',
+    'Delete payment permanently?': 'Siba ubwishyu burundu?',
+    'This cannot be undone.': 'Ibi ntibishobora gusubizwa inyuma.',
+    'Delete Permanently': 'Siba burundu',
+    'Archive': 'Bika mu byahishwe',
+    'Delete customer': 'Siba umukiriya',
+    'All products': 'Ibicuruzwa byose',
+    'Save Changes': 'Bika impinduka',
+    'Add customer': 'Ongeraho umukiriya',
+    'Continue': 'Komeza',
+    'Backup failed: {error}': 'Kopi ntiyakozwe: {error}',
+    'Restore failed: {error}': 'Kugarura amakuru byanze: {error}',
+    'More settings and support': 'Ibindi, igenamiterere n\'ubufasha',
+    'No bottle transactions in this reporting period.':
+        'Nta bikorwa by\'amacupa muri iki gihe cya raporo.',
+    'Bottle summary': 'Incamake y\'amacupa',
+    'Bottle transaction history': 'Amateka y\'ibikorwa by\'amacupa',
+    'Date and time': 'Itariki n\'igihe',
+    'Movement': 'Igikorwa',
+    'Bottle details': 'Ibisobanuro by\'icupa',
+    'Bottle Movement Report': 'Raporo y\'ibikorwa by\'amacupa',
+    'Bottle Statement': 'Raporo y\'amacupa',
+    'Select a topic from Help and Instructions.':
+        'Hitamo umutwe mu Bufasha n\'amabwiriza.',
     'Restoring replaces all current local DBM data.':
         'Kugarura amakuru bisimbura amakuru yose ari muri DBM.',
   };
