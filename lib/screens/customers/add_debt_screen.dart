@@ -265,7 +265,7 @@ class _SectionLabel extends StatelessWidget {
           child: Center(child: Text(number, style: GoogleFonts.inter(color: Colors.white, fontSize: 12, fontWeight: FontWeight.bold))),
         ),
         const SizedBox(width: 8),
-        Text(title, style: GoogleFonts.inter(fontSize: 15, fontWeight: FontWeight.w600)),
+        Text(context.tr(title), style: GoogleFonts.inter(fontSize: 15, fontWeight: FontWeight.w600)),
       ],
     );
   }

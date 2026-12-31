@@ -9,6 +9,7 @@ import '../../models/customer.dart';
 import '../../providers/bottle_provider.dart';
 import '../../providers/customer_provider.dart';
 import '../../routes/app_router.dart';
+import '../../utils/localizations.dart';
 import '../../widgets/common/db_misc.dart';
 import '../../widgets/common/db_states.dart';
 import '../../widgets/common/db_text_field.dart';
@@ -72,18 +73,18 @@ class _BottleMovementScreenState extends State<BottleMovementScreen> {
     return Scaffold(
       backgroundColor: AppColors.background,
       appBar: AppBar(
-        title: Text(_isReturn ? 'Return Bottles' : 'Give Bottles'),
+        title: Text(context.tr(_isReturn ? 'Return Bottles' : 'Give Bottles')),
       ),
       body:
           customers.loading ||
               _loadingCustomer ||
               (_isReturn && bottles.loading)
-          ? const DbLoadingState(message: 'Preparing bottle movement...')
+          ? DbLoadingState(message: context.tr('Preparing bottle movement...'))
           : ListView(
               padding: const EdgeInsets.all(16),
               children: [
                 Text(
-                  _isReturn ? 'Record bottles returned by a customer.' : 'Record the bottle classes and quantities given to a customer.',
+                  context.tr(_isReturn ? 'Record bottles returned by a customer.' : 'Record the bottle classes and quantities given to a customer.'),
                   style: GoogleFonts.inter(
                     color: AppColors.textSecondary,
                     fontSize: 14,
@@ -104,7 +105,7 @@ class _BottleMovementScreenState extends State<BottleMovementScreen> {
                   const Padding(
                     padding: EdgeInsets.only(top: 8),
                     child: Text(
-                      'This customer could not be found. Return to the bottle list and select an active customer.',
+                      context.tr('This customer could not be found. Return to the bottle list and select an active customer.'),
                       style: TextStyle(color: AppColors.danger),
                     ),
                   ),
@@ -114,7 +115,7 @@ class _BottleMovementScreenState extends State<BottleMovementScreen> {
                     child: TextButton.icon(
                       onPressed: _saving || _confirming ? null : _addCustomer,
                       icon: const Icon(Icons.person_add_alt_1, size: 18),
-                      label: const Text('Add a customer'),
+                      label: Text(context.tr('Add a customer')),
                     ),
                   ),
                 const SizedBox(height: 16),
@@ -129,7 +130,7 @@ class _BottleMovementScreenState extends State<BottleMovementScreen> {
                         child: OutlinedButton.icon(
                           onPressed: _saving || _confirming ? null : _addEntry,
                           icon: const Icon(Icons.add),
-                          label: const Text('Add Another Bottle Class'),
+                          label: Text(context.tr('Add Another Bottle Class')),
                         ),
                       ),
                     ],
@@ -143,7 +144,7 @@ class _BottleMovementScreenState extends State<BottleMovementScreen> {
                       Icons.calendar_today_outlined,
                       color: AppColors.primary,
                     ),
-                    title: const Text('Transaction date'),
+                    title: Text(context.tr('Transaction date')),
                     subtitle: Text(
                       '${_date.day.toString().padLeft(2, '0')}/${_date.month.toString().padLeft(2, '0')}/${_date.year}',
                     ),
@@ -165,7 +166,7 @@ class _BottleMovementScreenState extends State<BottleMovementScreen> {
                 if (_error != null) ...[
                   const SizedBox(height: 12),
                   Text(
-                    _error!,
+                    context.tr(_error!),
                     style: const TextStyle(color: AppColors.danger),
                   ),
                 ],
@@ -185,7 +186,7 @@ class _BottleMovementScreenState extends State<BottleMovementScreen> {
                           )
                         : Icon(_isReturn ? Icons.assignment_return : Icons.add),
                     label: Text(
-                      _isReturn ? 'Confirm Return' : 'Confirm Bottles Given',
+                      context.tr(_isReturn ? 'Confirm Return' : 'Confirm Bottles Given'),
                     ),
                   ),
                 ),
@@ -207,7 +208,7 @@ class _BottleMovementScreenState extends State<BottleMovementScreen> {
                 child: DropdownButtonFormField<BottleClass>(
                   initialValue: entry.bottleClass,
                   decoration: const InputDecoration(
-                    labelText: 'Bottle class',
+                    labelText: context.tr('Bottle class'),
                     isDense: true,
                   ),
                   items: BottleClass.values
@@ -221,7 +222,7 @@ class _BottleMovementScreenState extends State<BottleMovementScreen> {
                                 backgroundColor: _classColor(bottleClass),
                               ),
                               const SizedBox(width: 8),
-                              Text(bottleClass.label),
+                              Text(context.tr(bottleClass.label)),
                             ],
                           ),
                         ),
@@ -238,7 +239,7 @@ class _BottleMovementScreenState extends State<BottleMovementScreen> {
               ),
               if (_entries.length > 1)
                 IconButton(
-                  tooltip: 'Remove bottle class',
+                  tooltip: context.tr('Remove bottle class'),
                   onPressed: _saving || _confirming
                       ? null
                       : () => _removeEntry(index),
@@ -254,9 +255,9 @@ class _BottleMovementScreenState extends State<BottleMovementScreen> {
             controller: entry.quantityController,
             keyboardType: TextInputType.number,
             decoration: InputDecoration(
-              labelText: 'Number of bottles',
+              labelText: context.tr('Number of bottles'),
               helperText: _isReturn
-                  ? 'Outstanding in this class: $available'
+                  ? '${context.tr('Outstanding in this class')}: $available'
                   : null,
               border: const OutlineInputBorder(),
             ),
@@ -275,7 +276,7 @@ class _BottleMovementScreenState extends State<BottleMovementScreen> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            'Current bottles outstanding',
+            context.tr('Current bottles outstanding'),
             style: GoogleFonts.inter(fontWeight: FontWeight.w600),
           ),
           const SizedBox(height: 8),
@@ -284,7 +285,7 @@ class _BottleMovementScreenState extends State<BottleMovementScreen> {
               padding: const EdgeInsets.symmetric(vertical: 2),
               child: Row(
                 children: [
-                  Expanded(child: Text(bottleClass.label)),
+                  Expanded(child: Text(context.tr(bottleClass.label))),
                   Text('${summary.outstandingFor(bottleClass)}'),
                 ],
               ),
@@ -402,7 +403,7 @@ class _BottleMovementScreenState extends State<BottleMovementScreen> {
     });
     final confirmed = await DbConfirmDialog.show(
       context,
-      title: _isReturn ? 'Confirm bottle return' : 'Confirm bottles given',
+      title: context.tr(_isReturn ? 'Confirm bottle return' : 'Confirm bottles given'),
       message: '${_customer!.name}\n\n$description',
       confirmLabel: _isReturn ? 'Confirm Return' : 'Confirm',
     );
@@ -441,7 +442,7 @@ class _BottleMovementScreenState extends State<BottleMovementScreen> {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text(
-            _isReturn ? 'Bottle return recorded.' : 'Bottles given recorded.',
+            context.tr(_isReturn ? 'Bottle return recorded.' : 'Bottles given recorded.'),
           ),
           backgroundColor: AppColors.success,
         ),
@@ -490,8 +491,8 @@ class _CustomerField extends StatelessWidget {
         customer == null ? Icons.person_search_outlined : Icons.person_outline,
         color: AppColors.primary,
       ),
-      title: Text(customer?.name ?? 'Select a customer'),
-      subtitle: Text(customer?.phone ?? 'Choose from saved DBM customers'),
+      title: Text(customer?.name ?? context.tr('Select a customer')),
+      subtitle: Text(customer?.phone ?? context.tr('Choose from saved DBM customers')),
       trailing: loading
           ? const SizedBox(
               width: 18,
@@ -526,7 +527,7 @@ class _CustomerPickerDialogState extends State<_CustomerPickerDialog> {
         )
         .toList();
     return AlertDialog(
-      title: const Text('Select customer'),
+      title: Text(context.tr('Select customer')),
       content: SizedBox(
         width: double.maxFinite,
         child: Column(
@@ -535,15 +536,15 @@ class _CustomerPickerDialogState extends State<_CustomerPickerDialog> {
             TextField(
               autofocus: true,
               onChanged: (value) => setState(() => _query = value),
-              decoration: const InputDecoration(
-                hintText: 'Search name or phone',
+              decoration: InputDecoration(
+                hintText: context.tr('Search name or phone'),
                 prefixIcon: Icon(Icons.search),
               ),
             ),
             const SizedBox(height: 8),
             Flexible(
               child: customers.isEmpty
-                  ? const Center(child: Text('No customers found.'))
+                  ? Center(child: Text(context.tr('No customers found.')))
                   : ListView.builder(
                       shrinkWrap: true,
                       itemCount: customers.length,
@@ -564,7 +565,7 @@ class _CustomerPickerDialogState extends State<_CustomerPickerDialog> {
       actions: [
         TextButton(
           onPressed: () => Navigator.pop(context),
-          child: const Text('Cancel'),
+          child: Text(context.tr('Cancel')),
         ),
       ],
     );

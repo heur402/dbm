@@ -4,6 +4,7 @@ import 'package:provider/provider.dart';
 import '../../constants/app_colors.dart';
 import '../../models/tariff.dart';
 import '../../providers/tariff_provider.dart';
+import '../../utils/localizations.dart';
 import '../../widgets/common/db_buttons.dart';
 import '../../widgets/common/db_text_field.dart';
 
@@ -58,7 +59,7 @@ class _AddProductScreenState extends State<AddProductScreen> {
     final isEdit = widget.productId != null;
     return Scaffold(
       backgroundColor: AppColors.background,
-      appBar: AppBar(title: Text(isEdit ? 'Edit Product' : 'Add Product')),
+      appBar: AppBar(title: Text(context.tr(isEdit ? 'Edit Product' : 'Add Product'))),
       body: Form(
         key: _formKey,
         child: ListView(
@@ -69,7 +70,7 @@ class _AddProductScreenState extends State<AddProductScreen> {
               hint: 'e.g. Sugar',
               controller: _name,
               validator: (value) =>
-                  value == null || value.trim().isEmpty ? 'Enter a product name' : null,
+                  value == null || value.trim().isEmpty ? context.tr('Enter a product name') : null,
             ),
             const SizedBox(height: 16),
             DbTextField(
@@ -77,7 +78,7 @@ class _AddProductScreenState extends State<AddProductScreen> {
               hint: 'kg, litre, piece, bag...',
               controller: _unit,
               validator: (value) =>
-                  value == null || value.trim().isEmpty ? 'Enter a unit' : null,
+                  value == null || value.trim().isEmpty ? context.tr('Enter a unit') : null,
             ),
             const SizedBox(height: 16),
             DbTextField(
@@ -87,7 +88,7 @@ class _AddProductScreenState extends State<AddProductScreen> {
               keyboardType: TextInputType.number,
               validator: (value) {
                 final price = int.tryParse(value ?? '');
-                if (price == null || price <= 0) return 'Enter a valid price';
+                if (price == null || price <= 0) return context.tr('Enter a valid price');
                 return null;
               },
               suffix: const Padding(

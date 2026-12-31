@@ -12,6 +12,7 @@ import '../../providers/customer_provider.dart';
 import '../../providers/settings_provider.dart';
 import '../../services/report_service.dart';
 import '../../utils/formatters.dart';
+import '../../utils/localizations.dart';
 import '../../widgets/common/db_states.dart';
 
 class BottleReportsScreen extends StatefulWidget {
@@ -82,30 +83,30 @@ class _BottleReportsScreenState extends State<BottleReportsScreen> {
 
     return Scaffold(
       backgroundColor: AppColors.background,
-      appBar: AppBar(title: const Text('Bottle Reports')),
+      appBar: AppBar(title: Text(context.tr('Bottle Reports'))),
       body: bottles.loading || customerProvider.loading
-          ? const DbLoadingState(message: 'Preparing bottle report...')
+          ? DbLoadingState(message: context.tr('Preparing bottle report...'))
           : ListView(
               padding: const EdgeInsets.all(16),
               children: [
                 DropdownButtonFormField<String>(
                   initialValue: _period,
-                  decoration: const InputDecoration(
-                    labelText: 'Reporting period',
+                  decoration: InputDecoration(
+                    labelText: context.tr('Reporting period'),
                   ),
-                  items: const [
-                    DropdownMenuItem(value: 'Today', child: Text('Today')),
+                  items: [
+                    DropdownMenuItem(value: 'Today', child: Text(context.tr('Today'))),
                     DropdownMenuItem(
                       value: 'This week',
-                      child: Text('This week'),
+                      child: Text(context.tr('This week')),
                     ),
                     DropdownMenuItem(
                       value: 'This month',
-                      child: Text('This month'),
+                      child: Text(context.tr('This month')),
                     ),
                     DropdownMenuItem(
                       value: 'Custom',
-                      child: Text('Custom range'),
+                      child: Text(context.tr('Custom range')),
                     ),
                   ],
                   onChanged: (value) {
@@ -119,14 +120,14 @@ class _BottleReportsScreenState extends State<BottleReportsScreen> {
                       Expanded(
                         child: OutlinedButton(
                           onPressed: () => _pickRangeDate(isFrom: true),
-                          child: Text('From ${Formatters.date(_customFrom)}'),
+                          child: Text('${context.tr('From')} ${Formatters.date(_customFrom)}'),
                         ),
                       ),
                       const SizedBox(width: 8),
                       Expanded(
                         child: OutlinedButton(
                           onPressed: () => _pickRangeDate(isFrom: false),
-                          child: Text('To ${Formatters.date(_customTo)}'),
+                          child: Text('${context.tr('To')} ${Formatters.date(_customTo)}'),
                         ),
                       ),
                     ],
@@ -135,16 +136,16 @@ class _BottleReportsScreenState extends State<BottleReportsScreen> {
                 const SizedBox(height: 8),
                 DropdownButtonFormField<BottleClass?>(
                   initialValue: _classification,
-                  decoration: const InputDecoration(labelText: 'Bottle class'),
+                  decoration: InputDecoration(labelText: context.tr('Bottle class')),
                   items: [
                     const DropdownMenuItem<BottleClass?>(
                       value: null,
-                      child: Text('All classifications'),
+                      child: Text(context.tr('All classifications')),
                     ),
                     ...BottleClass.values.map(
                       (bottleClass) => DropdownMenuItem<BottleClass?>(
                         value: bottleClass,
-                        child: Text(bottleClass.label),
+                        child: Text(context.tr(bottleClass.label)),
                       ),
                     ),
                   ],
@@ -156,11 +157,11 @@ class _BottleReportsScreenState extends State<BottleReportsScreen> {
                       customers.any((customer) => customer.id == _customerId)
                       ? _customerId
                       : null,
-                  decoration: const InputDecoration(labelText: 'Customer'),
+                  decoration: InputDecoration(labelText: context.tr('Customer')),
                   items: [
                     const DropdownMenuItem<String?>(
                       value: null,
-                      child: Text('All customers'),
+                      child: Text(context.tr('All customers')),
                     ),
                     ...customers.map(
                       (customer) => DropdownMenuItem<String?>(
@@ -173,7 +174,7 @@ class _BottleReportsScreenState extends State<BottleReportsScreen> {
                 ),
                 const SizedBox(height: 16),
                 Text(
-                  'Summary · ${Formatters.date(range.$1)} – ${Formatters.date(range.$2.subtract(const Duration(days: 1)))}',
+                  '${context.tr('Summary')} · ${Formatters.date(range.$1)} – ${Formatters.date(range.$2.subtract(const Duration(days: 1)))}',
                   style: const TextStyle(
                     fontSize: 14,
                     fontWeight: FontWeight.w600,
@@ -197,7 +198,7 @@ class _BottleReportsScreenState extends State<BottleReportsScreen> {
                 ),
                 const SizedBox(height: 12),
                 Text(
-                  'Activity (${rangeTransactions.length} transactions)',
+                  '${context.tr('Activity')} (${rangeTransactions.length} ${context.tr('transactions')})',
                   style: const TextStyle(
                     fontSize: 16,
                     fontWeight: FontWeight.w600,
@@ -226,7 +227,7 @@ class _BottleReportsScreenState extends State<BottleReportsScreen> {
                           currentSummaries,
                         ),
                         icon: const Icon(Icons.print_outlined),
-                        label: const Text('Preview / Print PDF'),
+                        label: Text(context.tr('Preview / Print PDF')),
                       ),
                     ),
                     const SizedBox(width: 8),
@@ -241,7 +242,7 @@ class _BottleReportsScreenState extends State<BottleReportsScreen> {
                           currentSummaries,
                         ),
                         icon: const Icon(Icons.picture_as_pdf_outlined),
-                        label: const Text('Save PDF'),
+                        label: Text(context.tr('Save PDF')),
                       ),
                     ),
                   ],

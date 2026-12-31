@@ -3,6 +3,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../constants/app_colors.dart';
 import '../../routes/app_router.dart';
+import '../../utils/localizations.dart';
 
 class SupportScreen extends StatelessWidget {
   const SupportScreen({super.key});
@@ -69,7 +70,7 @@ class SupportScreen extends StatelessWidget {
 
     return Scaffold(
       backgroundColor: AppColors.background,
-      appBar: AppBar(title: const Text('Help and Instructions')),
+      appBar: AppBar(title: Text(context.tr('Help and Instructions'))),
       body: ListView.builder(
         padding: const EdgeInsets.all(16),
         itemCount: topics.length,
@@ -91,10 +92,10 @@ class SupportScreen extends StatelessWidget {
                   child: Icon(topic.icon, color: AppColors.primary),
                 ),
                 title: Text(
-                  topic.title,
+                  context.tr(topic.title),
                   style: const TextStyle(fontWeight: FontWeight.w600),
                 ),
-                subtitle: Text(topic.summary),
+                subtitle: Text(context.tr(topic.summary)),
                 trailing: const Icon(Icons.chevron_right),
                 onTap: () => context.push(
                   '${AppRoutes.supportTopic}?title=${Uri.encodeComponent(topic.title)}',
@@ -182,7 +183,7 @@ class SupportTopicScreen extends StatelessWidget {
         const <String>['Select a topic from Help and Instructions.'];
     return Scaffold(
       backgroundColor: AppColors.background,
-      appBar: AppBar(title: Text(title)),
+      appBar: AppBar(title: Text(context.tr(title))),
       body: ListView(
         padding: const EdgeInsets.all(16),
         children: [
@@ -213,7 +214,7 @@ class SupportTopicScreen extends StatelessWidget {
                           child: Padding(
                             padding: const EdgeInsets.only(top: 5),
                             child: Text(
-                              steps[i],
+                              context.tr(steps[i]),
                               style: const TextStyle(
                                 fontSize: 15,
                                 height: 1.45,

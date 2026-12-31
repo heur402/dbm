@@ -10,6 +10,7 @@ import '../../providers/bottle_provider.dart';
 import '../../providers/customer_provider.dart';
 import '../../routes/app_router.dart';
 import '../../utils/formatters.dart';
+import '../../utils/localizations.dart';
 import '../../widgets/common/db_misc.dart';
 import '../../widgets/common/db_states.dart';
 
@@ -65,22 +66,22 @@ class _BottleTrackerScreenState extends State<BottleTrackerScreen> {
     return Scaffold(
       backgroundColor: AppColors.background,
       appBar: AppBar(
-        title: const Text('Bottle Tracker'),
+        title: Text(context.tr('Bottle Tracker')),
         actions: [
           IconButton(
-            tooltip: 'Bottle reports',
+            tooltip: context.tr('Bottle reports'),
             icon: const Icon(Icons.assessment_outlined),
             onPressed: () => context.push(AppRoutes.bottleReports),
           ),
           IconButton(
-            tooltip: 'More settings and support',
+            tooltip: context.tr('More settings and support'),
             icon: const Icon(Icons.more_horiz),
             onPressed: () => context.go(AppRoutes.more),
           ),
         ],
       ),
       body: bottleProvider.loading || customerProvider.loading
-          ? const DbLoadingState(message: 'Loading bottle records...')
+          ? DbLoadingState(message: context.tr('Loading bottle records...'))
           : Column(
               children: [
                 Padding(
@@ -89,7 +90,7 @@ class _BottleTrackerScreenState extends State<BottleTrackerScreen> {
                     controller: _searchController,
                     onChanged: (value) => setState(() => _query = value),
                     decoration: InputDecoration(
-                      hintText: 'Search customers...',
+                      hintText: context.tr('Search customers...'),
                       prefixIcon: const Icon(Icons.search),
                       suffixIcon: _query.isEmpty
                           ? null
@@ -120,19 +121,19 @@ class _BottleTrackerScreenState extends State<BottleTrackerScreen> {
                       Expanded(
                         child: DropdownButtonFormField<BottleClass?>(
                           initialValue: _classification,
-                          decoration: const InputDecoration(
-                            labelText: 'Bottle class',
+                          decoration: InputDecoration(
+                            labelText: context.tr('Bottle class'),
                             isDense: true,
                           ),
                           items: [
                             const DropdownMenuItem<BottleClass?>(
                               value: null,
-                              child: Text('All classes'),
+                              child: Text(context.tr('All classes')),
                             ),
                             ...BottleClass.values.map(
                               (bottleClass) => DropdownMenuItem<BottleClass?>(
                                 value: bottleClass,
-                                child: Text(bottleClass.label),
+                                child: Text(context.tr(bottleClass.label)),
                               ),
                             ),
                           ],
@@ -142,9 +143,9 @@ class _BottleTrackerScreenState extends State<BottleTrackerScreen> {
                       ),
                       const SizedBox(width: 8),
                       IconButton(
-                        tooltip: _highestFirst
+                        tooltip: context.tr(_highestFirst
                             ? 'Sort highest outstanding first'
-                            : 'Sort lowest outstanding first',
+                            : 'Sort lowest outstanding first'),
                         onPressed: () =>
                             setState(() => _highestFirst = !_highestFirst),
                         icon: Icon(
@@ -154,15 +155,15 @@ class _BottleTrackerScreenState extends State<BottleTrackerScreen> {
                           color: AppColors.primary,
                         ),
                       ),
-                      Text(_highestFirst ? 'Highest first' : 'Lowest first'),
+                      Text(context.tr(_highestFirst ? 'Highest first' : 'Lowest first')),
                     ],
                   ),
                 ),
                 SwitchListTile(
                   contentPadding: const EdgeInsets.symmetric(horizontal: 16),
-                  title: const Text('Show all customers'),
-                  subtitle: const Text(
-                    'Includes customers with no bottles due',
+                  title: Text(context.tr('Show all customers')),
+                  subtitle: Text(
+                    context.tr('Includes customers with no bottles due'),
                   ),
                   value: _showAllCustomers,
                   onChanged: (value) =>
@@ -209,7 +210,7 @@ class _BottleTrackerScreenState extends State<BottleTrackerScreen> {
       floatingActionButton: FloatingActionButton.extended(
         onPressed: () => context.push('${AppRoutes.bottleMovement}?type=given'),
         icon: const Icon(Icons.add),
-        label: const Text('Give Bottles'),
+        label: Text(context.tr('Give Bottles')),
       ),
     );
   }
@@ -254,8 +255,13 @@ class _BottleCustomerCard extends StatelessWidget {
                       ),
                       Text(
                         summary.latestTransaction == null
-                            ? 'No bottle activity'
-                            : 'Last activity ${Formatters.date(summary.latestTransaction!)}',
+                            ? context.tr('No bottle activity')
+                            : context.tr(
+                                'Last activity {date}',
+                                arguments: {
+                                  'date': Formatters.date(summary.latestTransaction!),
+                                },
+                              ),
                         style: GoogleFonts.inter(
                           fontSize: 12,
                           color: AppColors.textSecondary,

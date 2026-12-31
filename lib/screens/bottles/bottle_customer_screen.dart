@@ -9,6 +9,7 @@ import '../../providers/bottle_provider.dart';
 import '../../providers/customer_provider.dart';
 import '../../routes/app_router.dart';
 import '../../utils/formatters.dart';
+import '../../utils/localizations.dart';
 import '../../widgets/common/db_misc.dart';
 import '../../widgets/common/db_states.dart';
 
@@ -27,10 +28,10 @@ class BottleCustomerScreen extends StatelessWidget {
     return Scaffold(
       backgroundColor: AppColors.background,
       appBar: AppBar(
-        title: Text(customer?.name ?? 'Bottle Account'),
+        title: Text(customer?.name ?? context.tr('Bottle Account')),
         actions: [
           IconButton(
-            tooltip: 'Bottle reports',
+            tooltip: context.tr('Bottle reports'),
             icon: const Icon(Icons.assessment_outlined),
             onPressed: () => context.push(
               '${AppRoutes.bottleReports}?customerId=$customerId',
@@ -39,7 +40,7 @@ class BottleCustomerScreen extends StatelessWidget {
         ],
       ),
       body: bottleProvider.loading || customerProvider.loading
-          ? const DbLoadingState(message: 'Loading bottle account...')
+          ? DbLoadingState(message: context.tr('Loading bottle account...'))
           : customer == null
           ? const DbErrorState(message: 'Customer not found')
           : _CustomerBottleDetails(
@@ -60,7 +61,7 @@ class BottleCustomerScreen extends StatelessWidget {
                         '${AppRoutes.bottleMovement}?customerId=$customerId&type=returned',
                       ),
                       icon: const Icon(Icons.assignment_return_outlined),
-                      label: const Text('Return Bottles'),
+                      label: Text(context.tr('Return Bottles')),
                     ),
                   ),
                   const SizedBox(width: 12),
@@ -70,7 +71,7 @@ class BottleCustomerScreen extends StatelessWidget {
                         '${AppRoutes.bottleMovement}?customerId=$customerId&type=given',
                       ),
                       icon: const Icon(Icons.add),
-                      label: const Text('Give Bottles'),
+                      label: Text(context.tr('Give Bottles')),
                     ),
                   ),
                 ],
@@ -142,7 +143,7 @@ class _CustomerBottleDetails extends StatelessWidget {
                             : AppColors.success,
                       ),
                     ),
-                    const Text('Outstanding'),
+                    Text(context.tr('Outstanding')),
                   ],
                 ),
               ],
@@ -151,7 +152,7 @@ class _CustomerBottleDetails extends StatelessWidget {
         ),
         const SizedBox(height: 16),
         Text(
-          'Bottle balances',
+          context.tr('Bottle balances'),
           style: GoogleFonts.inter(fontSize: 16, fontWeight: FontWeight.w600),
         ),
         const SizedBox(height: 8),
@@ -160,16 +161,16 @@ class _CustomerBottleDetails extends StatelessWidget {
           clipBehavior: Clip.antiAlias,
           child: Column(
             children: [
-              const _BalanceRow(
-                label: 'Classification',
-                given: 'Given',
-                returned: 'Returned',
-                remaining: 'Remaining',
+              _BalanceRow(
+                label: context.tr('Classification'),
+                given: context.tr('Given'),
+                returned: context.tr('Returned'),
+                remaining: context.tr('Remaining'),
                 isHeader: true,
               ),
               for (final bottleClass in BottleClass.values)
                 _BalanceRow(
-                  label: bottleClass.label,
+                  label: context.tr(bottleClass.label),
                   given: '${summary.balances[bottleClass]?.given ?? 0}',
                   returned: '${summary.balances[bottleClass]?.returned ?? 0}',
                   remaining:
@@ -177,7 +178,7 @@ class _CustomerBottleDetails extends StatelessWidget {
                   color: _classColor(bottleClass),
                 ),
               _BalanceRow(
-                label: 'Total',
+                label: context.tr('Total'),
                 given: '${summary.given}',
                 returned: '${summary.returned}',
                 remaining: '${summary.outstanding}',
@@ -188,7 +189,7 @@ class _CustomerBottleDetails extends StatelessWidget {
         ),
         const SizedBox(height: 24),
         Text(
-          'Bottle activity',
+          context.tr('Bottle activity'),
           style: GoogleFonts.inter(fontSize: 16, fontWeight: FontWeight.w600),
         ),
         const SizedBox(height: 8),
@@ -220,7 +221,7 @@ class _CustomerBottleDetails extends StatelessWidget {
                         const SizedBox(width: 8),
                         Expanded(
                           child: Text(
-                            transaction.type.label,
+                            context.tr(transaction.type.label),
                             style: GoogleFonts.inter(
                               fontWeight: FontWeight.w600,
                             ),
@@ -241,7 +242,7 @@ class _CustomerBottleDetails extends StatelessWidget {
                         padding: const EdgeInsets.symmetric(vertical: 3),
                         child: Row(
                           children: [
-                            Expanded(child: Text(item.bottleClass.label)),
+                            Expanded(child: Text(context.tr(item.bottleClass.label))),
                             Text(
                               '${item.quantity}',
                               style: GoogleFonts.inter(

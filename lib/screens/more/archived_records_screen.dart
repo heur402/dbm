@@ -5,6 +5,7 @@ import '../../constants/app_colors.dart';
 import '../../providers/customer_provider.dart';
 import '../../providers/transaction_provider.dart';
 import '../../utils/formatters.dart';
+import '../../utils/localizations.dart';
 import '../../widgets/common/db_misc.dart';
 import '../../widgets/common/db_states.dart';
 
@@ -56,18 +57,18 @@ class _ArchivedRecordsScreenState extends State<ArchivedRecordsScreen>
     return Scaffold(
       backgroundColor: AppColors.background,
       appBar: AppBar(
-        title: const Text('Archived Records'),
+        title: Text(context.tr('Archived Records')),
         bottom: TabBar(
           controller: _tabController,
-          tabs: const [
-            Tab(text: 'Customers'),
-            Tab(text: 'Debts'),
-            Tab(text: 'Payments'),
+          tabs: [
+            Tab(text: context.tr('Customers')),
+            Tab(text: context.tr('Debts')),
+            Tab(text: context.tr('Payments')),
           ],
         ),
       ),
       body: _loading
-          ? const DbLoadingState(message: 'Loading archived records...')
+          ? DbLoadingState(message: context.tr('Loading archived records...'))
           : TabBarView(
               controller: _tabController,
               children: [
@@ -101,12 +102,12 @@ class _ArchivedRecordsScreenState extends State<ArchivedRecordsScreen>
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   IconButton(
-                    tooltip: 'Restore',
+                    tooltip: context.tr('Restore'),
                     icon: const Icon(Icons.restore, color: AppColors.success),
                     onPressed: () => _restoreCustomer(customer.id),
                   ),
                   IconButton(
-                    tooltip: 'Delete permanently',
+                    tooltip: context.tr('Delete permanently'),
                     icon: const Icon(Icons.delete_forever, color: AppColors.danger),
                     onPressed: () => _deleteCustomer(customer.id, customer.name),
                   ),
@@ -142,12 +143,12 @@ class _ArchivedRecordsScreenState extends State<ArchivedRecordsScreen>
                 children: [
                   Text(Formatters.amount(debt.totalAmount)),
                   IconButton(
-                    tooltip: 'Restore',
+                    tooltip: context.tr('Restore'),
                     icon: const Icon(Icons.restore, color: AppColors.success),
                     onPressed: () => _restoreDebt(debt.id),
                   ),
                   IconButton(
-                    tooltip: 'Delete permanently',
+                    tooltip: context.tr('Delete permanently'),
                     icon: const Icon(Icons.delete_forever, color: AppColors.danger),
                     onPressed: () => _deleteDebt(debt.id),
                   ),
@@ -183,12 +184,12 @@ class _ArchivedRecordsScreenState extends State<ArchivedRecordsScreen>
                 children: [
                   Text(Formatters.amount(payment.amount)),
                   IconButton(
-                    tooltip: 'Restore',
+                    tooltip: context.tr('Restore'),
                     icon: const Icon(Icons.restore, color: AppColors.success),
                     onPressed: () => _restorePayment(payment.id),
                   ),
                   IconButton(
-                    tooltip: 'Delete permanently',
+                    tooltip: context.tr('Delete permanently'),
                     icon: const Icon(Icons.delete_forever, color: AppColors.danger),
                     onPressed: () => _deletePayment(payment.id),
                   ),

@@ -9,6 +9,7 @@ import '../../routes/app_router.dart';
 import '../../providers/settings_provider.dart';
 import '../../services/report_service.dart';
 import '../../utils/formatters.dart';
+import '../../utils/localizations.dart';
 import '../../widgets/common/db_buttons.dart';
 import '../../widgets/common/db_states.dart';
 
@@ -36,7 +37,7 @@ class _TariffsScreenState extends State<TariffsScreen> {
     return Scaffold(
       backgroundColor: AppColors.background,
       appBar: AppBar(
-        title: const Text('Tariffs'),
+        title: Text(context.tr('Tariffs')),
         actions: [
           if (active != null)
             PopupMenuButton<String>(
@@ -55,7 +56,7 @@ class _TariffsScreenState extends State<TariffsScreen> {
               ],
             ),
           IconButton(
-            tooltip: 'Create tariff version',
+            tooltip: context.tr('Create tariff version'),
             onPressed: () => _createVersion(context),
             icon: const Icon(Icons.add),
           ),
@@ -85,7 +86,7 @@ class _TariffsScreenState extends State<TariffsScreen> {
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
                         Text(
-                          'Products',
+                          context.tr('Products'),
                           style: GoogleFonts.inter(
                             fontSize: 16,
                             fontWeight: FontWeight.w600,
@@ -96,7 +97,7 @@ class _TariffsScreenState extends State<TariffsScreen> {
                             '${AppRoutes.addProduct}?versionId=${active.id}',
                           ),
                           icon: const Icon(Icons.add, size: 18),
-                          label: const Text('Add product'),
+                          label: Text(context.tr('Add product')),
                         ),
                       ],
                     ),
@@ -149,7 +150,7 @@ class _TariffsScreenState extends State<TariffsScreen> {
                   ],
                   const SizedBox(height: 24),
                   Text(
-                    'Version history',
+                    context.tr('Version history'),
                     style: GoogleFonts.inter(
                       fontSize: 16,
                       fontWeight: FontWeight.w600,
@@ -167,18 +168,18 @@ class _TariffsScreenState extends State<TariffsScreen> {
                               color: AppColors.textSecondary,
                             ),
                             title: Text(
-                              'Tariff v${version.versionNumber}',
+                              context.tr('Tariff v{number}', arguments: {'number': version.versionNumber}),
                               style: GoogleFonts.inter(
                                 fontWeight: FontWeight.w600,
                               ),
                             ),
                             subtitle: Text(
-                              '${Formatters.date(version.createdAt)} · ${tariff.getProducts(version.id).length} products · Previous prices',
+                              '${Formatters.date(version.createdAt)} · ${tariff.getProducts(version.id).length} ${context.tr('Products')} · ${context.tr('Previous prices')}',
                             ),
                             children: [
                               if (tariff.getProducts(version.id).isEmpty)
                                 const ListTile(
-                                  title: Text('No products in this version'),
+                                  title: Text(context.tr('No products in this version')),
                                 )
                               else
                                 ...tariff
@@ -214,7 +215,7 @@ class _TariffsScreenState extends State<TariffsScreen> {
     if (!context.mounted) return;
     ScaffoldMessenger.of(
       context,
-    ).showSnackBar(const SnackBar(content: Text('New tariff version created')));
+    ).showSnackBar(SnackBar(content: Text(context.tr('New tariff version created'))));
   }
 
   Future<void> _previewTariff(BuildContext context) async {
@@ -309,14 +310,14 @@ class _ActiveTariffCard extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      'Tariff v${version.versionNumber}',
+                      context.tr('Tariff v{number}', arguments: {'number': version.versionNumber}),
                       style: GoogleFonts.inter(
                         fontSize: 18,
                         fontWeight: FontWeight.bold,
                       ),
                     ),
                     Text(
-                      'Active · $productCount products',
+                      '${context.tr('Active')} · $productCount ${context.tr('Products')}',
                       style: GoogleFonts.inter(
                         color: AppColors.success,
                         fontSize: 13,
@@ -329,7 +330,7 @@ class _ActiveTariffCard extends StatelessWidget {
           ),
           const SizedBox(height: 12),
           Text(
-            'Created ${Formatters.date(version.createdAt)}',
+            '${context.tr('Created')} ${Formatters.date(version.createdAt)}',
             style: GoogleFonts.inter(
               color: AppColors.textSecondary,
               fontSize: 13,

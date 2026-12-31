@@ -3,6 +3,7 @@ import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 
 import '../../utils/formatters.dart';
+import '../../utils/localizations.dart';
 
 import '../../constants/app_colors.dart';
 import '../../models/customer.dart';
@@ -34,10 +35,10 @@ class _ReportsScreenState extends State<ReportsScreen> {
     return Scaffold(
       backgroundColor: AppColors.background,
       appBar: AppBar(
-        title: const Text('Reports'),
+        title: Text(context.tr('Reports')),
         actions: [
           IconButton(
-            tooltip: 'Save daily report PDF',
+            tooltip: context.tr('Save daily report PDF'),
             icon: const Icon(Icons.picture_as_pdf_outlined),
             onPressed: _saveDailyReport,
           ),
@@ -53,7 +54,7 @@ class _ReportsScreenState extends State<ReportsScreen> {
             onTap: _dailyReport,
             trailing: OutlinedButton(
               onPressed: _pickDailyDate,
-              child: const Text('Select date'),
+              child: Text(context.tr('Select date')),
             ),
           ),
           const SizedBox(height: 12),
@@ -70,7 +71,7 @@ class _ReportsScreenState extends State<ReportsScreen> {
                 DropdownButton<String>(
                   value: _selectedCustomerId,
                   isExpanded: true,
-                  hint: const Text('Customer'),
+                  hint: Text(context.tr('Customer')),
                   items: customers.activeCustomers
                       .map(
                         (customer) => DropdownMenuItem(
@@ -88,14 +89,14 @@ class _ReportsScreenState extends State<ReportsScreen> {
                     Expanded(
                       child: OutlinedButton(
                         onPressed: _pickFromDate,
-                        child: Text('From: ${Formatters.date(_from)}'),
+                        child: Text('${context.tr('From')}: ${Formatters.date(_from)}'),
                       ),
                     ),
                     const SizedBox(width: 8),
                     Expanded(
                       child: OutlinedButton(
                         onPressed: _pickToDate,
-                        child: Text('To: ${Formatters.date(_to)}'),
+                        child: Text('${context.tr('To')}: ${Formatters.date(_to)}'),
                       ),
                     ),
                   ],
@@ -108,7 +109,7 @@ class _ReportsScreenState extends State<ReportsScreen> {
                         ? null
                         : _saveCustomerStatement,
                     icon: const Icon(Icons.save_alt_outlined),
-                    label: const Text('Save customer statement PDF'),
+                    label: Text(context.tr('Save customer statement PDF')),
                   ),
                 ),
               ],
@@ -120,11 +121,9 @@ class _ReportsScreenState extends State<ReportsScreen> {
             title: 'Bottle Reports',
             subtitle: 'Bottle activity by customer and classification',
             onTap: () => context.push(AppRoutes.bottleReports),
-            trailing: const Align(
+            trailing: Align(
               alignment: Alignment.centerLeft,
-              child: Text(
-                'View bottle summaries, filter dates, and export PDF.',
-              ),
+              child: Text(context.tr('View bottle summaries, filter dates, and export PDF.')),
             ),
           ),
         ],
@@ -375,14 +374,14 @@ class _ReportCard extends StatelessWidget {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
-                          title,
+                          context.tr(title),
                           style: const TextStyle(
                             fontSize: 16,
                             fontWeight: FontWeight.w600,
                           ),
                         ),
                         Text(
-                          subtitle,
+                          context.tr(subtitle),
                           style: const TextStyle(
                             color: AppColors.textSecondary,
                             fontSize: 13,
