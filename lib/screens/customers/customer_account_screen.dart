@@ -10,6 +10,7 @@ import '../../providers/customer_provider.dart';
 import '../../providers/transaction_provider.dart';
 import '../../routes/app_router.dart';
 import '../../utils/formatters.dart';
+import '../../utils/localizations.dart';
 import '../../widgets/common/db_misc.dart';
 import '../../widgets/common/db_states.dart';
 import '../../providers/settings_provider.dart';
@@ -94,15 +95,15 @@ class _CustomerAccountScreenState extends State<CustomerAccountScreen> with Sing
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text(path == null
+          content: Text(context.tr(path == null
               ? 'PDF save was cancelled'
-              : 'Statement PDF saved successfully'),
+            : 'Statement PDF saved successfully')),
         ),
       );
     } catch (error) {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Could not save statement: $error')),
+        SnackBar(content: Text('${context.tr('Could not save statement')}: $error')),
       );
     }
   }
@@ -119,14 +120,14 @@ class _CustomerAccountScreenState extends State<CustomerAccountScreen> with Sing
         actions: [
           PopupMenuButton<String>(
             icon: const Icon(Icons.picture_as_pdf_outlined),
-            tooltip: 'Statement PDF',
+            tooltip: context.tr('Statement PDF'),
             onSelected: (value) {
               if (value == 'preview') _previewStatement();
               if (value == 'save') _saveStatement();
             },
-            itemBuilder: (_) => const [
-              PopupMenuItem(value: 'preview', child: Text('Preview and Print')),
-              PopupMenuItem(value: 'save', child: Text('Save PDF')),
+            itemBuilder: (menuContext) => [
+              PopupMenuItem(value: 'preview', child: Text(menuContext.tr('Preview and Print'))),
+              PopupMenuItem(value: 'save', child: Text(menuContext.tr('Save PDF'))),
             ],
           ),
           IconButton(
@@ -137,7 +138,7 @@ class _CustomerAccountScreenState extends State<CustomerAccountScreen> with Sing
             onSelected: (v) async {
               if (v == 'archive') {
                 final confirm = await DbConfirmDialog.show(context,
-                    title: 'Archive Customer',
+                    title: context.tr('Archive Customer'),
                     message: 'Archive ${_customer!.name}? They will be hidden from the main list.',
                     confirmLabel: 'Archive',
                     isDanger: true);
@@ -147,8 +148,8 @@ class _CustomerAccountScreenState extends State<CustomerAccountScreen> with Sing
                 }
               }
             },
-            itemBuilder: (_) => [
-              const PopupMenuItem(value: 'archive', child: Text('Archive Customer')),
+            itemBuilder: (menuContext) => [
+              PopupMenuItem(value: 'archive', child: Text(menuContext.tr('Archive Customer'))),
             ],
           ),
         ],
@@ -158,7 +159,10 @@ class _CustomerAccountScreenState extends State<CustomerAccountScreen> with Sing
           unselectedLabelColor: AppColors.textSecondary,
           indicatorColor: AppColors.primary,
           labelStyle: GoogleFonts.inter(fontWeight: FontWeight.w600, fontSize: 14),
-          tabs: const [Tab(text: 'Debt History'), Tab(text: 'Payments')],
+          tabs: [
+            Tab(text: context.tr('Debt History')),
+            Tab(text: context.tr('Payments')),
+          ],
         ),
       ),
       body: Column(
@@ -232,7 +236,7 @@ class _CustomerAccountScreenState extends State<CustomerAccountScreen> with Sing
             child: ElevatedButton.icon(
               onPressed: () => context.push('${AppRoutes.addDebt}?customerId=${_customer!.id}').then((_) => _load()),
               icon: const Icon(Icons.add_card_outlined, size: 18),
-              label: const Text('Add Debt'),
+              label: Text(context.tr('Add Debt')),
               style: ElevatedButton.styleFrom(
                 backgroundColor: AppColors.danger,
                 foregroundColor: Colors.white,
@@ -247,7 +251,7 @@ class _CustomerAccountScreenState extends State<CustomerAccountScreen> with Sing
             child: ElevatedButton.icon(
               onPressed: () => context.push('${AppRoutes.recordPayment}?customerId=${_customer!.id}').then((_) => _load()),
               icon: const Icon(Icons.payments_outlined, size: 18),
-              label: const Text('Payment'),
+              label: Text(context.tr('Payment')),
               style: ElevatedButton.styleFrom(
                 backgroundColor: AppColors.success,
                 foregroundColor: Colors.white,
@@ -276,7 +280,7 @@ class _SummaryCol extends StatelessWidget {
     return Expanded(
       child: Column(
         children: [
-          Text(label, style: GoogleFonts.inter(fontSize: 11, color: AppColors.textSecondary)),
+          Text(context.tr(label), style: GoogleFonts.inter(fontSize: 11, color: AppColors.textSecondary)),
           const SizedBox(height: 4),
           FittedBox(
             child: Text(

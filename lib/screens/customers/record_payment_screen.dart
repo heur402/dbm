@@ -9,6 +9,7 @@ import '../../models/payment.dart';
 import '../../providers/customer_provider.dart';
 import '../../providers/transaction_provider.dart';
 import '../../utils/formatters.dart';
+import '../../utils/localizations.dart';
 import '../../widgets/common/db_buttons.dart';
 import '../../widgets/common/db_misc.dart';
 import '../../widgets/common/db_states.dart';
@@ -117,7 +118,7 @@ class _RecordPaymentScreenState extends State<RecordPaymentScreen> {
     return Scaffold(
       backgroundColor: AppColors.background,
       appBar: AppBar(
-        title: Text('Record Payment', style: GoogleFonts.inter(fontWeight: FontWeight.bold)),
+        title: Text(context.tr('Record Payment'), style: GoogleFonts.inter(fontWeight: FontWeight.bold)),
       ),
       body: ListView(
         padding: const EdgeInsets.all(16),
@@ -146,7 +147,7 @@ class _RecordPaymentScreenState extends State<RecordPaymentScreen> {
                 Column(
                   crossAxisAlignment: CrossAxisAlignment.end,
                   children: [
-                    Text('Outstanding', style: GoogleFonts.inter(fontSize: 11, color: AppColors.textSecondary)),
+                    Text(context.tr('Outstanding'), style: GoogleFonts.inter(fontSize: 11, color: AppColors.textSecondary)),
                     DbAmountText(amount: _balance, color: AppColors.danger, fontSize: 16),
                   ],
                 ),
@@ -156,7 +157,7 @@ class _RecordPaymentScreenState extends State<RecordPaymentScreen> {
           const SizedBox(height: 20),
 
           // Amount
-          Text('Amount Received', style: GoogleFonts.inter(fontSize: 15, fontWeight: FontWeight.w600)),
+          Text(context.tr('Amount Received'), style: GoogleFonts.inter(fontSize: 15, fontWeight: FontWeight.w600)),
           const SizedBox(height: 8),
           TextFormField(
             controller: _amountCtrl,
@@ -189,7 +190,7 @@ class _RecordPaymentScreenState extends State<RecordPaymentScreen> {
           const SizedBox(height: 20),
 
           // Payment Method
-          Text('Payment Method', style: GoogleFonts.inter(fontSize: 15, fontWeight: FontWeight.w600)),
+          Text(context.tr('Payment Method'), style: GoogleFonts.inter(fontSize: 15, fontWeight: FontWeight.w600)),
           const SizedBox(height: 8),
           Row(
             children: PaymentMethod.values.map((m) {
@@ -211,7 +212,7 @@ class _RecordPaymentScreenState extends State<RecordPaymentScreen> {
                         children: [
                           Icon(_methodIcon(m), size: 20, color: selected ? Colors.white : AppColors.textSecondary),
                           const SizedBox(height: 4),
-                          Text(m.label, style: GoogleFonts.inter(fontSize: 11, fontWeight: FontWeight.w500, color: selected ? Colors.white : AppColors.textSecondary), textAlign: TextAlign.center),
+                          Text(context.tr(m.label), style: GoogleFonts.inter(fontSize: 11, fontWeight: FontWeight.w500, color: selected ? Colors.white : AppColors.textSecondary), textAlign: TextAlign.center),
                         ],
                       ),
                     ),
@@ -239,7 +240,7 @@ class _RecordPaymentScreenState extends State<RecordPaymentScreen> {
               child: Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  Text('New Remaining Balance:', style: GoogleFonts.inter(fontSize: 14, fontWeight: FontWeight.w500)),
+                  Text(context.tr('New Remaining Balance:'), style: GoogleFonts.inter(fontSize: 14, fontWeight: FontWeight.w500)),
                   DbAmountText(
                     amount: _newBalance < 0 ? 0 : _newBalance,
                     color: _newBalance <= 0 ? AppColors.success : AppColors.primary,
@@ -283,7 +284,7 @@ class _QuickAmountBtn extends StatelessWidget {
           padding: const EdgeInsets.symmetric(vertical: 10),
           minimumSize: Size.zero,
         ),
-        child: Text(label, style: GoogleFonts.inter(fontSize: 12, fontWeight: FontWeight.w500)),
+        child: Text(context.tr(label), style: GoogleFonts.inter(fontSize: 12, fontWeight: FontWeight.w500)),
       ),
     );
   }

@@ -10,6 +10,7 @@ import '../../providers/customer_provider.dart';
 import '../../providers/tariff_provider.dart';
 import '../../providers/transaction_provider.dart';
 import '../../utils/formatters.dart';
+import '../../utils/localizations.dart';
 import '../../widgets/common/db_buttons.dart';
 import '../../widgets/common/db_misc.dart';
 import '../../widgets/common/db_states.dart';
@@ -150,7 +151,7 @@ class _AddDebtScreenState extends State<AddDebtScreen> {
     return Scaffold(
       backgroundColor: AppColors.background,
       appBar: AppBar(
-        title: Text('New Debt', style: GoogleFonts.inter(fontWeight: FontWeight.bold)),
+        title: Text(context.tr('New Debt'), style: GoogleFonts.inter(fontWeight: FontWeight.bold)),
       ),
       body: tariffProvider.loading
           ? const DbLoadingState()
@@ -181,7 +182,7 @@ class _AddDebtScreenState extends State<AddDebtScreen> {
                     controller: _productSearchCtrl,
                     onChanged: (v) => setState(() => _productQuery = v),
                     decoration: InputDecoration(
-                      hintText: 'Search for a product...',
+                      hintText: context.tr('Search for a product...'),
                       prefixIcon: const Icon(Icons.search, color: AppColors.textSecondary),
                       filled: true,
                       fillColor: AppColors.surface,
@@ -209,7 +210,7 @@ class _AddDebtScreenState extends State<AddDebtScreen> {
                   Container(
                     padding: const EdgeInsets.all(16),
                     decoration: BoxDecoration(color: AppColors.surface, borderRadius: BorderRadius.circular(12), border: Border.all(color: AppColors.divider)),
-                    child: Text('Select a tariff version first', style: GoogleFonts.inter(color: AppColors.textSecondary, fontSize: 14)),
+                    child: Text(context.tr('Select a tariff version first'), style: GoogleFonts.inter(color: AppColors.textSecondary, fontSize: 14)),
                   ),
 
                 if (_cart.isNotEmpty) ...[
@@ -293,7 +294,7 @@ class _CustomerSelector extends StatelessWidget {
                 Text(selected!.phone, style: GoogleFonts.inter(fontSize: 12, color: AppColors.textSecondary)),
               ],
             )),
-            TextButton(onPressed: () => _showPicker(context), child: const Text('Change')),
+            TextButton(onPressed: () => _showPicker(context), child: Text(context.tr('Change'))),
           ],
         ),
       );
@@ -301,7 +302,7 @@ class _CustomerSelector extends StatelessWidget {
     return OutlinedButton.icon(
       onPressed: () => _showPicker(context),
       icon: const Icon(Icons.person_search_outlined),
-      label: const Text('Select Customer'),
+      label: Text(context.tr('Select Customer')),
       style: OutlinedButton.styleFrom(
         foregroundColor: AppColors.primary,
         side: const BorderSide(color: AppColors.divider),
@@ -360,7 +361,7 @@ class _CustomerPickerSheetState extends State<_CustomerPickerSheet> {
                 if (mounted) setState(() => _results = r);
               },
               decoration: InputDecoration(
-                hintText: 'Search customer...',
+                hintText: context.tr('Search customer...'),
                 prefixIcon: const Icon(Icons.search),
                 filled: true,
                 fillColor: AppColors.background,
@@ -408,7 +409,7 @@ class _TariffSelector extends StatelessWidget {
       return Container(
         padding: const EdgeInsets.all(14),
         decoration: BoxDecoration(color: AppColors.warningLight, borderRadius: BorderRadius.circular(12), border: Border.all(color: AppColors.warning)),
-        child: Text('No tariff versions available. Create one in the Tariffs tab.', style: GoogleFonts.inter(fontSize: 13, color: AppColors.warning)),
+        child: Text(context.tr('No tariff versions available. Create one in the Tariffs tab.'), style: GoogleFonts.inter(fontSize: 13, color: AppColors.warning)),
       );
     }
     return SingleChildScrollView(
@@ -430,10 +431,10 @@ class _TariffSelector extends StatelessWidget {
                 ),
                 child: Column(
                   children: [
-                    Text('Version ${v.versionNumber}',
+                    Text(context.tr('Version {number}', arguments: {'number': v.versionNumber}),
                         style: GoogleFonts.inter(fontWeight: FontWeight.w600, color: isSelected ? Colors.white : AppColors.textPrimary)),
                     if (v.isActive)
-                      Text('Active', style: GoogleFonts.inter(fontSize: 11, color: isSelected ? Colors.white70 : AppColors.success)),
+                      Text(context.tr('Active'), style: GoogleFonts.inter(fontSize: 11, color: isSelected ? Colors.white70 : AppColors.success)),
                   ],
                 ),
               ),
@@ -464,7 +465,7 @@ class _ProductList extends StatelessWidget {
       return Container(
         padding: const EdgeInsets.all(16),
         decoration: BoxDecoration(color: AppColors.surface, borderRadius: BorderRadius.circular(12), border: Border.all(color: AppColors.divider)),
-        child: Text('No products found', style: GoogleFonts.inter(color: AppColors.textSecondary)),
+        child: Text(context.tr('No products found'), style: GoogleFonts.inter(color: AppColors.textSecondary)),
       );
     }
     return Column(
@@ -604,9 +605,9 @@ class _DebtSummary extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           if (customer != null)
-            Text('Customer: ${customer!.name}', style: GoogleFonts.inter(fontSize: 13, fontWeight: FontWeight.w500)),
+            Text(context.tr('Customer: {name}', arguments: {'name': customer!.name}), style: GoogleFonts.inter(fontSize: 13, fontWeight: FontWeight.w500)),
           if (version != null)
-            Text('Tariff: Version ${version!.versionNumber}', style: GoogleFonts.inter(fontSize: 13, color: AppColors.textSecondary)),
+            Text(context.tr('Tariff: Version {number}', arguments: {'number': version!.versionNumber}), style: GoogleFonts.inter(fontSize: 13, color: AppColors.textSecondary)),
           const SizedBox(height: 8),
           ...cart.map((c) => Padding(
             padding: const EdgeInsets.symmetric(vertical: 2),
@@ -622,7 +623,7 @@ class _DebtSummary extends StatelessWidget {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Text('TOTAL', style: GoogleFonts.inter(fontWeight: FontWeight.bold, fontSize: 15)),
+              Text(context.tr('TOTAL'), style: GoogleFonts.inter(fontWeight: FontWeight.bold, fontSize: 15)),
               Text(Formatters.amount(total), style: GoogleFonts.inter(fontWeight: FontWeight.bold, fontSize: 18, color: AppColors.danger)),
             ],
           ),

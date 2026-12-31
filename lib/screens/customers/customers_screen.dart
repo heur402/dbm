@@ -7,6 +7,7 @@ import '../../models/customer.dart';
 import '../../providers/customer_provider.dart';
 import '../../providers/transaction_provider.dart';
 import '../../routes/app_router.dart';
+import '../../utils/localizations.dart';
 import '../../widgets/common/db_misc.dart';
 import '../../widgets/common/db_states.dart';
 
@@ -52,7 +53,7 @@ class _CustomersScreenState extends State<CustomersScreen> {
     return Scaffold(
       backgroundColor: AppColors.background,
       appBar: AppBar(
-        title: Text('Customers', style: GoogleFonts.inter(fontWeight: FontWeight.bold)),
+        title: Text(context.tr('Customers'), style: GoogleFonts.inter(fontWeight: FontWeight.bold)),
         actions: [
           IconButton(
             icon: const Icon(Icons.person_add_outlined),
@@ -69,7 +70,7 @@ class _CustomersScreenState extends State<CustomersScreen> {
               controller: _searchCtrl,
               onChanged: _onSearch,
               decoration: InputDecoration(
-                hintText: 'Search by name or phone...',
+                hintText: context.tr('Search by name or phone...'),
                 prefixIcon: const Icon(Icons.search, color: AppColors.textSecondary),
                 suffixIcon: _searchCtrl.text.isNotEmpty
                     ? IconButton(
@@ -162,7 +163,7 @@ class _FilterChip extends StatelessWidget {
           borderRadius: BorderRadius.circular(20),
           border: Border.all(color: selected ? AppColors.primary : AppColors.divider),
         ),
-        child: Text(label,
+        child: Text(context.tr(label),
             style: GoogleFonts.inter(
                 fontSize: 13,
                 fontWeight: FontWeight.w500,
@@ -236,7 +237,7 @@ class _CustomerCardState extends State<_CustomerCard> {
                 else if (_balance > 0)
                   DbAmountText(amount: _balance, color: AppColors.danger, fontSize: 13)
                 else
-                  Text('Paid', style: GoogleFonts.inter(fontSize: 13, fontWeight: FontWeight.w600, color: AppColors.success)),
+                  Text(context.tr('Paid'), style: GoogleFonts.inter(fontSize: 13, fontWeight: FontWeight.w600, color: AppColors.success)),
                 const SizedBox(height: 2),
                 const Icon(Icons.chevron_right, size: 18, color: AppColors.textSecondary),
               ],

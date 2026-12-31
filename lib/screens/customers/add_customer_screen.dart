@@ -6,6 +6,7 @@ import '../../constants/app_colors.dart';
 import '../../models/customer.dart';
 import '../../providers/customer_provider.dart';
 import '../../routes/app_router.dart';
+import '../../utils/localizations.dart';
 import '../../widgets/common/db_buttons.dart';
 import '../../widgets/common/db_text_field.dart';
 
@@ -71,7 +72,7 @@ class _AddCustomerScreenState extends State<AddCustomerScreen> {
         ));
         if (mounted) {
           ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(content: Text('Customer updated successfully'), backgroundColor: AppColors.success),
+            SnackBar(content: Text(context.tr('Customer updated successfully'), backgroundColor: AppColors.success),
           );
           context.pop();
         }
@@ -84,7 +85,7 @@ class _AddCustomerScreenState extends State<AddCustomerScreen> {
         );
         if (mounted) {
           ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(content: Text('Customer added successfully'), backgroundColor: AppColors.success),
+            SnackBar(content: Text(context.tr('Customer added successfully'), backgroundColor: AppColors.success),
           );
           context.pushReplacement('${AppRoutes.customers}/${customer.id}');
         }
@@ -105,7 +106,7 @@ class _AddCustomerScreenState extends State<AddCustomerScreen> {
     return Scaffold(
       backgroundColor: AppColors.background,
       appBar: AppBar(
-        title: Text(_isEdit ? 'Edit Customer' : 'Add Customer',
+        title: Text(context.tr(_isEdit ? 'Edit Customer' : 'Add Customer'),
             style: GoogleFonts.inter(fontWeight: FontWeight.bold)),
       ),
       body: Form(
@@ -118,7 +119,7 @@ class _AddCustomerScreenState extends State<AddCustomerScreen> {
               hint: 'Enter customer full name',
               controller: _nameCtrl,
               textInputAction: TextInputAction.next,
-              validator: (v) => (v == null || v.trim().isEmpty) ? 'Name is required' : null,
+              validator: (v) => (v == null || v.trim().isEmpty) ? context.tr('Name is required') : null,
             ),
             const SizedBox(height: 16),
             DbTextField(
@@ -127,7 +128,7 @@ class _AddCustomerScreenState extends State<AddCustomerScreen> {
               controller: _phoneCtrl,
               keyboardType: TextInputType.phone,
               textInputAction: TextInputAction.next,
-              validator: (v) => (v == null || v.trim().isEmpty) ? 'Phone number is required' : null,
+              validator: (v) => (v == null || v.trim().isEmpty) ? context.tr('Phone number is required') : null,
             ),
             const SizedBox(height: 16),
             DbTextField(
