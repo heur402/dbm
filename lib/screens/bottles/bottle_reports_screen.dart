@@ -42,16 +42,36 @@ class _BottleReportsScreenState extends State<BottleReportsScreen> {
     final customerProvider = context.watch<CustomerProvider>();
     final customers = customerProvider.activeCustomers;
     final range = _range();
-    final rangeTransactions = bottles.transactions.where((transaction) {
-      final date = transaction.transactionDate;
-      final insideRange = !date.isBefore(range.$1) && date.isBefore(range.$2);
-      final matchesCustomer =
-          _customerId == null || transaction.customerId == _customerId;
-      final matchesClass =
-          _classification == null ||
-          transaction.items.any((item) => item.bottleClass == _classification);
-      return insideRange && matchesCustomer && matchesClass;
-    }).toList();
+    final rangeTransactions = bottles.transactions
+        .where((transaction) {
+          final date = transaction.transactionDate;
+          final insideRange =
+              !date.isBefore(range.$1) && date.isBefore(range.$2);
+          final matchesCustomer =
+              _customerId == null || transaction.customerId == _customerId;
+          final matchesClass =
+              _classification == null ||
+              transaction.items.any(
+                (item) => item.bottleClass == _classification,
+              );
+          return insideRange && matchesCustomer && matchesClass;
+        })
+        .map(
+          (transaction) => _classification == null
+              ? transaction
+              : BottleTransaction(
+                  id: transaction.id,
+                  customerId: transaction.customerId,
+                  type: transaction.type,
+                  transactionDate: transaction.transactionDate,
+                  createdAt: transaction.createdAt,
+                  notes: transaction.notes,
+                  items: transaction.items
+                      .where((item) => item.bottleClass == _classification)
+                      .toList(),
+                ),
+        )
+        .toList();
     final customerNames = {
       for (final customer in customers) customer.id: customer.name,
     };
@@ -132,9 +152,8 @@ class _BottleReportsScreenState extends State<BottleReportsScreen> {
                 ),
                 const SizedBox(height: 8),
                 DropdownButtonFormField<String?>(
-                  initialValue: customers.any(
-                    (customer) => customer.id == _customerId,
-                  )
+                  initialValue:
+                      customers.any((customer) => customer.id == _customerId)
                       ? _customerId
                       : null,
                   decoration: const InputDecoration(labelText: 'Customer'),
@@ -610,6 +629,9 @@ class _BottleReportsScreenState extends State<BottleReportsScreen> {
       '$totalHolding',
     ]);
     final name = _customerId == null ? null : customerNames[_customerId!];
+    final selectedCustomer = _customerId == null
+        ? null
+        : customers.where((customer) => customer.id == _customerId).firstOrNull;
     final title = name == null
         ? 'Bottle Movement Report'
         : '$name Bottle Statement';
@@ -621,6 +643,9 @@ class _BottleReportsScreenState extends State<BottleReportsScreen> {
       summaryRows: summaryRows,
       transactions: transactions,
       customerNames: customerNames,
+      customerDetails: selectedCustomer == null
+          ? null
+          : '${selectedCustomer.name} · ${selectedCustomer.phone}${selectedCustomer.address == null ? '' : ' · ${selectedCustomer.address}'}',
     );
   }
 
