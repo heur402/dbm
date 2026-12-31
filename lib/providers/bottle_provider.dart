@@ -45,35 +45,9 @@ class BottleProvider extends ChangeNotifier {
           .toList();
 
   BottleCustomerSummary summaryForCustomer(String customerId) {
-    final balances = {
-      for (final bottleClass in BottleClass.values)
-        bottleClass: const BottleClassBalance(),
-    };
-    DateTime? latest;
-    for (final transaction in transactionsForCustomer(customerId)) {
-      if (latest == null || transaction.transactionDate.isAfter(latest)) {
-        latest = transaction.transactionDate;
-      }
-      for (final item in transaction.items) {
-        final current = balances[item.bottleClass]!;
-        balances[item.bottleClass] = BottleClassBalance(
-          given:
-              current.given +
-              (transaction.type == BottleMovementType.given
-                  ? item.quantity
-                  : 0),
-          returned:
-              current.returned +
-              (transaction.type == BottleMovementType.returned
-                  ? item.quantity
-                  : 0),
-        );
-      }
-    }
-    return BottleCustomerSummary(
+    return BottleCustomerSummary.fromTransactions(
       customerId: customerId,
-      balances: Map.unmodifiable(balances),
-      latestTransaction: latest,
+      transactions: _transactions,
     );
   }
 
